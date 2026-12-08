@@ -35,8 +35,19 @@ export async function POST(request: Request) {
 export async function DELETE(request: Request) {
   const userId = await currentUserId();
   if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+  const limit = await checkRateLimitKey(userId, { name: "push-unsubscribe", limit: 20, windowMs: 60 * 60_000 });
+  if (!limit.ok) return NextResponse.json({ error: "Too many requests." }, { status: 429 });
+
   const body = await request.json().catch(() => null);
-  const endpoint = typeof body?.endpoint === "string" && body.endpoint.length <= 1000 ? body.endpoint : null;
-  const removed = await deleteSubscription(userId, endpoint);
+  const endpoint = body?.endpoint;
+  // An ABSENT endpoint means "unsubscribe every browser" on purpose. A
+  // malformed one must not be read as that request: a number, an object or an
+  // over-long value used to fall through to null and silently wipe every
+  // subscription on the account.
+  if (endpoint !== undefined && endpoint !== null && (typeof endpoint !== "string" || endpoint.length > 1000)) {
+    return NextResponse.json({ error: "Invalid push endpoint." }, { status: 400 });
+  }
+  const removed = await deleteSubscription(userId, typeof endpoint === "string" ? endpoint : null);
   return NextResponse.json({ ok: true, removed });
 }
