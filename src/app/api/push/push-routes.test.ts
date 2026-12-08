@@ -7,6 +7,7 @@ const h = vi.hoisted(() => ({
   deleted: [] as unknown[],
   opened: [] as string[],
   dispatched: 0,
+  rateLimit: { ok: true, remaining: 1, retryAfterSeconds: 0 } as { ok: boolean; remaining: number; retryAfterSeconds: number },
 }));
 
 vi.mock("@/lib/backend/server", () => ({
@@ -14,7 +15,7 @@ vi.mock("@/lib/backend/server", () => ({
 }));
 vi.mock("@/lib/rateLimit", () => ({
   checkRateLimit: vi.fn(async () => null),
-  checkRateLimitKey: vi.fn(async () => ({ ok: true, remaining: 1, retryAfterSeconds: 0 })),
+  checkRateLimitKey: vi.fn(async () => h.rateLimit),
 }));
 vi.mock("@/lib/webPushServer", () => ({
   pushAvailable: () => h.available,
@@ -48,7 +49,15 @@ const subscription = {
 };
 
 beforeEach(() => {
-  Object.assign(h, { user: { id: "u-1" }, available: true, saved: [], deleted: [], opened: [], dispatched: 0 });
+  Object.assign(h, {
+    user: { id: "u-1" },
+    available: true,
+    saved: [],
+    deleted: [],
+    opened: [],
+    dispatched: 0,
+    rateLimit: { ok: true, remaining: 1, retryAfterSeconds: 0 },
+  });
   delete process.env.PUSH_DISPATCH_SECRET;
 });
 
@@ -74,6 +83,20 @@ describe("POST /api/push/subscription", () => {
     await DELETE(new Request("http://localhost/api/push/subscription", { method: "DELETE", body: JSON.stringify({ endpoint: subscription.endpoint }) }));
     await DELETE(new Request("http://localhost/api/push/subscription", { method: "DELETE" }));
     expect(h.deleted).toEqual([{ userId: "u-1", endpoint: subscription.endpoint }, { userId: "u-1", endpoint: null }]);
+  });
+
+  it("refuses a malformed endpoint instead of unsubscribing every browser", async () => {
+    const call = (body: unknown) =>
+      DELETE(new Request("http://localhost/api/push/subscription", { method: "DELETE", body: JSON.stringify(body) }));
+
+    expect((await call({ endpoint: 42 })).status).toBe(400);
+    expect((await call({ endpoint: { url: subscription.endpoint } })).status).toBe(400);
+    expect((await call({ endpoint: `https://fcm.googleapis.com/fcm/send/${"x".repeat(1000)}` })).status).toBe(400);
+    expect(h.deleted).toHaveLength(0);
+
+    h.rateLimit = { ok: false, remaining: 0, retryAfterSeconds: 30 };
+    expect((await call({ endpoint: subscription.endpoint })).status).toBe(429);
+    expect(h.deleted).toHaveLength(0);
   });
 });
 
