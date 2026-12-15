@@ -733,14 +733,6 @@ function GuestResult({
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--review)]">Main weakness</p>
             <h2 id="guest-weakness-heading" className="mt-1 text-lg font-semibold">{assessment.weakness.label}</h2>
             <p className="mt-2 text-sm leading-6 text-ink2">{assessment.weakness.why}</p>
-            {assessment.sourceResponse && (
-              <div className="mt-4 rounded-lg border border-[var(--line)] bg-[var(--surface-2)] p-3">
-                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink3">
-                  Original move · round {assessment.sourceResponseIndex + 1}
-                </p>
-                <p className="mt-2 text-sm leading-6 text-ink2">{assessment.sourceResponse}</p>
-              </div>
-            )}
           </section>
 
           <section className="surface-raised p-5 sm:p-6" aria-labelledby="guest-repair-heading" data-testid="guest-repair">
@@ -748,14 +740,29 @@ function GuestResult({
             <h2 id="guest-repair-heading" className="mt-1 text-lg font-semibold">Repair the missing move</h2>
             <p className="mt-2 text-sm leading-6 text-ink2">{assessment.weakness.repairPrompt}</p>
 
-            {repairAssessment?.succeeded ? (
-              <div
-                className="mt-4 rounded-lg border border-[var(--success)]/30 bg-[var(--success-soft)] p-3 text-sm leading-6 text-[var(--success)]"
-                aria-live="polite"
-                data-testid="guest-repair-feedback"
-              >
-                {repairAssessment.feedback}
+            {assessment.sourceResponse && (
+              <div className="mt-4 rounded-lg border border-[var(--line)] bg-[var(--surface-2)] p-3" data-testid="guest-original-move">
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink3">
+                  Your original move · round {assessment.sourceResponseIndex + 1}
+                </p>
+                <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-6 text-ink2">{assessment.sourceResponse}</p>
               </div>
+            )}
+
+            {repairAssessment?.succeeded ? (
+              <>
+                <div className="mt-4 rounded-lg border border-[var(--line)] bg-[var(--surface-2)] p-3" data-testid="guest-accepted-repair">
+                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink3">Your improved version</p>
+                  <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-6 text-ink2">{repair.trim()}</p>
+                </div>
+                <div
+                  className="mt-4 rounded-lg border border-[var(--success)]/30 bg-[var(--success-soft)] p-3 text-sm leading-6 text-[var(--success)]"
+                  role="status"
+                  data-testid="guest-repair-feedback"
+                >
+                  {repairAssessment.feedback}
+                </div>
+              </>
             ) : (
               <>
                 <label htmlFor="guest-repair-response" className="mt-4 block text-xs font-semibold uppercase tracking-[0.14em] text-ink3">

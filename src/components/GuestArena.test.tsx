@@ -93,9 +93,11 @@ describe("GuestArena first visit", () => {
       retestDemonstrated: null,
     });
     expect(html).toContain("Now prove it in a fresh debate");
-    // Not an empty rewrite box: the accepted repair (or its feedback) is shown.
-    expect(html).not.toMatch(/<textarea[^>]*id="guest-repair-response"[^>]*><\/textarea>/);
+    expect(html).toContain('data-testid="guest-accepted-repair"');
+    expect(html).toContain(text);
     expect(html).toContain('data-testid="guest-repair-feedback"');
+    expect(html.indexOf('data-testid="guest-original-move"')).toBeGreaterThan(html.indexOf('data-testid="guest-repair"'));
+    expect(html.indexOf('data-testid="guest-original-move"')).toBeLessThan(html.indexOf('data-testid="guest-accepted-repair"'));
   });
 
   it("ties the debate textarea to its minimum-length counter", () => {
