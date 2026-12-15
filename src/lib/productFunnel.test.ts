@@ -3,6 +3,7 @@ import {
   buildFunnelReport,
   buildRepairOutcomeFunnel,
   buildRepairOutcomeRows,
+  buildSessionFunnel,
   buildWeeklyCohorts,
   buildWeeklyLoop,
   completenessNote,
@@ -12,6 +13,7 @@ import {
   repairRetentionComparison,
   returnRate,
   returnRateAfterAnchor,
+  summarizeFeedbackMissed,
   takeBounded,
   timeToFirstValue,
   type FunnelEventRow,
@@ -28,6 +30,75 @@ function row(user: string, name: string, at: string, extra: Partial<FunnelEventR
 function event(users: string[], name: string, at: string, extra?: Partial<FunnelEventRow>): FunnelEventRow[] {
   return users.map((u) => row(u, name, at, extra));
 }
+
+describe("Date-valued timestamps (node-postgres TCP transport)", () => {
+  it("treats a Date created_at identically to its ISO string", () => {
+    const iso = "2026-06-08T09:00:00Z";
+    const asString = [row("u", "daily_viewed", iso)];
+    const asDate = [row("u", "daily_viewed", iso, { created_at: new Date(iso) as unknown as string })];
+    expect(buildWeeklyCohorts(asDate, NOW, 2)).toEqual(buildWeeklyCohorts(asString, NOW, 2));
+    expect(() => buildWeeklyLoop(asDate, NOW, 2)).not.toThrow();
+    expect(() => buildFunnelReport(asDate, { now: NOW, minSample: 1 })).not.toThrow();
+  });
+
+  // The dayOf() fix covered only three readers. Every other reader that takes
+  // FunnelEventRow[] must give the same answer for a Date-valued created_at as
+  // for its ISO string, or a plain postgresql:// deployment silently diverges
+  // from a Neon HTTP one. Keep the whole surface pinned here.
+  it("gives identical results across every funnel reader for Date-valued rows", () => {
+    const rows = [
+      row("u", "daily_viewed", "2026-06-08T09:00:00Z"),
+      row("u", "sprint_started", "2026-06-08T09:05:00Z", { format: "sprint", debate_id: "d1" }),
+      row("u", "debate_completed", "2026-06-08T09:20:00Z", { format: "sprint", debate_id: "d1" }),
+      row("u", "repair_attempted", "2026-06-09T09:00:00Z", { reason: "depth", debate_id: "d1" }),
+      row("u", "repair_completed", "2026-06-09T09:20:00Z", { reason: "depth", debate_id: "d1" }),
+    ];
+    const asDates = rows.map((r) => ({ ...r, created_at: new Date(r.created_at) as unknown as string }));
+    const readers: Array<[string, (rs: FunnelEventRow[]) => unknown]> = [
+      ["timeToFirstValue", (rs) => timeToFirstValue(rs, 1)],
+      ["completionTime", (rs) => completionTime(rs, 1)],
+      ["repairRetentionComparison", (rs) => repairRetentionComparison(rs, NOW, 1)],
+      ["buildWeeklyCohorts", (rs) => buildWeeklyCohorts(rs, NOW, 2)],
+      ["buildWeeklyLoop", (rs) => buildWeeklyLoop(rs, NOW, 2)],
+      ["buildFunnelReport", (rs) => buildFunnelReport(rs, { now: NOW, minSample: 1 })],
+      ["buildSessionFunnel", (rs) => buildSessionFunnel(rs, { minSample: 1 })],
+      ["returnRateAfterAnchor", (rs) => returnRateAfterAnchor(rs, new Map([["u", "2026-06-08"]]), 1, NOW, 1)],
+      ["buildRepairOutcomeRows", (rs) => buildRepairOutcomeRows([], [], rs)],
+      ["buildRepairOutcomeFunnel", (rs) => buildRepairOutcomeFunnel([], [], rs, { now: NOW, minSample: 1 })],
+      ["summarizeFeedbackMissed", (rs) => summarizeFeedbackMissed(rs, 1)],
+    ];
+    for (const [name, read] of readers) {
+      expect(read(asDates), name).toEqual(read(rows));
+    }
+  });
+});
+
+describe("unreadable created_at", () => {
+  const NOW = "2026-06-15T12:00:00Z";
+
+  // dayOf() yields "" for these; addDays()/weekStartOf() then threw
+  // "Invalid time value" and took down the whole analytics page. Unreadable
+  // evidence must be dropped, never guessed or stamped with "now".
+  it("drops malformed rows instead of throwing or inventing a day", () => {
+    const bad = [
+      row("u", "daily_viewed", "not-a-date"),
+      row("u", "daily_viewed", "2026-02-30T00:00:00Z"), // rolls to March in Date.parse
+      row("u", "daily_viewed", ""),
+      { ...row("u", "daily_viewed", "x"), created_at: new Date("nope") as unknown as string },
+    ];
+    const good = row("u", "daily_viewed", "2026-06-08T09:00:00Z");
+    const readers: Array<[string, (rs: FunnelEventRow[]) => unknown]> = [
+      ["returnRate", (rs) => returnRate(rs, 1, NOW, 1)],
+      ["repairRetentionComparison", (rs) => repairRetentionComparison(rs, NOW, 1)],
+      ["buildWeeklyCohorts", (rs) => buildWeeklyCohorts(rs, NOW, 2)],
+      ["buildWeeklyLoop", (rs) => buildWeeklyLoop(rs, NOW, 2)],
+    ];
+    for (const [name, read] of readers) {
+      expect(() => read(bad), name).not.toThrow();
+      expect(read([...bad, good]), name).toEqual(read([good]));
+    }
+  });
+});
 
 describe("buildFunnelReport", () => {
   it("computes the today→start rate over distinct users", () => {

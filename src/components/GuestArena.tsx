@@ -9,7 +9,6 @@ import SidePicker, { type SideChoice } from "./SidePicker";
 import WeekStreak from "./WeekStreak";
 import ShareResultButton from "./ShareResultButton";
 import { dailyNumber, guestRoundMark, LIVE_GUEST_MOTION_ID, sharePath, shareText as buildShareText } from "@/lib/shareCard";
-import { dailyAccentStyle } from "@/lib/dailyAccent";
 import { addGuestPracticeDay, GUEST_PRACTICE_DAYS_KEY, parseGuestPracticeDays, weekDays } from "@/lib/weekStreak";
 import {
   assessGuestPractice,
@@ -181,14 +180,8 @@ function GuestHome({
           <div className={`guest-entry${hasPractised ? " guest-entry-returning" : ""}`}>
           {!hasPractised ? (
             <section className="guest-welcome" aria-labelledby="guest-welcome-title">
-              <p className="guest-welcome-eyebrow">A little practice. A clearer point.</p>
               <h1 id="guest-welcome-title">Make your case.<br /><span>Then make it stronger.</span></h1>
               <p className="guest-welcome-copy">Try a short debate, find one gap in your reasoning, and rewrite it with a clear next move.</p>
-              <div role="group" className="guest-welcome-facts" aria-label="Practice details">
-                <span>About {SPRINT_ESTIMATE_MINUTES} minutes</span>
-                <span>No account needed</span>
-                <span>Guest mode</span>
-              </div>
             </section>
           ) : <PageHeader
             eyebrow="Guest practice"
@@ -197,7 +190,26 @@ function GuestHome({
             actions={<span className="pill">Guest mode</span>}
           />}
 
-          <section className="home-motion-card has-daily-accent surface-card" style={dailyAccentStyle(today)} aria-labelledby="guest-motion">
+          {!hasPractised && (
+            <section className="guest-repair-preview" aria-labelledby="guest-preview-heading" data-testid="guest-repair-preview">
+              <div className="guest-preview-heading">
+                <h2 id="guest-preview-heading">One move can change your case.</h2>
+                <span>Illustrative example</span>
+              </div>
+              <div className="guest-preview-original">
+                <p className="guest-preview-label">A first draft</p>
+                <blockquote>&ldquo;Schools should start later. It would be better for students.&rdquo;</blockquote>
+              </div>
+              <p className="guest-preview-cue"><span aria-hidden="true">↳</span> Give a reason: how would a later start help?</p>
+              <div className="guest-preview-rewrite">
+                <p className="guest-preview-label">With the reasoning made visible</p>
+                <blockquote>&ldquo;Schools should start later <mark>because more time to sleep could help students arrive ready to concentrate.</mark>&rdquo;</blockquote>
+              </div>
+              <p className="guest-preview-note">A clearer link, not a proven claim. Your feedback starts from what you actually write.</p>
+            </section>
+          )}
+
+          <section className="home-motion-card surface-card" aria-labelledby="guest-motion">
             <div className="home-motion-heading">
               <div>
                 <p className="home-motion-kicker">Today&apos;s motion · {hasPractised ? "your next practice" : "your first practice"}</p>
@@ -225,12 +237,6 @@ function GuestHome({
                   {live.notice}
                 </p>
               ) : null}
-
-              <ol className="guest-practice-path" aria-label="Your practice includes">
-                <li><span>1</span> Debate</li>
-                <li><span>2</span> Repair one move</li>
-                <li><span>3</span> Try it again</li>
-              </ol>
 
               <div className="home-side-label">
                 Your side: <strong>{resolveSide() === "for" ? "For" : "Against"}</strong>{isLive ? ` · ${personaLabel} opponent` : ""}
@@ -267,7 +273,7 @@ function GuestHome({
               <div className="home-start-block">
                 <p className="home-start-note" id="guest-practice-privacy">
                   {isLive
-                    ? "An AI provider receives your answers for replies and may log them: your answers go to a free-tier AI provider, which may log them. Practice is saved only in this browser tab."
+                    ? "An AI provider receives your answers for replies and may log them. Practice is saved only in this browser tab."
                     : "Guided practice stays on this device. Nothing you write is sent to an AI provider."}
                 </p>
                 <button
@@ -278,7 +284,12 @@ function GuestHome({
                 >
                   Start a free practice <span aria-hidden="true">→</span>
                 </button>
-                <p className="guest-start-reassurance">No timer. No download. Start with what you think.</p>
+                <ol className="guest-practice-path" aria-label="Your practice includes">
+                  <li><span>1</span> Debate</li>
+                  <li><span>2</span> Repair one move</li>
+                  <li><span>3</span> Try it again</li>
+                </ol>
+                <p className="guest-start-reassurance">About {SPRINT_ESTIMATE_MINUTES} minutes. No account needed. No timer — start with what you think.</p>
                 {live.motion ? (
                   <button
                     type="button"
@@ -295,24 +306,6 @@ function GuestHome({
             </div>
           </section>
 
-          {!hasPractised && (
-            <section className="guest-repair-preview" aria-labelledby="guest-preview-heading">
-              <div className="guest-preview-heading">
-                <h2 id="guest-preview-heading">One move can change your case.</h2>
-                <span>Illustrative example</span>
-              </div>
-              <div className="guest-preview-original">
-                <p className="guest-preview-label">A first draft</p>
-                <blockquote>“Schools should start later. It would be better for students.”</blockquote>
-              </div>
-              <p className="guest-preview-cue"><span aria-hidden="true">↳</span> Give a reason: how would a later start help?</p>
-              <div className="guest-preview-rewrite">
-                <p className="guest-preview-label">With the reasoning made visible</p>
-                <blockquote>“Schools should start later <mark>because more time to sleep could help students arrive ready to concentrate.</mark>”</blockquote>
-              </div>
-              <p className="guest-preview-note">A clearer link, not a proven claim. Your feedback starts from what you actually write.</p>
-            </section>
-          )}
           </div>
 
           {hasPractised && <WeekStreak days={week} note="kept on this device" />}
@@ -325,13 +318,11 @@ function GuestHome({
               impact, and naming evidence). It shows you one thing you did well and one thing to fix — never a
               metric number or a rating.
             </p>
-            <ol className="mt-4 grid gap-3 sm:grid-cols-2">
+            <ol className="guest-skills-ledger">
               {SKILL_ORDER.map((k) => (
-                <li key={k} className="surface-card p-4">
-                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink3">
-                    {SKILL_DIMENSIONS[k].label}
-                  </p>
-                  <p className="mt-1 text-sm text-ink2">{SKILL_DIMENSIONS[k].skill}</p>
+                <li key={k} className="guest-skills-row">
+                  <p className="guest-skills-label">{SKILL_DIMENSIONS[k].label}</p>
+                  <p className="guest-skills-desc">{SKILL_DIMENSIONS[k].skill}</p>
                 </li>
               ))}
             </ol>
@@ -520,6 +511,8 @@ function GuestDebate({
                 />
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
                   <span id="guest-response-count" className="text-xs text-ink3">{response.trim().length}/12 minimum characters</span>
+                  {/* Announce only the threshold crossing, not every keystroke. */}
+                  <span className="sr-only" role="status">{response.trim().length >= 12 ? "Ready to submit." : ""}</span>
                   <button type="button" onClick={submit} disabled={!opponentReady || response.trim().length < 12} className="btn btn-primary px-4 py-2 text-sm">
                     Send response <span aria-hidden="true">→</span>
                   </button>
@@ -731,14 +724,6 @@ function GuestResult({
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--review)]">Main weakness</p>
             <h2 id="guest-weakness-heading" className="mt-1 text-lg font-semibold">{assessment.weakness.label}</h2>
             <p className="mt-2 text-sm leading-6 text-ink2">{assessment.weakness.why}</p>
-            {assessment.sourceResponse && (
-              <div className="mt-4 rounded-lg border border-[var(--line)] bg-[var(--surface-2)] p-3">
-                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink3">
-                  Original move · round {assessment.sourceResponseIndex + 1}
-                </p>
-                <p className="mt-2 text-sm leading-6 text-ink2">{assessment.sourceResponse}</p>
-              </div>
-            )}
           </section>
 
           <section className="surface-raised p-5 sm:p-6" aria-labelledby="guest-repair-heading" data-testid="guest-repair">
@@ -746,14 +731,29 @@ function GuestResult({
             <h2 id="guest-repair-heading" className="mt-1 text-lg font-semibold">Repair the missing move</h2>
             <p className="mt-2 text-sm leading-6 text-ink2">{assessment.weakness.repairPrompt}</p>
 
-            {repairAssessment?.succeeded ? (
-              <div
-                className="mt-4 rounded-lg border border-[var(--success)]/30 bg-[var(--success-soft)] p-3 text-sm leading-6 text-[var(--success)]"
-                aria-live="polite"
-                data-testid="guest-repair-feedback"
-              >
-                {repairAssessment.feedback}
+            {assessment.sourceResponse && (
+              <div className="mt-4 rounded-lg border border-[var(--line)] bg-[var(--surface-2)] p-3" data-testid="guest-original-move">
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink3">
+                  Your original move · round {assessment.sourceResponseIndex + 1}
+                </p>
+                <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-6 text-ink2">{assessment.sourceResponse}</p>
               </div>
+            )}
+
+            {repairAssessment?.succeeded ? (
+              <>
+                <div className="mt-4 rounded-lg border border-[var(--line)] bg-[var(--surface-2)] p-3" data-testid="guest-accepted-repair">
+                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink3">Your improved version</p>
+                  <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-6 text-ink2">{repair.trim()}</p>
+                </div>
+                <div
+                  className="mt-4 rounded-lg border border-[var(--success)]/30 bg-[var(--success-soft)] p-3 text-sm leading-6 text-[var(--success)]"
+                  role="status"
+                  data-testid="guest-repair-feedback"
+                >
+                  {repairAssessment.feedback}
+                </div>
+              </>
             ) : (
               <>
                 <label htmlFor="guest-repair-response" className="mt-4 block text-xs font-semibold uppercase tracking-[0.14em] text-ink3">
@@ -772,9 +772,11 @@ function GuestResult({
                   maxLength={4000}
                   className="field mt-2 resize-none text-sm leading-6"
                 />
-                <p id="guest-repair-count" aria-live="polite" className="mt-1 text-xs text-ink3">
+                <p id="guest-repair-count" className="mt-1 text-xs text-ink3">
                   {repair.trim().length >= 12 ? "Ready to submit." : `${repair.trim().length}/12 minimum characters`}
                 </p>
+                {/* Only announce the threshold crossing, not every keystroke. */}
+                <span className="sr-only" role="status">{repair.trim().length >= 12 ? "Ready to submit." : ""}</span>
                 <button
                   type="button"
                   onClick={submitRepair}
@@ -932,9 +934,10 @@ function GuestRetest({
                   maxLength={4000}
                   className="field mt-2 resize-none text-sm leading-6"
                 />
-                <p id="guest-retest-count" aria-live="polite" className="mt-1 text-xs text-ink3">
+                <p id="guest-retest-count" className="mt-1 text-xs text-ink3">
                   {response.trim().length >= 12 ? "Ready to submit." : `${response.trim().length}/12 minimum characters`}
                 </p>
+                <span className="sr-only" role="status">{response.trim().length >= 12 ? "Ready to submit." : ""}</span>
                 <button
                   type="button"
                   onClick={() => onAttemptChange({ response, submitted: true })}

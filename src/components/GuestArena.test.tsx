@@ -37,6 +37,23 @@ describe("GuestArena first visit", () => {
     else process.env[FLAG] = previous;
   });
 
+  it("puts the margin repair example before the motion card, with the loop path after Start", () => {
+    const html = renderAtStage(null);
+    // The illustrative repair is the first-screen signature: shown before the
+    // visitor must commit to a side, not buried under the motion card.
+    expect(html.indexOf("One move can change your case.")).toBeGreaterThan(-1);
+    expect(html.indexOf("One move can change your case.")).toBeLessThan(html.indexOf("Start a free practice"));
+    // The three-step path confirms the loop after the action instead of
+    // pushing the Start button down the phone screen.
+    expect(html.indexOf("Repair one move")).toBeGreaterThan(html.indexOf("Start a free practice"));
+    // No decorative welcome eyebrow or duplicated facts row above the headline.
+    expect(html).not.toContain("A little practice. A clearer point.");
+    // The guest card carries no rotating daily accent hue.
+    expect(html).not.toContain("has-daily-accent");
+    // Time and no-account reassurance lives once, under the Start button.
+    expect(html).toContain("No account needed. No timer");
+  });
+
   it("does not advertise parked PvP on the guest home when the flag is off", () => {
     delete process.env[FLAG];
     const html = renderAtStage(null);
@@ -93,9 +110,14 @@ describe("GuestArena first visit", () => {
       retestDemonstrated: null,
     });
     expect(html).toContain("Now prove it in a fresh debate");
-    // Not an empty rewrite box: the accepted repair (or its feedback) is shown.
-    expect(html).not.toMatch(/<textarea[^>]*id="guest-repair-response"[^>]*><\/textarea>/);
+    // Restoring the result must show the learner's actual accepted wording,
+    // not merely feedback about an invisible rewrite.
+    expect(html).toContain('data-testid="guest-accepted-repair"');
+    expect(html).toContain(text);
     expect(html).toContain('data-testid="guest-repair-feedback"');
+    // The quoted move and accepted rewrite stay together for comparison.
+    expect(html.indexOf('data-testid="guest-original-move"')).toBeGreaterThan(html.indexOf('data-testid="guest-repair"'));
+    expect(html.indexOf('data-testid="guest-original-move"')).toBeLessThan(html.indexOf('data-testid="guest-accepted-repair"'));
   });
 
   it("ties the debate textarea to its minimum-length counter", () => {

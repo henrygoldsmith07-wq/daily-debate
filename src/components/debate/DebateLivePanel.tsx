@@ -7,6 +7,7 @@
 // next - never about when something is persisted.
 
 import LadderLevelNote from "./LadderLevelNote";
+import AssessmentCriteria from "./AssessmentCriteria";
 import { useEffect, useRef, useState } from "react";
 import MessageComposer from "../MessageComposer";
 import RoundProgress from "../RoundProgress";
@@ -68,6 +69,9 @@ export function DebateLivePanel({
   const scrollRef = useRef<HTMLDivElement>(null);
   const pinnedToBottom = useRef(true);
   const answeredCount = turns.filter((t) => t.user_message).length;
+  // The opponent's latest speech, for the composer's pre-submit draft check.
+  const latestOpponentText =
+    [...turns].reverse().find((t) => t.ai_message)?.ai_message ?? "";
   const submissionSaved = !!pending?.staged_user_message;
   // Adversary controls: show the persona label when a non-default opponent
   // persona is attached to the debate (difficulty changes pressure, not voice).
@@ -110,6 +114,10 @@ export function DebateLivePanel({
         </p>
       )}
       <LadderLevelNote level={debate.coaching?.ladderLevel ?? null} />
+      {/* Publish the assessment rules in the room, before the first answer.
+          This is the same deterministic rubric and format caveat the finished
+          result applies; see src/lib/assessmentCriteria.ts. */}
+      <AssessmentCriteria format={debate.format} />
 
       <div className="flex items-center justify-between">
         <p className="tabular text-sm text-ink3" data-testid="round-status">
@@ -234,6 +242,8 @@ export function DebateLivePanel({
             startedAtMs={modeStartedAt}
             initialText={pending?.staged_user_message ?? ""}
             resumeSavedSubmission={submissionSaved}
+            draftOpponentText={latestOpponentText}
+            draftSuppressKind={debate.coaching?.repairRetest?.targetKind ?? null}
           />
           {submissionSaved ? (
             <p className="text-xs text-ink3" role="status">
@@ -248,9 +258,9 @@ export function DebateLivePanel({
         </div>
       )}
 
-      {status === "active" && !pending?.user_message && !composerVisible && (
-        <p className="text-center text-sm text-ink3">
-          Round limit reached ({roundCapFor(debate.format)}). Finish the debate to get scored.
+      {status === "active" && !composerVisible && (
+        <p className="text-center text-sm text-ink3" data-testid="round-limit-notice">
+          Round limit reached — {answeredCount} of {roundCapFor(debate.format)} answered. Finish the debate to get scored.
         </p>
       )}
 

@@ -23,6 +23,11 @@ import { formatLabelFor, type DebateFormat } from "@/lib/sprint";
 import type { RecurrenceAlert } from "@/lib/recurrenceAlert";
 import { recurrenceAlertNote } from "@/lib/recurrenceAlert";
 import { closeCallNote } from "@/lib/resultSnapshot";
+import { sourcesForDebate } from "@/lib/debateSources";
+import DebateSources from "./DebateSources";
+import RoundFlow from "./RoundFlow";
+import DownloadRecordButton from "./DownloadRecordButton";
+import { debateRecordFilename, debateRecordText } from "@/lib/debateRecord";
 import ShareResultButton from "../ShareResultButton";
 import { dailyNumber, sharePath, shareText, soloRoundMarks, type ShareCardInput } from "@/lib/shareCard";
 import { streakMilestone } from "@/lib/streakMilestone";
@@ -56,6 +61,9 @@ export interface DebateResultCardProps {
   recurrenceAlert?: RecurrenceAlert | null;
   /** The motion's date (YYYY-MM-DD); a past motion is shared under its own day's number. */
   topicDate?: string | null;
+  /** Motion context for a replay, so a returned learner can see what they argued. */
+  topicTitle?: string | null;
+  topicPrompt?: string | null;
   /** Same-motion rematch on a fresh result (RematchActions). */
   rematch?: { topicId: string; persona: OpponentPersonaId; difficulty: OpponentDifficulty } | null;
 }
@@ -76,6 +84,8 @@ export function DebateResultCard({
   recurrenceAlert = null,
   rematch = null,
   topicDate = null,
+  topicTitle = null,
+  topicPrompt = null,
 }: DebateResultCardProps) {
   const [showFullAnalysis, setShowFullAnalysis] = useState(false);
   const [feedbackMissed, setFeedbackMissed] = useState(false);
@@ -127,6 +137,7 @@ export function DebateResultCard({
     const highlight = snapshot?.highlight ?? null;
     const summary = view.summary;
     const trainingSummary = view.trainingSummary;
+    const sources = sourcesForDebate(view.argGraph ?? null);
 
     return (
       <div className="flex flex-col gap-5">
@@ -141,6 +152,16 @@ export function DebateResultCard({
           <p className="-mt-2 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--accent)]">
             {view.fresh ? "Finished just now" : "Past debate"}
           </p>
+          {/* A replay is a record of a specific motion. Kialo's saved
+              discussions keep their thesis visible when reopened; without
+              this, a learner returning days later had to infer the motion
+              from the transcript or open the full analysis. */}
+          {(topicTitle || topicPrompt) && (
+            <div className="rounded-lg border border-[var(--rule)] bg-surface-2 px-3 py-2" data-testid="replay-motion">
+              {topicTitle && <p className="text-sm font-medium text-ink">{topicTitle}</p>}
+              {topicPrompt && <p className="mt-0.5 text-xs leading-5 text-ink3">{topicPrompt}</p>}
+            </div>
+          )}
 
           {/* Duolingo's streak celebration, only on the finish that reached it. */}
           {(() => {
@@ -267,7 +288,7 @@ export function DebateResultCard({
               )}
               <div className="mt-3">
                 {feedbackMissed ? (
-                  <p className="text-xs text-ink3" data-testid="weakness-feedback-thanks">Thanks, noted. This helps check how often the feedback misses.</p>
+                  <p role="status" className="text-xs text-ink3" data-testid="weakness-feedback-thanks">Thanks, noted. This helps check how often the feedback misses.</p>
                 ) : (
                   <button
                     type="button"
@@ -414,6 +435,24 @@ export function DebateResultCard({
                 </span>
               </button>
             )}
+            {/* Kialo Edu's plain-text export and DebateOwl's saved-work export
+                both let a learner keep the full record, not just a blurb. This
+                uses the canonical result data, so the downloaded flow and
+                sources cannot disagree with the on-screen score. Replays get it
+                too: History is the other half of the export story. */}
+            <DownloadRecordButton
+              text={debateRecordText({
+                view,
+                motion: { title: topicTitle, prompt: topicPrompt, date: topicDate },
+                formatLabel: formatLabelFor(format),
+                side,
+                retest: retestOutcome
+                  ? { outcome: retestOutcome.outcome, skillLabel: retestOutcome.skillLabel, detail: retestOutcome.detail }
+                  : null,
+              })}
+              filename={debateRecordFilename(topicDate, side)}
+              onDownload={() => trackEvent("debate_record_downloaded", { format, debateId })}
+            />
             {view.fresh && side && rematch && (
               <RematchActions
                 topicId={rematch.topicId}
@@ -467,6 +506,7 @@ export function DebateResultCard({
                   deterministic story above.
                 </p>
               )}
+              <DebateSources sources={sources} />
               {snapshot?.uncertainty && snapshot.uncertainty.length > 0 && (
                 <div className="rounded-lg border border-[var(--review)]/30 bg-[var(--review-soft)] px-4 py-3" data-testid="result-uncertainty">
                   <p className="text-xs font-semibold uppercase tracking-wide text-[var(--review)]">About this read</p>
@@ -479,6 +519,10 @@ export function DebateResultCard({
               )}
               {view.argGraph && (
                 <>
+                  {/* The flow sheet is the readable layer: a per-round ledger
+                      of what was answered and dropped, taken from the same
+                      canonical opportunity set as the result above. */}
+                  <RoundFlow graph={view.argGraph} />
                   <ArgGraphInline graph={view.argGraph} playerAName="You" playerBName="AI opponent" />
                   <TrackingGrid graph={view.argGraph} />
                 </>

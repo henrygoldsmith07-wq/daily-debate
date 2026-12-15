@@ -156,6 +156,8 @@ export default function DebateRoom({
         recurrenceAlert={recurrenceAlert}
         rematch={{ topicId: debate.topic_id, persona: debate.persona, difficulty: debate.difficulty }}
         topicDate={toIsoOrNull(topic.topic_date)?.slice(0, 10) ?? null}
+        topicTitle={topic.title}
+        topicPrompt={topic.prompt}
       />
       <ClaimsPanel
         sources={session.turns.flatMap((turn) => [

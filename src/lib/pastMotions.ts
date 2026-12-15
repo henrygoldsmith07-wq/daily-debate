@@ -53,3 +53,40 @@ export function shapePastMotions(rows: readonly PastMotionRow[], todayKey: strin
       activeDebateId: row.active_id ?? null,
     }));
 }
+
+/** Bound URL-driven text before it reaches an input or a filter. */
+export const PAST_MOTION_FILTER_LIMIT = 80;
+
+/** The categories actually present in the loaded window, in display order. */
+export function pastMotionCategories(motions: readonly PastMotion[]): string[] {
+  const seen = new Set<string>();
+  for (const motion of motions) {
+    if (motion.category) seen.add(motion.category);
+  }
+  return [...seen].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+}
+
+/** Case-insensitive keyword over title and category, combined with a category. */
+export function filterPastMotions(
+  motions: readonly PastMotion[],
+  filter: { query?: string | null; category?: string | null } = {},
+): PastMotion[] {
+  const query = (filter.query ?? "").trim().toLowerCase();
+  const category = (filter.category ?? "").trim().toLowerCase();
+  if (!query && !category) return [...motions];
+  return motions.filter((motion) => {
+    if (query && !`${motion.title} ${motion.category ?? ""}`.toLowerCase().includes(query)) return false;
+    if (category && (motion.category ?? "").toLowerCase() !== category) return false;
+    return true;
+  });
+}
+
+/** Read the two filter values from Next's searchParams, ignoring arrays/oversized text. */
+export function parsePastMotionFilter(params: Record<string, string | string[] | undefined>): { query: string; category: string } {
+  const first = (value: string | string[] | undefined): string =>
+    (Array.isArray(value) ? value[0] ?? "" : value ?? "").trim().slice(0, PAST_MOTION_FILTER_LIMIT);
+  return {
+    query: first(params.q),
+    category: first(params.category),
+  };
+}

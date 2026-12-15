@@ -16,9 +16,9 @@ export default function ForgotPasswordForm() {
 
   if (submitted && !state.error) {
     return (
-      <div role="status" className="surface-raised flex w-full max-w-sm flex-col gap-4 p-6 text-center">
-        <h2 className="font-semibold">Check your inbox</h2>
-        <p className="text-sm text-ink3">
+      <div role="status" className="login-form login-form-success">
+        <h2 className="login-form-title">Check your inbox</h2>
+        <p className="login-form-copy">
           If an account exists for that email, check for a reset message. The link is valid for 30 minutes. If nothing
           arrives after a few minutes, try again in case email delivery is temporarily unavailable.
         </p>
@@ -27,10 +27,10 @@ export default function ForgotPasswordForm() {
   }
 
   return (
-    <div className="surface-raised flex w-full max-w-sm flex-col gap-6 p-6">
-      <div className="flex flex-col gap-1 text-center">
-        <h2 className="font-semibold">Reset your password</h2>
-        <p className="text-sm text-ink3">Enter your account email and we will send a reset link.</p>
+    <div className="login-form">
+      <div className="login-form-head">
+        <h2 className="login-form-title">Reset your password</h2>
+        <p className="login-form-copy">Enter your account email and we will send a reset link.</p>
       </div>
 
       <form
@@ -38,7 +38,7 @@ export default function ForgotPasswordForm() {
           await action(formData);
           setSubmitted(true);
         }}
-        className="flex flex-col gap-4"
+        className="login-form-fields"
       >
         <label className="flex flex-col gap-1 text-sm">
           Email

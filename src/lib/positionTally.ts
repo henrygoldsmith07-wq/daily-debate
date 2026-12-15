@@ -31,6 +31,10 @@ export function oppositePosition(position: MotionPosition): MotionPosition {
 
 export function positionTallyView(counts: PositionCounts | null | undefined): PositionTallyView | null {
   if (!counts) return null;
+  // A non-finite side would make the shares NaN and break the "always add up
+  // to 100" promise. Unreadable counts are treated as insufficient evidence,
+  // not as a split of zero against whatever happened to parse.
+  if (!Number.isFinite(counts.for) || !Number.isFinite(counts.against)) return null;
   const forCount = Math.max(0, Math.floor(counts.for));
   const againstCount = Math.max(0, Math.floor(counts.against));
   const total = forCount + againstCount;

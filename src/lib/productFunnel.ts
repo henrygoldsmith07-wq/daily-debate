@@ -180,8 +180,26 @@ export function completenessNote(meta: DataCompleteness): string | null {
   return bits.length ? bits.join(" ") : null;
 }
 
-function dayOf(iso: string): string {
-  return iso.slice(0, 10);
+function dayOf(iso: string | Date): string {
+  // timestamptz is a string over Neon's HTTP driver but a JS Date over the
+  // plain postgresql:// (node-postgres) transport. Both are supported DB URLs;
+  // handle each so the analytics surfaces cannot throw on a Date-valued row.
+  if (iso instanceof Date) return Number.isNaN(iso.getTime()) ? "" : iso.toISOString().slice(0, 10);
+  return typeof iso === "string" ? iso.slice(0, 10) : "";
+}
+
+/**
+ * dayOf() returns "" for unreadable input, but addDays()/weekStartOf() call
+ * toISOString() on it and throw "Invalid time value". Drop such a row rather
+ * than guess a day or stamp "now" — the same rule the DB and corpus readers
+ * use. Round-trip validation also rejects non-existent days (2026-02-30)
+ * that Date.parse silently rolls into the next month.
+ */
+function readableDayKey(iso: string | Date): string | null {
+  const day = dayOf(iso);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return null;
+  const ms = Date.parse(`${day}T00:00:00Z`);
+  return Number.isFinite(ms) && new Date(ms).toISOString().slice(0, 10) === day ? day : null;
 }
 
 function addDays(day: string, days: number): string {
@@ -221,14 +239,17 @@ export function returnRate(
 ): ReturnRate {
   const firstDay = new Map<string, string>();
   for (const row of rows) {
-    const day = dayOf(row.created_at);
+    const day = readableDayKey(row.created_at);
+    if (day === null) continue;
     const existing = firstDay.get(row.user_id);
     if (!existing || day < existing) firstDay.set(row.user_id, day);
   }
   const eventDays = new Map<string, Set<string>>();
   for (const row of rows) {
+    const day = readableDayKey(row.created_at);
+    if (day === null) continue;
     const days = eventDays.get(row.user_id) ?? new Set<string>();
-    days.add(dayOf(row.created_at));
+    days.add(day);
     eventDays.set(row.user_id, days);
   }
   const today = dayOf(now);
@@ -386,7 +407,8 @@ export function repairRetentionComparison(rows: FunnelEventRow[], now: string, m
   const eventDays = new Map<string, Set<string>>();
   const firstCompleted = new Map<string, string>();
   for (const r of rows) {
-    const day = dayOf(r.created_at);
+    const day = readableDayKey(r.created_at);
+    if (day === null) continue;
     const days = eventDays.get(r.user_id) ?? new Set<string>();
     days.add(day);
     eventDays.set(r.user_id, days);
@@ -432,7 +454,8 @@ export function buildWeeklyCohorts(rows: FunnelEventRow[], now: string, weeks = 
   const firstDay = new Map<string, string>();
   const eventDays = new Map<string, Set<string>>();
   for (const r of rows) {
-    const day = dayOf(r.created_at);
+    const day = readableDayKey(r.created_at);
+    if (day === null) continue;
     const existing = firstDay.get(r.user_id);
     if (!existing || day < existing) firstDay.set(r.user_id, day);
     const days = eventDays.get(r.user_id) ?? new Set<string>();
@@ -525,7 +548,8 @@ export function buildWeeklyLoop(rows: FunnelEventRow[], now: string, weeks = 8):
   // again inside it.
   const firstSeen = new Map<string, string>();
   for (const r of rows) {
-    const day = dayOf(r.created_at);
+    const day = readableDayKey(r.created_at);
+    if (day === null) continue;
     const existing = firstSeen.get(r.user_id);
     if (!existing || day < existing) firstSeen.set(r.user_id, day);
   }
@@ -544,7 +568,9 @@ export function buildWeeklyLoop(rows: FunnelEventRow[], now: string, weeks = 8):
   }
 
   for (const r of rows) {
-    const bucket = buckets.get(weekStartOf(dayOf(r.created_at)));
+    const day = readableDayKey(r.created_at);
+    if (day === null) continue;
+    const bucket = buckets.get(weekStartOf(day));
     if (!bucket) continue;
     bucket.users.add(r.user_id);
     if (DEBATE_STARTS.has(r.name)) {

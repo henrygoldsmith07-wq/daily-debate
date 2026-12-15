@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { resetPassword, type AuthState } from "../actions";
 
@@ -19,21 +20,24 @@ export default function ResetPasswordForm() {
 
   if (done && !state.error) {
     return (
-      <div role="status" className="surface-raised flex w-full max-w-sm flex-col gap-4 p-6 text-center">
-        <h2 className="font-semibold">Password updated</h2>
-        <p className="text-sm text-ink3">
-          Your password has been changed. For your security, all previous sign-ins were ended — please sign in with
-          your new password.
+      <div role="status" className="login-form login-form-success">
+        <h2 className="login-form-title">Password updated</h2>
+        <p className="login-form-copy">
+          Your password has been changed. For your security, all previous sign-ins were ended. Sign in with your new
+          password to continue.
         </p>
+        <Link href="/login" className="btn btn-primary login-success-action">
+          Go to sign in
+        </Link>
       </div>
     );
   }
 
   return (
-    <div className="surface-raised flex w-full max-w-sm flex-col gap-6 p-6">
-      <div className="flex flex-col gap-1 text-center">
-        <h2 className="font-semibold">Choose a new password</h2>
-        <p className="text-sm text-ink3">Enter a new password for your account.</p>
+    <div className="login-form">
+      <div className="login-form-head">
+        <h2 className="login-form-title">Choose a new password</h2>
+        <p className="login-form-copy">Enter a new password for your account.</p>
       </div>
 
       <form
@@ -41,14 +45,19 @@ export default function ResetPasswordForm() {
           await action(formData);
           setDone(true);
         }}
-        className="flex flex-col gap-4"
+        className="login-form-fields"
       >
         <input type="hidden" name="token" value={token} />
 
         {!token && (
-          <p role="alert" className="text-sm text-[var(--bad)]">
-            This link is missing its reset token. Please use the link from your email, or request a new one.
-          </p>
+          <div className="login-form-alert">
+            <p role="alert" className="text-[var(--bad)]">
+              This link is missing its reset token. Use the link from your email, or request a new one.
+            </p>
+            <Link href="/login/forgot-password" className="login-inline-link">
+              Request a new reset link
+            </Link>
+          </div>
         )}
 
         <label className="flex flex-col gap-1 text-sm">

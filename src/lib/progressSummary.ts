@@ -38,7 +38,10 @@ export const MIN_OBSERVATIONS_FOR_TREND = 4;
 
 /** Simple trend from a per-debate goodness slope. */
 export function trendFor(slope: number | null): { trend: Trend; label: string } {
-  if (slope === null) return { trend: "no-data", label: "not enough debates yet" };
+  // A non-finite slope is unreadable data, not a direction. NaN fails every
+  // comparison below and would otherwise be labelled "steady"; Infinity would
+  // be labelled "improving". Neither is evidence of a trend.
+  if (slope === null || !Number.isFinite(slope)) return { trend: "no-data", label: "not enough debates yet" };
   if (slope > TREND_THRESHOLD) return { trend: "up", label: "improving" };
   if (slope < -TREND_THRESHOLD) return { trend: "down", label: "slipping" };
   return { trend: "flat", label: "steady" };

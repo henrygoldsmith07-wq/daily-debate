@@ -18,6 +18,12 @@ describe("positionTallyView", () => {
   it("ignores negative or fractional counts", () => {
     expect(positionTallyView({ for: -5, against: 10.9 })).toEqual({ total: 10, forShare: 0, againstShare: 100 });
   });
+
+  it("stays silent when a count is unreadable rather than showing a NaN split", () => {
+    expect(positionTallyView({ for: NaN, against: 12 })).toBeNull();
+    expect(positionTallyView({ for: 12, against: Infinity })).toBeNull();
+    expect(positionTallyView({ for: -Infinity, against: 12 })).toBeNull();
+  });
 });
 
 describe("positions", () => {

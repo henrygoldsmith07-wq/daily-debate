@@ -133,7 +133,7 @@ Goals are numeric only where previous behaviour justifies precision ("Answer at 
 
 A deliberate retest answers one question: **did the repair transfer when the learner was not told what to watch for?** That question is only answerable if the product does not prompt.
 
-The product's own copy already promised this — "no reminder, no cue", "use it without a cue and the loop closes", "Only a later, unprompted, different-topic debate closes the loop" — while every pre-debate surface named the skill under test, printed that skill's instruction as the day's goal, and announced that today was the test. The claim and the implementation disagreed. A competitor survey found no product that closes the loop at all, so this one property is the moat; a cued retest gives it away.
+The product's own copy already promised this — "no reminder, no cue", "use it without a cue and the loop closes", "Only a later, unprompted, different-topic debate closes the loop" — while every pre-debate surface named the skill under test, printed that skill's instruction as the day's goal, and announced that today was the test. The claim and the implementation disagreed. Other products also connect debate feedback to follow-up practice: DebateOwl describes rebuilding a weak point and running the speech again (https://debateowl.com/ai-debate-practice). That public description does not establish whether it provides a later unprompted, different-topic retest. A cued retest would undermine the measurement this product intends to make.
 
 ### The rule
 

@@ -70,8 +70,8 @@ export default function AuthForm({
   }
 
   return (
-    <div className="surface-raised flex w-full max-w-sm flex-col gap-6 p-6">
-      <div className="flex gap-4 border-b border-[var(--rule)]" role="tablist" aria-label="Authentication mode">
+    <div className="login-form" data-testid="login-auth-form">
+      <div className="login-form-tabs flex gap-4" role="tablist" aria-label="Authentication mode">
         <button
           type="button"
           role="tab"

@@ -8,6 +8,7 @@ import type { InputMode } from "@/lib/types";
 import type { TurnTiming } from "@/lib/speechAnalysis";
 import { clearDraft, loadDraft, saveDraft } from "@/lib/composerDraft";
 import UiIcon from "@/components/UiIcon";
+import DraftCheckPanel from "@/components/DraftCheckPanel";
 
 export interface ComposerSubmitData {
   message: string;
@@ -26,6 +27,8 @@ export default function MessageComposer({
   initialText = "",
   resumeSavedSubmission = false,
   draftKey,
+  draftOpponentText,
+  draftSuppressKind = null,
 }: {
   onSubmit: (data: ComposerSubmitData) => void | boolean | Promise<void | boolean>;
   disabled: boolean;
@@ -36,6 +39,14 @@ export default function MessageComposer({
   resumeSavedSubmission?: boolean;
   /** When set, unsent text survives reloads (this tab only). */
   draftKey?: string;
+  /**
+   * When provided (solo room only), show the pre-submit draft check against
+   * this opponent text. Omitted in PvP and guest surfaces, which keep the
+   * plain composer. The check never blocks sending.
+   */
+  draftOpponentText?: string;
+  /** Repair kind under silent retest in this debate; its hint row is hidden. */
+  draftSuppressKind?: string | null;
 }) {
   const mode = resolveMode(modeId);
   const [text, setText] = useState(() => initialText || (draftKey ? loadDraft(draftKey) : ""));
@@ -93,6 +104,10 @@ export default function MessageComposer({
   async function submit() {
     const trimmed = displayValue.trim();
     if (!trimmed || busy) return;
+    // Stop the mic before the async parent update remounts this composer on a
+    // successful turn; otherwise dictation keeps running with no indicator.
+    // Commit exactly what was sent first, so a failed request keeps the draft.
+    if (listening) { setText(trimmed); stop(); }
     setSubmitting(true);
     try {
       const accepted = await onSubmit({
@@ -182,6 +197,13 @@ export default function MessageComposer({
         aria-label="Your debate response"
         className="w-full resize-none rounded-lg border border-[var(--rule)] bg-transparent px-3 py-2 text-sm disabled:opacity-50"
       />
+      {typeof draftOpponentText === "string" && (
+        <DraftCheckPanel
+          text={displayValue}
+          opponentText={draftOpponentText}
+          suppressKind={draftSuppressKind}
+        />
+      )}
       <div className="flex items-center justify-between gap-2">
         <div className="flex flex-col gap-1">
           {/* Voice input, on by default where the browser can transcribe
