@@ -14,7 +14,10 @@ test.describe("draft check (real browser)", () => {
     // e2e-e: this spec leaves today's Sprint debate open (that is the state
     // it inspects), so it may not share a user with specs that expect a
     // clean Today board (published-assessment-rules, solo-full-flow).
-    await signIn(page, "e");
+    // A dedicated user: this spec deliberately leaves an active solo debate
+  // behind, so it must not share an account with a spec that needs a clean
+  // home screen (sprint-repair-loop signs in as "e" expecting start-sprint).
+  await signIn(page, "h");
     await page.getByTestId("start-sprint").click();
     await page.waitForURL(/\/debate\//, { timeout: 20_000 });
 

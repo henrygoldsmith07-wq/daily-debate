@@ -12,18 +12,21 @@ import { HAS_BACKEND, signIn, testEmail, testPassword } from "./helpers";
 const HAS_E2E_BACKEND = HAS_BACKEND;
 
 /**
- * Pick a queue position and wait for the queue button to appear. A click
- * that lands before the page hydrates does nothing, and the queue button
- * never arrives; retrying the pick (idempotent) until the queue button is
- * visible removes that race instead of guessing at a sleep.
+ * Pick a queue position and join the queue. A click that lands before the
+ * page hydrates does nothing, and the queue button never arrives; retrying
+ * the whole arm-and-join (idempotent: the waiting state ends the loop)
+ * removes that race instead of guessing at a sleep. The lobby replaces the
+ * queue button with a "Looking for someone who…" status once joined, which
+ * is what the final assertion waits for.
  */
-async function pickPositionAndArmQueue(page: import("@playwright/test").Page, side: "agree" | "disagree") {
-  const queueButton = page.getByRole("button", { name: /find someone who disagrees/i });
+async function pickPositionAndJoinQueue(page: import("@playwright/test").Page, side: "agree" | "disagree") {
   await expect(async () => {
+    if (await page.getByText(/looking for someone who/i).count()) return;
     const pick = page.getByRole("button", { name: new RegExp(`^${side}$`, "i") });
     if (await pick.count()) await pick.click();
-    await expect(queueButton).toBeVisible({ timeout: 1_000 });
-  }).toPass();
+    await page.getByRole("button", { name: /find someone who disagrees/i }).click();
+    await expect(page.getByText(/looking for someone who/i)).toBeVisible({ timeout: 1_000 });
+  }).toPass({ timeout: 15_000 });
 }
 
 test.describe("pvp + history surfaces", () => {
@@ -93,10 +96,10 @@ test.describe("pvp + history surfaces", () => {
     // Against, so A agrees and B disagrees before either queues.
     await signIn(a, "a");
     await a.goto("/pvp");
-    await pickPositionAndArmQueue(a, "agree");
+    await pickPositionAndJoinQueue(a, "agree");
     await signIn(b, "b");
     await b.goto("/pvp");
-    await pickPositionAndArmQueue(b, "disagree");
+    await pickPositionAndJoinQueue(b, "disagree");
 
     // Both should land in the same match room.
     await Promise.all([
