@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { shapePastMotions, type PastMotionRow } from "./pastMotions";
+import {
+  filterPastMotions,
+  parsePastMotionFilter,
+  pastMotionCategories,
+  shapePastMotions,
+  type PastMotion,
+  type PastMotionRow,
+} from "./pastMotions";
 
 const row = (topic_date: string, over: Partial<PastMotionRow> = {}): PastMotionRow => ({
   id: `t-${topic_date}`,
@@ -32,5 +39,63 @@ describe("shapePastMotions", () => {
 
   it("returns nothing for a malformed today", () => {
     expect(shapePastMotions([row("2026-11-06")], "bad")).toEqual([]);
+  });
+});
+
+const motion = (id: string, over: Partial<PastMotion> = {}): PastMotion => ({
+  id,
+  day: "2026-11-20",
+  title: `Motion ${id}`,
+  category: null,
+  debated: false,
+  activeDebateId: null,
+  ...over,
+});
+
+const library = [
+  motion("a", { title: "Should cities ban cars?", category: "Environment", debated: true }),
+  motion("b", { title: "Is homework useful?", category: "Education", activeDebateId: "d1" }),
+  motion("c", { title: "Should cars be taxed?" }),
+];
+
+describe("past motion filters", () => {
+  it("matches a trimmed keyword in the title or category, case-insensitively", () => {
+    expect(filterPastMotions(library, { query: "  CARS " }).map((m) => m.id)).toEqual(["a", "c"]);
+    expect(filterPastMotions(library, { query: "education" }).map((m) => m.id)).toEqual(["b"]);
+  });
+
+  it("combines keyword and category with AND", () => {
+    expect(filterPastMotions(library, { query: "cars", category: "Environment" }).map((m) => m.id)).toEqual(["a"]);
+  });
+
+  it("keeps the original order and learner state without mutating", () => {
+    const out = filterPastMotions(library, { query: "cars" });
+    expect(out.map((m) => m.id)).toEqual(["a", "c"]);
+    expect(out[0]).toBe(library[0]);
+    expect(out[0].debated).toBe(true);
+    expect(out[1].activeDebateId).toBeNull();
+    expect(library).toHaveLength(3);
+  });
+
+  it("returns every motion in order with no filters", () => {
+    expect(filterPastMotions(library, { query: "  ", category: "" })).toEqual(library);
+  });
+
+  it("lists only distinct present categories in display order", () => {
+    expect(pastMotionCategories([library[2], library[1], library[0], motion("d", { category: "Education" })])).toEqual([
+      "Education",
+      "Environment",
+    ]);
+  });
+
+  it("parses URL parameters to a bounded first string value", () => {
+    expect(parsePastMotionFilter({ q: "  cars ", category: ["Education", "Environment"] })).toEqual({
+      query: "cars",
+      category: "Education",
+    });
+    expect(parsePastMotionFilter({ q: "x".repeat(200), category: undefined })).toEqual({
+      query: "x".repeat(80),
+      category: "",
+    });
   });
 });

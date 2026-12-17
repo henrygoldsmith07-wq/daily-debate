@@ -32,6 +32,12 @@ describe("trendFor", () => {
     expect(trendFor(-0.05).trend).toBe("down");
     expect(trendFor(0.001).trend).toBe("flat");
   });
+
+  it("never turns a non-finite slope into a direction", () => {
+    for (const slope of [Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY]) {
+      expect(trendFor(slope)).toEqual({ trend: "no-data", label: "not enough debates yet" });
+    }
+  });
 });
 
 describe("buildProgressSummary", () => {
@@ -116,5 +122,21 @@ describe("buildProgressSummary", () => {
   it("labels a never-observed skill honestly", () => {
     const summary = buildProgressSummary([point({ clarity: 0.7 }, 0)]);
     expect(summary.skills.find((s) => s.key === "impact")?.trendLabel).toBe("not observed yet");
+  });
+
+  it("shows no direction when a stored metric is non-finite", () => {
+    // A malformed DB/JSON value can be NaN or Infinity. The slope is then not
+    // a direction; the row must not claim the skill is "steady" or "improving".
+    for (const bad of [Number.NaN, Number.POSITIVE_INFINITY]) {
+      const summary = buildProgressSummary([
+        point({ unsupportedClaimRate: bad }, 0),
+        point({ unsupportedClaimRate: bad }, 1),
+        point({ unsupportedClaimRate: bad }, 2),
+        point({ unsupportedClaimRate: bad }, 3),
+      ]);
+      const evidence = summary.skills.find((s) => s.key === "evidence");
+      expect(evidence?.trend).toBe("no-data");
+      expect(evidence?.trendLabel).not.toMatch(/improving|slipping|steady/);
+    }
   });
 });

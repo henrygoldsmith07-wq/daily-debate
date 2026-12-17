@@ -72,17 +72,22 @@ describe("final UI detail guards", () => {
     expect(lobby).toContain('ref={searchStatusRef} tabIndex={-1} role="status"');
   });
 
-  it("gives the PvP room and password-reset screens a document heading", () => {
+  it("gives the PvP room and password-reset screens one document heading", () => {
     expect(source("src/components/PvpRoom.tsx")).toContain(
       '<h1 className="text-xs uppercase tracking-wide text-ink3">{topic.title}</h1>',
     );
+    // The shared front door owns the page's single h1 (the wordmark); each
+    // threshold form carries only its own section heading.
+    const shell = source("src/components/FrontDoor.tsx");
+    expect(shell).toContain('<h1 className="login-wordmark">Daily Debate</h1>');
+    expect(shell.match(/<h1/g)).toHaveLength(1);
     for (const f of [
       "src/app/login/forgot-password/ForgotPasswordForm.tsx",
       "src/app/login/reset-password/ResetPasswordForm.tsx",
     ]) {
       const s = source(f);
-      expect(s).not.toMatch(/<h2 className="font-semibold">/);
-      expect(s).toContain('<h1 className="font-semibold">');
+      expect(s).not.toMatch(/<h1/g);
+      expect(s).toContain('<h2 className="login-form-title">');
     }
   });
 
@@ -92,7 +97,7 @@ describe("final UI detail guards", () => {
       "src/app/login/reset-password/ResetPasswordForm.tsx",
     ]) {
       const s = source(f);
-      expect(s).toMatch(/role="status" className="surface-raised flex w-full max-w-sm flex-col gap-4 p-6 text-center"/);
+      expect(s).toMatch(/role="status" className="login-form login-form-success"/);
     }
   });
 

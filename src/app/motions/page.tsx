@@ -3,18 +3,21 @@ import { createClient } from "@/lib/backend/server";
 import AppShell from "@/components/AppShell";
 import SignedOut from "@/components/SignedOut";
 import PageHeader from "@/components/PageHeader";
-import PastMotionStart from "@/components/PastMotionStart";
+import PastMotionsLibrary from "@/components/PastMotionsLibrary";
 import { loadPastMotions } from "@/lib/pastMotionsServer";
-import { PAST_MOTION_DAYS } from "@/lib/pastMotions";
+import { PAST_MOTION_DAYS, parsePastMotionFilter } from "@/lib/pastMotions";
 
 export const metadata = { title: "Past motions · Daily Debate" };
+
+type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 /**
  * The last 30 daily motions (Kialo Edu's topic library, Practice Debate's
  * resolution library). Today's motion stays on Today; this is for the days
  * a learner missed or wants to argue again.
  */
-export default async function PastMotionsPage() {
+export default async function PastMotionsPage({ searchParams }: { searchParams: SearchParams }) {
+  const { query, category } = parsePastMotionFilter(await searchParams);
   const db = await createClient();
   const {
     data: { user },
@@ -49,21 +52,7 @@ export default async function PastMotionsPage() {
           </p>
         </div>
       ) : (
-        <ol className="flex flex-col gap-3" data-testid="past-motions">
-          {motions.map((motion) => (
-            <li key={motion.id} className="surface-card flex flex-wrap items-center justify-between gap-3 p-4" data-testid="past-motion">
-              <div className="min-w-0 flex-1">
-                <p className="text-xs text-ink3 tabular">
-                  {motion.day}
-                  {motion.category ? ` · ${motion.category}` : ""}
-                  {motion.debated ? " · Debated" : ""}
-                </p>
-                <p className="mt-0.5 text-sm font-semibold">{motion.title}</p>
-              </div>
-              <PastMotionStart topicId={motion.id} activeDebateId={motion.activeDebateId} />
-            </li>
-          ))}
-        </ol>
+        <PastMotionsLibrary motions={motions} query={query} category={category} />
       )}
     </AppShell>
   );

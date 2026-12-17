@@ -577,13 +577,13 @@ export default async function DashboardPage() {
               : " Your first debate here starts without a set focus; the coach will flag one weakness from your own arguments."}
           </p>
           {guestCarryover.repairText && (
-            <blockquote
-              className="mt-2 border-l-2 border-[var(--rule)] pl-3 text-sm leading-6 text-ink2"
-              data-testid="guest-carryover-repair"
-            >
-              <span className="block text-xs uppercase tracking-[0.14em] text-ink3">Your guest repair, in your words</span>
-              {guestCarryover.repairText}
-            </blockquote>
+            <div className="home-carryover-repair" data-testid="guest-carryover-repair">
+              <p className="home-carryover-cue">
+                <span aria-hidden="true">↳</span> Your guest repair, in your words
+              </p>
+              <blockquote>{guestCarryover.repairText}</blockquote>
+              <p className="home-carryover-tag">The move you worked on: <strong className="text-ink2">{guestCarryover.label}</strong></p>
+            </div>
           )}
           {guestCarryover.retestNotRun && (
             <p className="mt-2 text-sm leading-6 text-ink2" data-testid="guest-carryover-retest-pending">
@@ -660,11 +660,8 @@ export default async function DashboardPage() {
           aria-labelledby="today-target-heading"
           data-testid="today-target"
         >
-          <p className="text-xs uppercase tracking-[0.14em] text-[var(--accent)]">
-            Today&apos;s training target
-          </p>
-          <h2 id="today-target-heading" className="mt-1 text-xl font-semibold">
-            {learnerModel.nextPractice.label}
+          <h2 id="today-target-heading" className="text-xl font-semibold">
+            Today&apos;s target: {learnerModel.nextPractice.label}
           </h2>
           <p className="mt-2 text-sm leading-6 text-ink2">{learnerModel.nextPractice.reason}</p>
           <dl className="mt-3 grid gap-2 text-xs sm:grid-cols-2">
@@ -757,7 +754,7 @@ export default async function DashboardPage() {
             <h2 id="weakness-nudge-heading" className="mt-1 text-base font-semibold">{nudge.title}</h2>
             <p className="mt-1 text-sm leading-6 text-ink3">{nudge.detail}</p>
           </div>
-          <Link href="/progress#daily-drill" className="btn btn-primary shrink-0 self-start px-4 py-2 text-center text-sm" data-testid="weakness-nudge-drill">
+          <Link href="/progress#daily-drill" className="home-ledger-action inline-flex min-h-11 items-center self-start" data-testid="weakness-nudge-drill">
             Drill it →
           </Link>
           <Link href="/history#weakness-library" className="text-sm underline" data-testid="weakness-nudge-evidence">
@@ -801,13 +798,10 @@ export default async function DashboardPage() {
           </Link>
         </div>
 
-        <div className="home-secondary-grid">
-          <article className="home-secondary-card">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <p className="home-secondary-kicker">Skill progress</p>
-                <h3>Argument profile</h3>
-              </div>
+        <div className="home-ledger">
+          <article className="home-ledger-plate">
+            <div className="flex items-baseline justify-between gap-3">
+              <h3>Argument profile</h3>
               {skillProfile && (
                 <span className="tabular text-xs font-medium text-ink3">
                   {skillProfile.debatesAnalysed} debate{skillProfile.debatesAnalysed === 1 ? "" : "s"} observed
@@ -815,9 +809,9 @@ export default async function DashboardPage() {
               )}
             </div>
             {skillProfile ? (
-              <div className="mt-1 overflow-hidden">
-                <SkillRadar profile={skillProfile} />
-                <SkillProfileBars profile={skillProfile} />
+              <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
+                <div className="shrink-0"><SkillRadar profile={skillProfile} /></div>
+                <div className="min-w-0 flex-1"><SkillProfileBars profile={skillProfile} /></div>
               </div>
             ) : (
               <p>
@@ -825,38 +819,40 @@ export default async function DashboardPage() {
                 one stays an early read until it has {MIN_PROFILE_DEBATES} debates behind it.
               </p>
             )}
-            <Link href="/progress" className="home-secondary-action">
+            <Link href="/progress" className="home-ledger-action">
               Open progress →
             </Link>
           </article>
 
-          <article className="home-secondary-card">
-            <p className="home-secondary-kicker">Previous debate</p>
-            <h3>{previousDebateTitle ?? "Your first rep is waiting"}</h3>
-            {previousDebate ? (
-              <p className="home-secondary-meta">
-                {formatShortDate(previousDebate.completed_at ?? previousDebate.created_at, profile?.timezone ?? "UTC")} · arguing{" "}
-                {previousDebate.side} · {previousDebate.performance_score ?? "—"}/100 performance
-                {improvementKey ? <span className="block text-[var(--accent)]">Improving: {improvementKey.replace(/([A-Z])/g, " $1").toLowerCase()}</span> : null}
-              </p>
-            ) : (
-              <p>After your first debate, this is where you can jump back into the reasoning.</p>
-            )}
+          <article className="home-ledger-row">
+            <div className="min-w-0">
+              <h3>{previousDebateTitle ?? "Your first rep is waiting"}</h3>
+              {previousDebate ? (
+                <p>
+                  {formatShortDate(previousDebate.completed_at ?? previousDebate.created_at, profile?.timezone ?? "UTC")} · arguing{" "}
+                  {previousDebate.side} · {previousDebate.performance_score ?? "—"}/100 performance
+                  {improvementKey ? <span className="block text-ink2">Improving: {improvementKey.replace(/([A-Z])/g, " $1").toLowerCase()}</span> : null}
+                </p>
+              ) : (
+                <p>After your first debate, this is where you can jump back into the reasoning.</p>
+              )}
+            </div>
             <Link
               href={previousDebate ? `/debate/${previousDebate.id}` : "/history"}
-              className="home-secondary-action"
+              className="home-ledger-action"
             >
               {previousDebate ? "Review debate →" : "See history →"}
             </Link>
           </article>
 
-          <article className="home-secondary-card">
-            <p className="home-secondary-kicker">Deep dive</p>
-            <h3>Argument DNA</h3>
-            <p className="home-secondary-meta">
-              The structure behind your scores — claims, evidence and rebuttals, and how they connect.
-            </p>
-            <Link href="/dna" className="home-secondary-action">
+          <article className="home-ledger-row">
+            <div className="min-w-0">
+              <h3>Argument DNA</h3>
+              <p>
+                The structure behind your scores — claims, evidence and rebuttals, and how they connect.
+              </p>
+            </div>
+            <Link href="/dna" className="home-ledger-action">
               See Argument DNA →
             </Link>
           </article>

@@ -1040,7 +1040,7 @@ export async function summarizeSoloDebate(params: {
   /** Server rows: speaker and round come from the database, never the message text. */
   turns: Array<{ speaker: string; round: number; message: string }>;
 }): Promise<DebateSummary> {
-  if (e2eMockAiEnabled()) return mockDebateSummary();
+  if (e2eMockAiEnabled()) return mockDebateSummary(params);
   const transcript = fenceUntrusted(renderTranscriptFromRows(params.turns));
   return chatJson<DebateSummary>({
     schema: SUMMARY_SCHEMA,

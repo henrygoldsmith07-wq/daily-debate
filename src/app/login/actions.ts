@@ -25,15 +25,22 @@ async function authActionLimited(
   identity: string,
   limits: { ip: number; identity: number; windowMs: number },
 ): Promise<boolean> {
+  // The e2e suite signs in ~20 times from one CI IP inside one limit window,
+  // which sits exactly on the sign-in IP budget, so one failed spec's retry
+  // cascaded into "Too many attempts" for every later sign-in. E2E_AUTH_LIMITS
+  // is set only by the Playwright harness (and the e2e workflow), never in
+  // production: it widens the buckets instead of removing them, so the
+  // limiter still runs and can still fail closed.
+  const scale = process.env.E2E_AUTH_LIMITS === "relaxed" ? 50 : 1;
   // Same platform-trusted extraction as the API routes: the first
   // x-forwarded-for entry is caller-controlled and would let a client rotate
   // it to reset the per-IP auth bucket.
   const ip = clientIpFromHeaders(await headers());
   const [ipResult, identityResult] = await Promise.all([
-    checkRateLimitKey(`ip:${ip}`, { name, limit: limits.ip, windowMs: limits.windowMs, failClosed: true }),
+    checkRateLimitKey(`ip:${ip}`, { name, limit: limits.ip * scale, windowMs: limits.windowMs, failClosed: true }),
     checkRateLimitKey(`identity:${privateIdentity(identity)}`, {
       name,
-      limit: limits.identity,
+      limit: limits.identity * scale,
       windowMs: limits.windowMs,
       failClosed: true,
     }),

@@ -61,12 +61,37 @@ export async function streamMockDebateTurn(onDelta: (text: string) => void): Pro
   return turn;
 }
 
-export function mockDebateSummary(): DebateSummary {
+/**
+ * A generated-text summary in the offline path is still generated text. It
+ * must stay attributable to the contributions the caller supplied: the real
+ * provider receives typed server rows with speaker and round labels, so the
+ * mock derives its words from those same rows instead of inventing a verdict
+ * about a debate it never saw. With no rows it says so rather than crediting
+ * nobody with a made-up performance.
+ */
+export function mockDebateSummary(params?: {
+  topicTitle?: string;
+  turns?: Array<{ speaker: string; round: number; message: string }>;
+}): DebateSummary {
+  const turns = params?.turns ?? [];
+  const credit = (turn: { speaker: string; round: number }) => `${turn.speaker} (round ${turn.round})`;
+  const quote = (turn: { speaker: string; round: number; message: string }) => {
+    const oneLine = String(turn.message ?? "").replace(/\s+/g, " ").trim();
+    return `${credit(turn)}: ${oneLine.length > 200 ? `${oneLine.slice(0, 199)}…` : oneLine}`;
+  };
+  const userTurns = turns.filter((turn) => turn.speaker === "User");
+  const opponentTurns = turns.filter((turn) => turn.speaker.startsWith("AI"));
+  const overallFeedback = turns.length
+    ? `On "${params?.topicTitle ?? "the motion"}", this generated summary draws on ${turns.map(credit).join("; ")}. Those are the supplied contributions it describes.`
+    : "No debate contributions were supplied, so this summary makes no claim about the session.";
   return {
-    overallFeedback:
-      "You held a consistent line and answered the counter-position directly. The closing rounds were your strongest.",
-    strengths: ["Consistent claim structure", "Direct engagement with the counter-position"],
-    improvements: ["Cite at least one institutional source per round", "Quantify the impact comparison"],
+    overallFeedback,
+    strengths: userTurns.length
+      ? userTurns.slice(0, 2).map(quote)
+      : ["No user contribution was supplied."],
+    improvements: opponentTurns.length
+      ? opponentTurns.slice(0, 2).map(quote)
+      : ["No opponent contribution was supplied."],
     argGraph: {
       nodes: [
         { id: "c1", kind: "claim", owner: "a", text: "E2E claim under test.", round: 1 },

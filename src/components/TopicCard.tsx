@@ -8,7 +8,6 @@ import { formatEstimateLabel, formatLabelFor, SPRINT_ESTIMATE_MINUTES, SPRINT_RO
 import { OPPONENT_DIFFICULTY_LIST, OPPONENT_PERSONA_LIST, type OpponentDifficulty, type OpponentPersonaId } from "@/lib/opponentPersona";
 import type { DailyTopic } from "@/lib/types";
 import { NEUTRAL_GOAL_LINE } from "@/lib/retestDisclosure";
-import { dailyAccentStyle } from "@/lib/dailyAccent";
 import SidePicker, { type SideChoice } from "./SidePicker";
 import PositionPills from "./PositionPills";
 import { challengePreviewHeadline, type ChallengePreview } from "@/lib/challengeMe";
@@ -133,7 +132,7 @@ export default function TopicCard({
   }
 
   return (
-    <section className="home-motion-card has-daily-accent surface-card" style={dailyAccentStyle(topic.topic_date)} aria-labelledby="today-motion">
+    <section className="home-motion-card surface-card" aria-labelledby="today-motion">
       <div className="home-motion-heading">
         <div>
           <p className="home-motion-kicker">Today&apos;s motion</p>
@@ -146,7 +145,7 @@ export default function TopicCard({
 
       <div className="home-motion-body">
         <div>
-          <h2 id="today-motion" className="home-motion-title">{topic.title}</h2>
+          <h2 id="today-motion" className="home-motion-title today-motion-line">{topic.title}</h2>
           <p className="home-motion-prompt">{topic.prompt}</p>
           {motionReason && (
             <p className="mt-2 text-xs leading-5 text-ink3" data-testid="motion-reason">
@@ -158,18 +157,19 @@ export default function TopicCard({
         <PositionPills compact />
 
         {firstFocus && !activeDebateId ? (
-          <div className="home-coaching-focus" data-testid="first-focus" data-focus={focusChoice}>
-            <span className="home-coaching-label" data-testid="first-focus-label">
+          <div className="home-margin-note" data-testid="first-focus" data-focus={focusChoice}>
+            <p className="home-margin-cue" data-testid="first-focus-label">
+              <span className="home-margin-glyph" aria-hidden="true">↳</span>
               {focusChoice === firstFocus.suggested
                 ? firstFocus.label
                 : focusChoice === NO_FIRST_FOCUS
                   ? "No focus for this debate"
                   : LEARNER_FOCUS_LABEL}
-            </span>
-            <strong>
+            </p>
+            <blockquote className="home-margin-line">
               {firstFocus.options.find((option) => option.key === focusChoice)?.headline ??
                 "Argue freely — the coach still flags one weakness afterwards."}
-            </strong>
+            </blockquote>
             <span className="home-coaching-lastline">
               {focusChoice === firstFocus.suggested && firstFocus.label === GUEST_FOCUS_LABEL
                 ? "Picked from one guest practice run — not measured evidence, not scored, and not a retest. "
@@ -194,13 +194,16 @@ export default function TopicCard({
             </span>
           </div>
         ) : (
-          <div className="home-coaching-focus">
-            <span className="home-coaching-label">{isFirstVisit ? "How it works" : focusLabel}</span>
-            <strong>
+          <div className="home-margin-note">
+            <p className="home-margin-cue">
+              <span className="home-margin-glyph" aria-hidden="true">↳</span>
+              {isFirstVisit ? "How it works" : focusLabel}
+            </p>
+            <blockquote className="home-margin-line">
               {isFirstVisit
                 ? "Pick a side, argue three short rounds, then repair the one weakness the coach flags."
                 : goalLine}
-            </strong>
+            </blockquote>
             {isFirstVisit || !whyLine ? null : <span className="home-coaching-lastline" data-testid="focus-why">{whyLine}</span>}
             {isFirstVisit ? null : (lastLine && <span className="home-coaching-lastline">{lastLine}</span>)}
           </div>

@@ -1,18 +1,33 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import FrontDoor from "@/components/FrontDoor";
 import ResetPasswordForm from "./ResetPasswordForm";
 
 export const dynamic = "force-dynamic";
 
+// The form reads the token from searchParams under a Suspense boundary. A null
+// fallback was a blank wait; this skeleton holds the final layout while it
+// resolves and is hidden from assistive tech, with a polite status line.
+function FormSkeleton() {
+  return (
+    <div className="login-form-skeleton" role="status">
+      <span className="sr-only">Loading password form…</span>
+      <span className="login-skeleton-line" aria-hidden="true" />
+      <span className="login-skeleton-field" aria-hidden="true" />
+      <span className="login-skeleton-button" aria-hidden="true" />
+    </div>
+  );
+}
+
 export default function ResetPasswordPage() {
   return (
-    <div className="flex flex-1 flex-col items-center justify-center gap-8 bg-[var(--background)] px-6 py-16">
-      <Suspense fallback={null}>
+    <FrontDoor>
+      <Suspense fallback={<FormSkeleton />}>
         <ResetPasswordForm />
       </Suspense>
-      <Link href="/login" className="text-sm text-ink3 underline-offset-4 hover:underline">
+      <Link href="/login" className="login-secondary">
         Back to sign in
       </Link>
-    </div>
+    </FrontDoor>
   );
 }

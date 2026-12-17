@@ -9,7 +9,6 @@ import SidePicker, { type SideChoice } from "./SidePicker";
 import WeekStreak from "./WeekStreak";
 import ShareResultButton from "./ShareResultButton";
 import { dailyNumber, guestRoundMark, LIVE_GUEST_MOTION_ID, sharePath, shareText as buildShareText } from "@/lib/shareCard";
-import { dailyAccentStyle } from "@/lib/dailyAccent";
 import { addGuestPracticeDay, GUEST_PRACTICE_DAYS_KEY, parseGuestPracticeDays, weekDays } from "@/lib/weekStreak";
 import {
   assessGuestPractice,
@@ -181,14 +180,8 @@ function GuestHome({
           <div className={`guest-entry${hasPractised ? " guest-entry-returning" : ""}`}>
           {!hasPractised ? (
             <section className="guest-welcome" aria-labelledby="guest-welcome-title">
-              <p className="guest-welcome-eyebrow">A little practice. A clearer point.</p>
               <h1 id="guest-welcome-title">Make your case.<br /><span>Then make it stronger.</span></h1>
               <p className="guest-welcome-copy">Try a short debate, find one gap in your reasoning, and rewrite it with a clear next move.</p>
-              <div role="group" className="guest-welcome-facts" aria-label="Practice details">
-                <span>About {SPRINT_ESTIMATE_MINUTES} minutes</span>
-                <span>No account needed</span>
-                <span>Guest mode</span>
-              </div>
             </section>
           ) : <PageHeader
             eyebrow="Guest practice"
@@ -197,7 +190,26 @@ function GuestHome({
             actions={<span className="pill">Guest mode</span>}
           />}
 
-          <section className="home-motion-card has-daily-accent surface-card" style={dailyAccentStyle(today)} aria-labelledby="guest-motion">
+          {!hasPractised && (
+            <section className="guest-repair-preview" aria-labelledby="guest-preview-heading" data-testid="guest-repair-preview">
+              <div className="guest-preview-heading">
+                <h2 id="guest-preview-heading">One move can change your case.</h2>
+                <span>Illustrative example</span>
+              </div>
+              <div className="guest-preview-original">
+                <p className="guest-preview-label">A first draft</p>
+                <blockquote>&ldquo;Schools should start later. It would be better for students.&rdquo;</blockquote>
+              </div>
+              <p className="guest-preview-cue"><span aria-hidden="true">↳</span> Give a reason: how would a later start help?</p>
+              <div className="guest-preview-rewrite">
+                <p className="guest-preview-label">With the reasoning made visible</p>
+                <blockquote>&ldquo;Schools should start later <mark>because more time to sleep could help students arrive ready to concentrate.</mark>&rdquo;</blockquote>
+              </div>
+              <p className="guest-preview-note">A clearer link, not a proven claim. Your feedback starts from what you actually write.</p>
+            </section>
+          )}
+
+          <section className="home-motion-card surface-card" aria-labelledby="guest-motion">
             <div className="home-motion-heading">
               <div>
                 <p className="home-motion-kicker">Today&apos;s motion · {hasPractised ? "your next practice" : "your first practice"}</p>
@@ -226,18 +238,12 @@ function GuestHome({
                 </p>
               ) : null}
 
-              <ol className="guest-practice-path" aria-label="Your practice includes">
-                <li><span>1</span> Debate</li>
-                <li><span>2</span> Repair one move</li>
-                <li><span>3</span> Try it again</li>
-              </ol>
-
               <div className="home-side-label">
                 Your side: <strong>{resolveSide() === "for" ? "For" : "Against"}</strong>{isLive ? ` · ${personaLabel} opponent` : ""}
               </div>
               <SidePicker side={side} onChange={setSide} ariaLabel="Choose a side" />
               {side === "challenge" && <p className="home-start-note" data-testid="guest-challenge-side">Today&apos;s pick for you: <strong>{resolveSide() === "for" ? "For" : "Against"}</strong>. You can change it.</p>}
-              <p className="home-start-note"><strong>Coaching focus:</strong> {isLive ? "Answer what the opponent actually said." : motion.coachingFocus}</p>
+              <p className="home-start-note guest-coaching-line"><strong>Coaching focus:</strong> {isLive ? "Answer what the opponent actually said." : motion.coachingFocus}</p>
               {isLive && (
                 <details className="home-motion-details">
                   <summary className="home-motion-details-summary">
@@ -278,7 +284,17 @@ function GuestHome({
                 >
                   Start a free practice <span aria-hidden="true">→</span>
                 </button>
-                <p className="guest-start-reassurance">No timer. No download. Start with what you think.</p>
+                <ol className="guest-practice-path" aria-label="Your practice includes">
+                  <li><span>1</span> Debate</li>
+                  <li><span>2</span> Repair one move</li>
+                  <li><span>3</span> Try it again</li>
+                </ol>
+                {/* The e2e guest-honesty spec asserts the exact "Guest mode"
+                    label here: a first-time visitor must be able to tell,
+                    next to the action, that this rep is device-local. */}
+                <p className="guest-start-reassurance">
+                  <span>Guest mode</span> · About {SPRINT_ESTIMATE_MINUTES} minutes. No account needed. No timer — start with what you think.
+                </p>
                 {live.motion ? (
                   <button
                     type="button"
@@ -295,24 +311,6 @@ function GuestHome({
             </div>
           </section>
 
-          {!hasPractised && (
-            <section className="guest-repair-preview" aria-labelledby="guest-preview-heading">
-              <div className="guest-preview-heading">
-                <h2 id="guest-preview-heading">One move can change your case.</h2>
-                <span>Illustrative example</span>
-              </div>
-              <div className="guest-preview-original">
-                <p className="guest-preview-label">A first draft</p>
-                <blockquote>“Schools should start later. It would be better for students.”</blockquote>
-              </div>
-              <p className="guest-preview-cue"><span aria-hidden="true">↳</span> Give a reason: how would a later start help?</p>
-              <div className="guest-preview-rewrite">
-                <p className="guest-preview-label">With the reasoning made visible</p>
-                <blockquote>“Schools should start later <mark>because more time to sleep could help students arrive ready to concentrate.</mark>”</blockquote>
-              </div>
-              <p className="guest-preview-note">A clearer link, not a proven claim. Your feedback starts from what you actually write.</p>
-            </section>
-          )}
           </div>
 
           {hasPractised && <WeekStreak days={week} note="kept on this device" />}
@@ -325,13 +323,11 @@ function GuestHome({
               impact, and naming evidence). It shows you one thing you did well and one thing to fix — never a
               metric number or a rating.
             </p>
-            <ol className="mt-4 grid gap-3 sm:grid-cols-2">
+            <ol className="guest-skills-ledger">
               {SKILL_ORDER.map((k) => (
-                <li key={k} className="surface-card p-4">
-                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink3">
-                    {SKILL_DIMENSIONS[k].label}
-                  </p>
-                  <p className="mt-1 text-sm text-ink2">{SKILL_DIMENSIONS[k].skill}</p>
+                <li key={k} className="guest-skills-row">
+                  <p className="guest-skills-label">{SKILL_DIMENSIONS[k].label}</p>
+                  <p className="guest-skills-desc">{SKILL_DIMENSIONS[k].skill}</p>
                 </li>
               ))}
             </ol>

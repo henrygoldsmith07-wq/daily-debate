@@ -88,6 +88,10 @@ jobs:
       E2E_DATABASE_URL: postgres://postgres:postgres@localhost:5432/daily_debate_test
       TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/daily_debate_test
       E2E_MOCK_AI: "1"
+      # Widens (never removes) the auth rate-limit buckets: this job makes ~20
+      # sign-ins from one IP inside one 15-minute window. See
+      # src/app/login/actions.ts (authActionLimited). Production sets nothing.
+      E2E_AUTH_LIMITS: "relaxed"
 
     steps:
       - uses: actions/checkout@v5

@@ -67,7 +67,8 @@ export type ProductEventName =
   | "reminder_opted_out"
   | "reminder_sent"
   | "reminder_acted"
-  | "result_shared";
+  | "result_shared"
+  | "debate_record_downloaded";
 
 export interface ProductEventContext {
   format?: DebateFormat;
@@ -109,6 +110,7 @@ export const PRODUCT_EVENT_NAMES: readonly ProductEventName[] = [
   "reminder_sent",
   "reminder_acted",
   "result_shared",
+  "debate_record_downloaded",
 ] as const;
 
 export function isProductEventName(value: unknown): value is ProductEventName {

@@ -1,23 +1,9 @@
-/* Today screen: the split side picker, the daily accent, the week row, the
-   skill radar and the headline result. Kept out of globals.css so the Today
-   pieces can be read (and removed) as one unit. Colours come from the theme
-   tokens; the daily accent (--motion-accent, src/lib/dailyAccent.ts) is
-   decoration only and never colours text a reader must read. */
-
-/* --- daily accent ----------------------------------------------------------- */
-.home-motion-card.has-daily-accent {
-  border-top: 3px solid var(--motion-accent);
-}
-.home-motion-card.has-daily-accent .home-motion-kicker::before {
-  content: "";
-  display: inline-block;
-  width: 0.5rem;
-  height: 0.5rem;
-  margin-right: 0.45rem;
-  border-radius: 999px;
-  background: var(--motion-accent);
-  vertical-align: 0.05em;
-}
+/* Today screen: the split side picker, the week row, the skill radar and
+   the headline result. Kept out of globals.css so the Today pieces can be
+   read (and removed) as one unit. Colours come from the theme tokens; the
+   motion card carries no rotating daily accent hue (the guest card dropped
+   it first, for the same reason: one accent job, spent on the action and
+   progress, never a different hue each day). */
 
 /* --- split side picker ------------------------------------------------------ */
 .side-split { display: flex; flex-direction: column; gap: 0.55rem; }
@@ -109,6 +95,19 @@
   .side-split-knob,
   .side-split-half,
   .side-split-challenge { transition: none; }
+}
+
+/* Short phones (667px-class viewports and below): the side halves and the
+   card body give up height first, so the Sprint button stays reachable
+   without scrolling. Targets stay at or above 44px. Tall phones keep the
+   roomier layout above. */
+@media (max-width: 640px) and (max-height: 780px) {
+  .side-split-half { min-height: 48px; }
+  .home-start-block { gap: 0.5rem; }
+  .home-motion-body { gap: 0.7rem; padding: 1rem 1rem 1.1rem; }
+  .home-motion-title { font-size: 1.18rem; }
+  .home-coaching-focus { padding: 0.55rem 0.75rem; }
+  .position-pills { gap: 0.4rem; }
 }
 
 /* --- week row ----------------------------------------------------------------- */

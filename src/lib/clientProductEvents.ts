@@ -11,6 +11,7 @@ export const CLIENT_PRODUCT_EVENT_NAMES = [
   "reminder_opted_out",
   "reminder_acted",
   "result_shared",
+  "debate_record_downloaded",
 ] as const;
 
 export type ClientProductEventName = (typeof CLIENT_PRODUCT_EVENT_NAMES)[number];
