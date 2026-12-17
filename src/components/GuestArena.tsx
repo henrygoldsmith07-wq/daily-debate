@@ -243,7 +243,7 @@ function GuestHome({
               </div>
               <SidePicker side={side} onChange={setSide} ariaLabel="Choose a side" />
               {side === "challenge" && <p className="home-start-note" data-testid="guest-challenge-side">Today&apos;s pick for you: <strong>{resolveSide() === "for" ? "For" : "Against"}</strong>. You can change it.</p>}
-              <p className="home-start-note"><strong>Coaching focus:</strong> {isLive ? "Answer what the opponent actually said." : motion.coachingFocus}</p>
+              <p className="home-start-note guest-coaching-line"><strong>Coaching focus:</strong> {isLive ? "Answer what the opponent actually said." : motion.coachingFocus}</p>
               {isLive && (
                 <details className="home-motion-details">
                   <summary className="home-motion-details-summary">
@@ -289,7 +289,12 @@ function GuestHome({
                   <li><span>2</span> Repair one move</li>
                   <li><span>3</span> Try it again</li>
                 </ol>
-                <p className="guest-start-reassurance">About {SPRINT_ESTIMATE_MINUTES} minutes. No account needed. No timer — start with what you think.</p>
+                {/* The e2e guest-honesty spec asserts the exact "Guest mode"
+                    label here: a first-time visitor must be able to tell,
+                    next to the action, that this rep is device-local. */}
+                <p className="guest-start-reassurance">
+                  <span>Guest mode</span> · About {SPRINT_ESTIMATE_MINUTES} minutes. No account needed. No timer — start with what you think.
+                </p>
                 {live.motion ? (
                   <button
                     type="button"

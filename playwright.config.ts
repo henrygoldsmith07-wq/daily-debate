@@ -36,6 +36,10 @@ export default defineConfig({
       // browser-layer route mocks in the specs cannot see server-side calls).
       ...(process.env.E2E_DATABASE_URL ? { DATABASE_URL: process.env.E2E_DATABASE_URL } : {}),
       ...(process.env.E2E_MOCK_AI ? { E2E_MOCK_AI: process.env.E2E_MOCK_AI } : {}),
+      // Widen (never remove) the auth rate-limit buckets under test: one CI
+      // job makes ~20 sign-ins from one IP inside one 15-minute window. See
+      // src/app/login/actions.ts (authActionLimited).
+      ...(process.env.E2E_AUTH_LIMITS ? { E2E_AUTH_LIMITS: process.env.E2E_AUTH_LIMITS } : {}),
       // Every spec shares one client IP, so the live guest sprint's per-IP
       // daily allowance (two sprints) would otherwise run out mid-suite.
       GUEST_AI_IP_CALLS: process.env.GUEST_AI_IP_CALLS ?? "500",

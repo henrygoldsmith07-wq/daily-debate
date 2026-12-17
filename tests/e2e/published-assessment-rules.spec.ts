@@ -10,7 +10,10 @@ test.describe("published assessment rules (real browser)", () => {
   test.skip(!HAS_BACKEND || !process.env.E2E_MOCK_AI, "needs the disposable e2e database and deterministic AI");
 
   test("a Sprint learner can read what counts before speaking", async ({ page }) => {
-    await signIn(page, "l");
+    // e2e-f: the spec starts a Sprint and leaves it open, so it needs a user
+    // no other spec assumes is clean (draft-check holds e2e-e for the same
+    // reason; solo-full-flow's concurrency test relies on e2e-l/e2e-m).
+    await signIn(page, "f");
     await page.getByTestId("start-sprint").click();
     await page.waitForURL(/\/debate\//, { timeout: 20_000 });
 

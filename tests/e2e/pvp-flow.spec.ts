@@ -11,6 +11,21 @@ import { HAS_BACKEND, signIn, testEmail, testPassword } from "./helpers";
 
 const HAS_E2E_BACKEND = HAS_BACKEND;
 
+/**
+ * Pick a queue position and wait for the queue button to appear. A click
+ * that lands before the page hydrates does nothing, and the queue button
+ * never arrives; retrying the pick (idempotent) until the queue button is
+ * visible removes that race instead of guessing at a sleep.
+ */
+async function pickPositionAndArmQueue(page: import("@playwright/test").Page, side: "agree" | "disagree") {
+  const queueButton = page.getByRole("button", { name: /find someone who disagrees/i });
+  await expect(async () => {
+    const pick = page.getByRole("button", { name: new RegExp(`^${side}$`, "i") });
+    if (await pick.count()) await pick.click();
+    await expect(queueButton).toBeVisible({ timeout: 1_000 });
+  }).toPass();
+}
+
 test.describe("pvp + history surfaces", () => {
   test("pvp lobby renders or auth-gates without crashing", async ({ page }) => {
     await page.goto("/pvp");
@@ -78,12 +93,10 @@ test.describe("pvp + history surfaces", () => {
     // Against, so A agrees and B disagrees before either queues.
     await signIn(a, "a");
     await a.goto("/pvp");
-    await a.getByRole("button", { name: /^agree$/i }).click();
-    await a.getByRole("button", { name: /find someone who disagrees/i }).click();
+    await pickPositionAndArmQueue(a, "agree");
     await signIn(b, "b");
     await b.goto("/pvp");
-    await b.getByRole("button", { name: /^disagree$/i }).click();
-    await b.getByRole("button", { name: /find someone who disagrees/i }).click();
+    await pickPositionAndArmQueue(b, "disagree");
 
     // Both should land in the same match room.
     await Promise.all([

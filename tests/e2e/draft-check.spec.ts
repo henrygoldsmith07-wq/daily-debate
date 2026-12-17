@@ -11,7 +11,10 @@ test.describe("draft check (real browser)", () => {
   test.skip(!HAS_BACKEND || !process.env.E2E_MOCK_AI, "needs the disposable e2e database and deterministic AI");
 
   test("a Sprint learner can check a draft before sending, and sending is not blocked", async ({ page }) => {
-    await signIn(page, "l");
+    // e2e-e: this spec leaves today's Sprint debate open (that is the state
+    // it inspects), so it may not share a user with specs that expect a
+    // clean Today board (published-assessment-rules, solo-full-flow).
+    await signIn(page, "e");
     await page.getByTestId("start-sprint").click();
     await page.waitForURL(/\/debate\//, { timeout: 20_000 });
 
