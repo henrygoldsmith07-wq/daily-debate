@@ -9,6 +9,12 @@ import { TRANSCRIPTS } from "@/lib/benchmark.fixtures";
 
 export const dynamic = "force-dynamic";
 
+export const metadata = {
+  title: "Judge benchmark",
+  description:
+    "How Daily Debate's AI judges score against the human-rated corpus and offline probes, with provenance labels on every number.",
+};
+
 function meanPearson(report: ReturnType<typeof dailyDebateEvaluation>): string {
   if (!report.comparison.length) return "—";
   return (report.comparison.reduce((s, c) => s + c.pearson, 0) / report.comparison.length).toFixed(2);

@@ -15,16 +15,19 @@ const HAS_E2E_BACKEND = HAS_BACKEND;
  * Pick a queue position and join the queue. A click that lands before the
  * page hydrates does nothing, and the queue button never arrives; retrying
  * the whole arm-and-join (idempotent: the waiting state ends the loop)
- * removes that race instead of guessing at a sleep. The lobby replaces the
- * queue button with a "Looking for someone who…" status once joined, which
- * is what the final assertion waits for.
+ * removes that race instead of guessing at a sleep. Both clicks must be
+ * count-guarded: an unguarded click on the not-yet-existing queue button
+ * pends until its own timeout, starving toPass of any retry. The lobby
+ * replaces the queue button with a "Looking for someone who…" status once
+ * joined, which is what the final assertion waits for.
  */
 async function pickPositionAndJoinQueue(page: import("@playwright/test").Page, side: "agree" | "disagree") {
   await expect(async () => {
     if (await page.getByText(/looking for someone who/i).count()) return;
     const pick = page.getByRole("button", { name: new RegExp(`^${side}$`, "i") });
     if (await pick.count()) await pick.click();
-    await page.getByRole("button", { name: /find someone who disagrees/i }).click();
+    const join = page.getByRole("button", { name: /find someone who disagrees/i });
+    if (await join.count()) await join.click();
     await expect(page.getByText(/looking for someone who/i)).toBeVisible({ timeout: 1_000 });
   }).toPass({ timeout: 15_000 });
 }

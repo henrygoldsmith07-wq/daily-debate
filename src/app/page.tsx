@@ -376,6 +376,7 @@ export default async function DashboardPage() {
     openDrillRow && openDrillRow.status === "attempted" && openDrillRow.attemptText
       ? {
           title: openDrillRow.title,
+          attemptText: openDrillRow.attemptText,
           signals: drillSignalsFromAttempt(openDrillRow.dimension, openDrillRow.attemptText),
         }
       : null;
@@ -780,6 +781,15 @@ export default async function DashboardPage() {
           <h2 id="drill-feedback-heading" className="text-base font-semibold">
             {DRILL_FEEDBACK_COPY.heading}
           </h2>
+          {/* The receipt quotes the practice words it observed, in the house
+              learner plate like every other surface sets the learner's exact
+              words: "observed in this draft" must show the draft. */}
+          <figure className="mt-1">
+            <figcaption className="text-xs text-ink3">Your practice words</figcaption>
+            <blockquote className="room-quote room-quote-learner mt-0.5" data-testid="drill-attempt-quote">
+              &ldquo;{drillFeedback.attemptText}&rdquo;
+            </blockquote>
+          </figure>
           <p className="text-xs text-ink3">{DRILL_FEEDBACK_COPY.observationLabel}</p>
           <ul className="list-inside list-disc text-xs text-ink3">
             {drillFeedback.signals.map((s) => (

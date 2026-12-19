@@ -7,6 +7,12 @@ import { listExplore } from "@/lib/explore";
 
 export const dynamic = "force-dynamic";
 
+export const metadata = {
+  title: "Explore",
+  description:
+    "Finished debates their debaters chose to share. Read both sides, then vote on who argued better.",
+};
+
 export default async function ExplorePage() {
   const user = await getCurrentUser();
   let items: Awaited<ReturnType<typeof listExplore>> = [];

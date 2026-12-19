@@ -21,7 +21,7 @@ import { getRequestAuthContext } from "@/lib/requestAuth";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = { title: "Shadow judge validation (admin)" };
+export const metadata = { title: "Shadow judge validation (admin)", robots: { index: false, follow: false } };
 
 const SHADOW_RECORD_LIMIT = 500;
 

@@ -28,7 +28,7 @@ import { loadStreakFreezeWeeks } from "@/lib/streakFreezeServer";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = { title: "Product funnel (admin)" };
+export const metadata = { title: "Product funnel (admin)", robots: { index: false, follow: false } };
 
 function pct(n: number | null): string {
   return n === null ? "—" : `${Math.round(n * 100)}%`;

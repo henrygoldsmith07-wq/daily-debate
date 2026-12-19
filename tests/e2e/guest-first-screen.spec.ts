@@ -81,6 +81,9 @@ test.describe("guest first screen at phone width", () => {
     });
 
     const start = page.getByRole("button", { name: /start a free practice/i });
+    // Wait for the button like the sibling test above: without this, a slow
+    // render (loaded machine, cold server) made boundingBox() return null.
+    await expect(start).toBeVisible();
     const box = await start.boundingBox();
     expect(box).not.toBeNull();
     expect(box!.y + box!.height).toBeLessThanOrEqual(844);

@@ -6,6 +6,12 @@ import { authModeFromParam, safeReturnPath } from "@/lib/authRedirect";
 
 export const dynamic = "force-dynamic";
 
+export const metadata = {
+  title: "Sign in",
+  // The auth wall stays crawlable on purpose so this directive is seen.
+  robots: { index: false, follow: false },
+};
+
 export default async function LoginPage({
   searchParams,
 }: {

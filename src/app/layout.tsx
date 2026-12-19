@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { SPRINT_ESTIMATE_MINUTES } from "@/lib/sprint";
+import { siteOrigin } from "@/lib/siteOrigin";
 import "./globals.css";
 import "./today.css";
 import { THEME_BOOTSTRAP } from "@/lib/themeBootstrap";
@@ -16,6 +17,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  // Absolute origin for every relative metadata URL (notably the share
+  // card images on /s), resolved like the reset email resolves it.
+  metadataBase: new URL(siteOrigin()),
   title: {
     default: "Daily Debate",
     template: "%s · Daily Debate",
@@ -24,6 +28,16 @@ export const metadata: Metadata = {
     `A ${SPRINT_ESTIMATE_MINUTES}-minute debate gym for sharper claims, real evidence, and coaching you can use on the next round.`,
   keywords: ["debate", "critical thinking", "argument coaching", "evidence", "AI", "PvP", "gamification"],
   icons: { icon: "/logo.svg", apple: "/logo.svg" },
+  openGraph: {
+    type: "website",
+    siteName: "Daily Debate",
+    title: "Daily Debate",
+    description:
+      `A ${SPRINT_ESTIMATE_MINUTES}-minute debate gym for sharper claims, real evidence, and coaching you can use on the next round.`,
+    // No default image on purpose: the only generated card (/api/share-image)
+    // depicts a specific result, and a bare link must not preview as a result
+    // nobody argued. The shared-result page sets its own per-result image.
+  },
 };
 
 export const viewport: Viewport = {

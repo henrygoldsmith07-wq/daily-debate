@@ -7,7 +7,10 @@ import PastMotionsLibrary from "@/components/PastMotionsLibrary";
 import { loadPastMotions } from "@/lib/pastMotionsServer";
 import { PAST_MOTION_DAYS, parsePastMotionFilter } from "@/lib/pastMotions";
 
-export const metadata = { title: "Past motions · Daily Debate" };
+export const metadata = {
+  title: "Past motions · Daily Debate",
+  description: "Every past daily motion, filterable, so a returning debater can revisit a topic or pick a fresh one.",
+};
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 

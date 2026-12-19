@@ -72,6 +72,17 @@ export default function PvpRoom({
     match.current_turn_player !== currentUserId &&
     clockExpired;
 
+  // Both players' speeches are the artifact this room exists to produce, so
+  // they share the solo room's quoted-material treatment. The opponent's
+  // latest speech is the one to answer next, so it alone steps forward.
+  const latestOpponentIndex = (() => {
+    let latest = -1;
+    turns.forEach((turn, index) => {
+      if (turn.player_id !== currentUserId) latest = index;
+    });
+    return latest;
+  })();
+
   async function claimForfeit() {
     setSending(true);
     setError(null);
@@ -169,7 +180,7 @@ export default function PvpRoom({
       <div>
         {/* The document's only heading: AppShell provides none, so this was
             previously a <p> and left the match screen with no h1. */}
-        <h1 className="text-xs uppercase tracking-wide text-ink3">{topic.title}</h1>
+        <h1 className="text-lg font-semibold tracking-tight text-ink">{topic.title}</h1>
         <p className="text-sm text-ink3">{topic.prompt}</p>
       </div>
       <div className="flex items-center justify-between gap-3">
@@ -204,7 +215,7 @@ export default function PvpRoom({
         role="progressbar"
         aria-valuemin={0}
         aria-valuemax={match.round_limit}
-        aria-valuenow={Math.min(match.current_round, match.round_limit)}
+        aria-valuenow={Math.max(0, Math.min(match.current_round - 1, match.round_limit))}
         aria-label={`Round ${match.current_round} of ${match.round_limit}`}
       >
         <div
@@ -229,14 +240,19 @@ export default function PvpRoom({
         aria-live="polite"
         aria-relevant="additions"
       >
-        {turns.map((turn) => {
+        {turns.map((turn, index) => {
           const mine = turn.player_id === currentUserId;
+          const isLatestOpponent = !mine && index === latestOpponentIndex;
           return (
             <div key={turn.id} className={`flex max-w-[85%] flex-col gap-1 ${mine ? "ml-auto items-end" : ""}`}>
               <p className="text-xs text-ink3">
                 {nameFor(turn.player_id)} · round {turn.round_number}
               </p>
-              <div className={`rounded-2xl px-3 py-2 text-sm ${mine ? "rounded-tr-sm bg-surface/10" : "rounded-tl-sm bg-[var(--accent-soft)]"}`}>
+              <div
+                className={mine
+                  ? "room-quote room-quote-learner"
+                  : `room-quote room-quote-ai${isLatestOpponent ? " room-quote-ai-latest" : ""}`}
+              >
                 {turn.message}
               </div>
             </div>
@@ -328,6 +344,31 @@ export default function PvpRoom({
                 {pvpValidation?.reason && ` ${pvpValidation.reason}`}
               </p>
             )}
+
+            {/* The result quotes the words it is about: each side's final
+                speech, in the room's own quoted-material treatment, so the
+                verdict reads against what was actually argued. */}
+            {(() => {
+              const mine = [...turns].reverse().find((t) => t.player_id === currentUserId);
+              const theirs = [...turns].reverse().find((t) => t.player_id !== currentUserId);
+              if (!mine && !theirs) return null;
+              return (
+                <div className="flex flex-col gap-3" data-testid="pvp-closing-lines">
+                  {mine && (
+                    <div>
+                      <p className="text-xs text-ink3">Your closing line</p>
+                      <div className="room-quote room-quote-learner mt-1" data-testid="pvp-my-closing-line">{mine.message}</div>
+                    </div>
+                  )}
+                  {theirs && (
+                    <div>
+                      <p className="text-xs text-ink3">{nameFor(theirs.player_id)}&apos;s closing line</p>
+                      <blockquote className="room-quote room-quote-ai mt-1" data-testid="pvp-opponent-closing-line">{theirs.message}</blockquote>
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
 
             {!verdict && <p className="text-sm text-ink3">Awaiting judge verdict…</p>}
             <div className="flex gap-3 pt-2">

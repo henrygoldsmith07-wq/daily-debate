@@ -177,7 +177,10 @@ export default function RateForm() {
       ) : (
         <div className="surface-card flex flex-col gap-5 p-5">
           {item.topic && <p className="text-xs uppercase tracking-wide text-ink3">Topic area: {item.topic}</p>}
-          <pre className="max-h-96 overflow-y-auto whitespace-pre-wrap rounded-lg border border-[var(--rule)] bg-surface-2 p-4 text-sm leading-relaxed">
+          {/* The transcript is both sides' exact words — the artifact being
+              rated — so it is set in the house serif quotation like every
+              other surface sets exact words, not as a generic code block. */}
+          <pre className="quoted-text max-h-96 overflow-y-auto whitespace-pre-wrap rounded-lg border border-[var(--rule)] bg-surface-2 p-4">
 {item.transcript}
           </pre>
 

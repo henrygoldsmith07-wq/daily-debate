@@ -22,7 +22,7 @@ export default function ShareResultButton({
   /** Called once a share sheet or copy actually completed. */
   onShared?: () => void;
 }) {
-  const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
+  const [state, setState] = useState<"idle" | "copied" | "shared" | "failed">("idle");
 
   async function share() {
     const target = path ? new URL(path, window.location.origin).href : url ?? window.location.origin;
@@ -30,6 +30,10 @@ export default function ShareResultButton({
     try {
       if (typeof navigator.share === "function" && (!navigator.canShare || navigator.canShare(payload))) {
         await navigator.share(payload);
+        // The system sheet confirms on its own, but the in-app record of the
+        // action must answer too: every completed share shows a confirmation,
+        // whatever route it took.
+        setState("shared");
         onShared?.();
         return;
       }
@@ -49,7 +53,7 @@ export default function ShareResultButton({
         Share result <span aria-hidden="true">↗</span>
       </button>
       <span className="text-xs text-ink3" aria-live="polite">
-        {state === "copied" ? "Copied to your clipboard." : state === "failed" ? "Could not share from this browser." : ""}
+        {state === "copied" ? "Copied to your clipboard." : state === "shared" ? "Shared." : state === "failed" ? "Could not share from this browser." : ""}
       </span>
     </div>
   );

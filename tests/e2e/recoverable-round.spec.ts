@@ -23,8 +23,12 @@ const CONTRIBUTIONS = [
   "That cost is smaller than the overtime already paid for traffic delays, so the cap still wins on balance.",
 ];
 
+// Count committed learner turns only: the transcript marks them with the
+// sr-only "You: " speaker label, which the transient pending echo (a duplicate
+// bubble shown while the turn is in flight) does not carry. Exact bare-text
+// matching broke when that label moved inside the same quote element.
 async function transcriptCount(page: Page, text: string): Promise<number> {
-  return page.getByRole("log").getByText(text, { exact: true }).count();
+  return page.getByRole("log").getByText(`You: ${text}`).count();
 }
 
 test.describe("recoverable solo round (real browser)", () => {

@@ -46,7 +46,26 @@ function statusStyle(s: SurfaceValidation): string {
 }
 
 export default async function MetricsPage() {
-  const m = await loadPublicCorpusMetrics();
+  // The corpus database can be unreachable (not configured, or down). The
+  // house rule for trust surfaces is an honest unavailable state: never a
+  // crash, and never zeros that read as measured.
+  const m = await loadPublicCorpusMetrics().catch(() => null);
+  if (!m) {
+    return (
+      <AppShell width="narrow">
+        <PageHeader
+          eyebrow="Trust & research"
+          title="Corpus metrics"
+          description="Every metric carries an evidence state (insufficient / early / reportable). Dashes mean not enough data."
+        />
+        <section className="surface-card p-5" role="status">
+          <p className="text-sm text-ink3">
+            Metrics are temporarily unavailable because the corpus database cannot be reached. No numbers are shown rather than ones that were never measured. Try again in a moment.
+          </p>
+        </section>
+      </AppShell>
+    );
+  }
   const judge = loadJudgeValidation();
   const stage = validationStageForCoverage({
     itemsWithTwoPlusRatings: m.corpus.itemsWithTwoPlusRatings,

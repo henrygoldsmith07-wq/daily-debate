@@ -10,6 +10,7 @@ import WeekStreak from "./WeekStreak";
 import ShareResultButton from "./ShareResultButton";
 import { dailyNumber, guestRoundMark, LIVE_GUEST_MOTION_ID, sharePath, shareText as buildShareText } from "@/lib/shareCard";
 import { addGuestPracticeDay, GUEST_PRACTICE_DAYS_KEY, parseGuestPracticeDays, weekDays } from "@/lib/weekStreak";
+import { changedWordsInRewrite } from "@/lib/wordDiff";
 import {
   assessGuestPractice,
   assessGuestRepair,
@@ -157,6 +158,9 @@ function GuestHome({
   const isLive = live.mode === "live" && live.motion !== null;
   const shownTitle = isLive && live.motion ? live.motion.title : motion.motion;
   const shownTopic = isLive && live.motion ? live.motion.category?.trim() || "Today" : motion.topic;
+  // Curated motions top out at 113 characters and generated titles at 140.
+  // Only that exceptional tail uses a disclosure; ordinary titles stay whole.
+  const discloseMotion = shownTitle.length > 120;
   const personaLabel = OPPONENT_PERSONA_LIST.find((p) => p.id === live.persona)?.label ?? "Balanced";
   const [side, setSide] = useState<SideChoice>("challenge");
   const rawDays = useSyncExternalStore(subscribeToStorage, readGuestDays, () => null);
@@ -209,7 +213,11 @@ function GuestHome({
             </section>
           )}
 
-          <section className="home-motion-card surface-card" aria-labelledby="guest-motion">
+          <section
+            className={`home-motion-card surface-card${discloseMotion ? " home-motion-card-has-disclosure" : ""}`}
+            aria-labelledby={discloseMotion ? undefined : "guest-motion"}
+            aria-label={discloseMotion ? "Today's motion" : undefined}
+          >
             <div className="home-motion-heading">
               <div>
                 <p className="home-motion-kicker">Today&apos;s motion · {hasPractised ? "your next practice" : "your first practice"}</p>
@@ -224,7 +232,18 @@ function GuestHome({
 
             <div className="home-motion-body">
               <div>
-                <h2 id="guest-motion" className="home-motion-title">{shownTitle}</h2>
+                {discloseMotion ? (
+                  <details className="home-motion-disclosure" data-testid="guest-motion-disclosure">
+                    <summary className="home-motion-disclosure-summary">
+                      <span className="home-motion-title home-motion-disclosure-preview">{shownTitle}</span>
+                      <span className="home-motion-disclosure-cue home-motion-disclosure-open">Read full motion</span>
+                      <span className="home-motion-disclosure-cue home-motion-disclosure-close">Show less</span>
+                    </summary>
+                    <h2 id="guest-motion" className="home-motion-title home-motion-disclosure-full">{shownTitle}</h2>
+                  </details>
+                ) : (
+                  <h2 id="guest-motion" className="home-motion-title">{shownTitle}</h2>
+                )}
                 <p className="home-motion-prompt">
                   {isLive
                     ? "An AI opponent takes the other side. You answer in a few sentences."
@@ -691,38 +710,37 @@ function GuestResult({
               {movesFound}<span>/{observations.length}</span>
             </p>
             <p id="guest-headline-caption" className="result-headline-caption">debate moves showed up in your writing</p>
+            {/* The observation summary lives once, here: which moves showed up
+                and how often, pill by pill. A second grid repeating the same
+                five labels below only made the page longer. */}
             <ul className="result-headline-moves" aria-label="Moves observed">
               {observations.map(([label, count]) => (
                 <li key={label} className={`result-headline-move${count > 0 ? " is-found" : ""}`}>
-                  {count > 0 ? "✓ " : ""}{label}
+                  {count > 0 ? "✓ " : ""}{label} {count}/{responses.length}
                 </li>
               ))}
             </ul>
+            {/* The pill denominators are response counts, not move counts:
+                state the unit once, right under the row. */}
+            <p className="text-xs leading-5 text-ink3">Counted across your {responses.length} responses</p>
             <div className="mt-3">
               <ShareResultButton title="Daily Debate" text={buildShareText(shareCard)} path={sharePath(shareCard)} />
             </div>
           </section>
 
           <section className="surface-card p-5 sm:p-6" data-testid="guest-result">
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink3">Observed in your writing</p>
+            {/* Counts live in the headline pills; this card keeps only the
+                honest-methods line the learner needs to trust the reading. */}
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink3">How this was read</p>
             <ValidationStatusLine validation={validation} testId="guest-validation-state" />
-            <div className="mt-4 grid gap-3 sm:grid-cols-2">
-              {observations.map(([label, count]) => (
-                <div key={label} className="rounded-lg border border-[var(--line)] bg-[var(--surface-2)] p-3">
-                  <p className="text-xs text-ink3">{label}</p>
-                  <p className="mt-1 text-sm font-semibold">
-                    {count} of {responses.length} responses
-                  </p>
-                </div>
-              ))}
-            </div>
-            <p className="mt-4 text-xs leading-5 text-ink3">{assessment.note}</p>
+            <p className="mt-3 text-xs leading-5 text-ink3">{assessment.note}</p>
           </section>
 
           <section className="surface-card p-5 sm:p-6" aria-labelledby="guest-strength-heading">
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--success)]">You did well</p>
-            <h2 id="guest-strength-heading" className="mt-1 text-lg font-semibold">One concrete strength</h2>
-            <p className="mt-2 text-sm leading-6 text-ink2">{assessment.strength}</p>
+            {/* The strength is the finding itself, stated in the heading, not
+                behind a generic label that adds a line without adding meaning. */}
+            <h2 id="guest-strength-heading" className="mt-1 text-lg font-semibold leading-6">{assessment.strength}</h2>
           </section>
 
           <section className="surface-card p-5 sm:p-6" aria-labelledby="guest-weakness-heading" data-testid="guest-main-weakness">
@@ -737,19 +755,32 @@ function GuestResult({
             <p className="mt-2 text-sm leading-6 text-ink2">{assessment.weakness.repairPrompt}</p>
 
             {assessment.sourceResponse && (
-              <div className="mt-4 rounded-lg border border-[var(--line)] bg-[var(--surface-2)] p-3" data-testid="guest-original-move">
-                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink3">
+              <div className="guest-original-quote mt-4" data-testid="guest-original-move">
+                <p className="guest-original-quote-label">
                   Your original move · round {assessment.sourceResponseIndex + 1}
                 </p>
-                <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-6 text-ink2">{assessment.sourceResponse}</p>
+                {/* The learner's move is the artifact this screen exists to
+                    improve: quoted in the house serif against a hairline, the
+                    way the room sets speeches, not another UI box. */}
+                <p className="guest-original-quote-text">{assessment.sourceResponse}</p>
               </div>
             )}
 
             {repairAssessment?.succeeded ? (
               <>
-                <div className="mt-4 rounded-lg border border-[var(--line)] bg-[var(--surface-2)] p-3" data-testid="guest-accepted-repair">
-                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink3">Your improved version</p>
-                  <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-6 text-ink2">{repair.trim()}</p>
+                {/* The accepted rewrite as a corrected proof: the learner's own
+                    words in the same quoted-artifact shell as the original
+                    above, with what changed against their original marked.
+                    Only marked when the original exists to compare with. */}
+                <div className="guest-original-quote guest-accepted-repair mt-4" data-testid="guest-accepted-repair">
+                  <p className="guest-original-quote-label">Your improved version</p>
+                  <p className="guest-original-quote-text">
+                    {assessment.sourceResponse
+                      ? changedWordsInRewrite(assessment.sourceResponse, repair.trim()).map((segment, index) =>
+                          segment.changed ? <mark key={index}>{segment.text}</mark> : <span key={index}>{segment.text}</span>,
+                        )
+                      : repair.trim()}
+                  </p>
                 </div>
                 <div
                   className="mt-4 rounded-lg border border-[var(--success)]/30 bg-[var(--success-soft)] p-3 text-sm leading-6 text-[var(--success)]"
@@ -835,9 +866,18 @@ function GuestResult({
               </button>
             </section>
           ) : (
-            <p className="text-sm text-ink3">
-              Repair the move above first - then you can retest it and see whether it held.
-            </p>
+            <section className="surface-card p-5" aria-labelledby="guest-retest-waiting" data-testid="guest-retest-waiting">
+              {/* Same card shell as the retest CTA, so the screen's final slot
+                  reads as one step that is waiting, not a stray line floating
+                  under the repair card. "Then", not "Now": the action is not
+                  available yet, and the copy must not promise it. No button
+                  until the repair is accepted. */}
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--speak)]">Last step</p>
+              <h2 id="guest-retest-waiting" className="mt-1 text-base font-semibold">Then prove it in a fresh debate</h2>
+              <p className="mt-1 text-sm leading-6 text-ink3">
+                Repair the move above first - then you can retest it and see whether it held.
+              </p>
+            </section>
           )}
 
           <div className="grid gap-3 sm:grid-cols-2">
@@ -900,9 +940,9 @@ function GuestRetest({
       <div className="app-main">
         <header className="app-topbar app-topbar-guest">
           <Brand />
-          <div className="flex items-center gap-3 text-xs text-ink3">
-            <span className="pill">Retest</span>
-          </div>
+          <Link href="/login" className="btn btn-secondary px-3 py-1.5 text-xs">
+            Sign in
+          </Link>
         </header>
         <main tabIndex={-1} id="main" className="app-content max-w-2xl">
           <PageHeader
@@ -915,12 +955,12 @@ function GuestRetest({
           <section className="surface-card p-5 sm:p-6">
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink3">The pressure round</p>
             <h2 className="mt-1 text-lg font-semibold">{motion.motion}</h2>
-            <div className="mt-4 flex gap-3">
-              <div className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[var(--surface-2)] text-xs font-semibold text-ink3">AI</div>
-              <div className="max-w-2xl rounded-2xl rounded-tl-sm border border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-sm leading-6 text-ink2">
-                <p className="mb-1 text-xs font-semibold uppercase tracking-[0.14em] text-ink3">Opponent</p>
-                {retestRound.opponent}
-              </div>
+            <div className="mt-4">
+              {/* The pressure round is quoted material, exactly as the room
+                  sets the opponent's move: house serif against a hairline,
+                  not a chat bubble. */}
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink3">Opponent</p>
+              <blockquote className="room-quote room-quote-ai mt-2">{retestRound.opponent}</blockquote>
             </div>
             <p className="mt-4 text-sm text-ink2">{retestRound.prompt}</p>
 
@@ -953,31 +993,37 @@ function GuestRetest({
                 </button>
               </>
             ) : (
-              <div
-                className={`mt-4 rounded-lg border p-4 ${outcome?.demonstrated
-                  ? "border-[var(--success)]/30 bg-[var(--success-soft)]"
-                  : "border-[var(--review)]/30 bg-[var(--review-soft)]"}`}
-                aria-live="polite"
-                data-testid="guest-retest-outcome"
-              >
-                <p className="text-sm font-semibold">
-                  {outcome?.demonstrated ? "Text cues detected" : "Not observed this round"}
-                </p>
-                <p className="mt-1 text-sm leading-6 text-ink2">{outcome?.headline}</p>
-                <p className="mt-2 text-sm leading-6 text-ink2">{outcome?.detail}</p>
-                <p className="mt-3 text-xs leading-5 text-ink3">
-                  Guest retest is one observed instance in a single response — a surface text cue. It does not validate ability or show that learning transfers or lasts.
-                </p>
-                {!outcome?.demonstrated && (
-                  <button
-                    type="button"
-                    className="btn btn-secondary mt-3 px-4 py-2 text-sm"
-                    onClick={() => onAttemptChange({ response, submitted: false })}
-                  >
-                    Revise this response
-                  </button>
-                )}
-              </div>
+              <>
+                {/* The verdict reads this response, so the screen shows it:
+                    the learner's retest words quoted as the artifact, with one
+                    verdict line that carries the move name. */}
+                <div className="guest-original-quote mt-4" data-testid="guest-retest-quoted">
+                  <p className="guest-original-quote-label">Your retest response</p>
+                  <p className="guest-original-quote-text">{response.trim()}</p>
+                </div>
+                <div
+                  className={`mt-4 rounded-lg border p-4 ${outcome?.demonstrated
+                    ? "border-[var(--success)]/30 bg-[var(--success-soft)]"
+                    : "border-[var(--review)]/30 bg-[var(--review-soft)]"}`}
+                  aria-live="polite"
+                  data-testid="guest-retest-outcome"
+                >
+                  <p className="text-sm font-semibold">{outcome?.headline}</p>
+                  <p className="mt-1 text-sm leading-6 text-ink2">{outcome?.detail}</p>
+                  <p className="mt-3 text-xs leading-5 text-ink3">
+                    Guest retest is one observed instance in a single response — a surface text cue. It does not validate ability or show that learning transfers or lasts.
+                  </p>
+                  {!outcome?.demonstrated && (
+                    <button
+                      type="button"
+                      className="btn btn-secondary mt-3 px-4 py-2 text-sm"
+                      onClick={() => onAttemptChange({ response, submitted: false })}
+                    >
+                      Revise this response
+                    </button>
+                  )}
+                </div>
+              </>
             )}
           </section>
 
@@ -1014,11 +1060,14 @@ function GuestRetest({
 
 function GuestDone({
   weaknessLabel,
+  repairText,
   repairSucceeded,
   demonstrated,
   onRestart,
 }: {
   weaknessLabel: string;
+  /** The learner's accepted rewrite, quoted so the receipt shows the work it closes. */
+  repairText: string | null;
   repairSucceeded: boolean;
   demonstrated: boolean;
   onRestart: () => void;
@@ -1028,9 +1077,9 @@ function GuestDone({
       <div className="app-main">
         <header className="app-topbar app-topbar-guest">
           <Brand />
-          <div className="flex items-center gap-3 text-xs text-ink3">
-            <span className="pill">Rep complete</span>
-          </div>
+          <Link href="/login" className="btn btn-secondary px-3 py-1.5 text-xs">
+            Sign in
+          </Link>
         </header>
         <main tabIndex={-1} id="main" className="app-content max-w-2xl">
           <PageHeader
@@ -1060,6 +1109,14 @@ function GuestDone({
                   : "the local check did not detect the target cues. This does not establish that the move is absent."}
               </li>
             </ul>
+            {/* The receipt quotes the work it closes: the repaired move in the
+                learner's own words, the same serif artifact treatment. */}
+            {repairText && (
+              <div className="guest-original-quote mt-4" data-testid="guest-done-repair-quote">
+                <p className="guest-original-quote-label">Your repaired move</p>
+                <p className="guest-original-quote-text">{repairText}</p>
+              </div>
+            )}
             <p className="mt-3 text-xs leading-5 text-ink3">
               Guest practice checks surface text cues. Repetition alone does not validate ability, transfer or retention.
             </p>
@@ -1120,7 +1177,13 @@ export function GuestArenaSession({ canRestore, validation, liveMotion }: {
   const guidedMotion = guestMotionForDay(today);
   const [restored] = useState(() => restoreArena(today, canRestore));
 
-  const [stage, setStage] = useState<Stage>(() => restored.stage);
+  // Older snapshots can hold a failed repair attempt. Return that learner to
+  // the result editor, preserving the draft, rather than unlocking a retest.
+  const [stage, setStage] = useState<Stage>(() =>
+    restored.repair && !restored.repair.succeeded && (restored.stage === "retest" || restored.stage === "done")
+      ? "result"
+      : restored.stage,
+  );
   const previousStage = useRef(stage);
   useEffect(() => {
     if (previousStage.current === stage) return;
@@ -1394,7 +1457,7 @@ export function GuestArenaSession({ canRestore, validation, liveMotion }: {
         motion={motion}
         side={side}
         responses={responses}
-        repairSucceeded={!!repair}
+        repairSucceeded={repair?.succeeded === true}
         acceptedRepairText={repair?.text ?? null}
         validation={validation}
         onRepairSucceeded={(kind, label, text, succeeded) => {
@@ -1442,6 +1505,7 @@ export function GuestArenaSession({ canRestore, validation, liveMotion }: {
     return (
       <GuestDone
         weaknessLabel={repair.label}
+        repairText={repair.text || null}
         repairSucceeded={repair.succeeded}
         demonstrated={retestDemonstrated === true}
         onRestart={restart}

@@ -178,7 +178,9 @@ export default async function HistoryPage() {
               className="surface-card flex items-center justify-between gap-3 px-4 py-3 text-sm hover:border-[var(--accent)]"
             >
               <span className="flex min-w-0 flex-col">
-                <span className="truncate font-medium">{topicTitles.get(d.topic_id) ?? "Daily topic"}</span>
+                {/* The motion title is the primary name of the record: it wraps,
+                    never ellipsizes, so a long motion stays readable on a phone. */}
+                <span className="font-medium leading-snug">{topicTitles.get(d.topic_id) ?? "Daily topic"}</span>
                 <span className="text-xs text-ink3">
                   {formatDate(d.completed_at ?? d.created_at, timeZone)} · arguing {d.side} · {d.round_count} rounds
                 </span>
@@ -275,7 +277,7 @@ export default async function HistoryPage() {
                 className="surface-card flex items-center justify-between gap-3 px-4 py-3 text-sm hover:border-[var(--accent)]"
               >
                 <span className="flex min-w-0 flex-col">
-                  <span className="truncate font-medium">{topicTitles.get(m.topic_id) ?? "Daily topic"}</span>
+                  <span className="font-medium leading-snug">{topicTitles.get(m.topic_id) ?? "Daily topic"}</span>
                   <span className="text-xs text-ink3">{formatDate(m.completed_at, timeZone)}</span>
                 </span>
                 <span className="shrink-0 text-right">

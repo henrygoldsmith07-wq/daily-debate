@@ -73,15 +73,19 @@ export default function RoundFlow({
                       <tr key={row.nodeId} className="border-b border-[var(--rule)]/60 align-top" data-status={row.status} data-testid="round-flow-row">
                         <th scope="row" className="py-2 pr-3 font-normal text-ink2">
                           <span className="text-ink3">{row.kind === "counterclaim" ? "Counterclaim" : "Claim"} · </span>
-                          {row.text}
+                          <span className="quoted-text">{row.text}</span>
                         </th>
                         <td className="py-2 text-ink2">
                           <span data-testid={`round-flow-${row.status}`} className="font-medium">{statusText(row.status)}</span>
                           {row.status === "answered" && row.answers.length > 0 ? (
-                            <span className="mt-1 block italic text-ink3">
-                              &ldquo;{row.answers[0].text}&rdquo;
-                              {row.answers.length > 1 ? ` (+${row.answers.length - 1} more)` : ""}
-                            </span>
+                            <ul className="mt-1 flex flex-col gap-2">
+                              {row.answers.map((answer) => (
+                                <li key={answer.nodeId}>
+                                  <span className="block text-ink3">Round {answer.round}</span>
+                                  <span className="quoted-text">&ldquo;{answer.text}&rdquo;</span>
+                                </li>
+                              ))}
+                            </ul>
                           ) : null}
                         </td>
                       </tr>
@@ -93,7 +97,7 @@ export default function RoundFlow({
                 <ul className="ml-4 list-disc text-xs text-ink3">
                   {group.own.map((row) => (
                     <li key={row.nodeId} data-testid="round-flow-own-claim">
-                      Your claim · {row.text} — {row.supported ? "evidence attached" : "no evidence attached"}
+                      Your claim · <span className="quoted-text">{row.text}</span> — {row.supported ? "evidence attached" : "no evidence attached"}
                     </li>
                   ))}
                 </ul>

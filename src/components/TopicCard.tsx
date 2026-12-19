@@ -388,7 +388,7 @@ export default function TopicCard({
                     <p className="text-sm font-medium">{card.claim}</p>
                     <dl className="mt-2 flex flex-col gap-1 text-xs">
                       <div className="flex gap-2"><dt className="w-20 shrink-0 uppercase tracking-wide text-ink3">Source</dt><dd className="font-medium">{card.source_name}<span className="text-ink3"> · {card.source_type}</span></dd></div>
-                      <div className="flex gap-2"><dt className="w-20 shrink-0 uppercase tracking-wide text-ink3">Passage</dt><dd className="italic leading-relaxed">“{card.passage}”</dd></div>
+                      <div className="flex gap-2"><dt className="w-20 shrink-0 uppercase tracking-wide text-ink3">Passage</dt><dd className="quoted-text">“{card.passage}”</dd></div>
                       <div className="flex gap-2"><dt className="w-20 shrink-0 uppercase tracking-wide text-ink3">Published</dt><dd className="tabular">{card.published_date ?? "unknown"}</dd></div>
                     </dl>
                     <div className="mt-2 flex flex-wrap items-center gap-1.5">

@@ -3,7 +3,7 @@ export default function LadderLevelNote({ level }: { level: "tougher" | "hardest
   if (!level) return null;
   return (
     <p
-      className="rounded-lg border border-[var(--rule)] bg-surface-2 px-3 py-2 text-xs leading-5 text-ink2"
+      className="room-note"
       data-testid="ladder-level-note"
     >
       <span className="font-semibold text-ink">Retest level: {level}.</span> You passed your recent retests on this
