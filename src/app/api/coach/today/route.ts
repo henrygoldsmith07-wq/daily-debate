@@ -114,7 +114,20 @@ async function loadCoachTodayState(userId: string): Promise<CoachTodayState> {
     // as recall. So the skill under test is EXCLUDED from the drill focus,
     // exactly as it is excluded from the visible coaching goal
     // (retestDisclosure.ts).
-    const selected = selectFocus(dims, slopes, outcomes, skillsUnderTest(context.pendingRetests));
+    //
+    // Repair outcomes steer the drill the same way they steer the debate's
+    // coaching goal (startDebate.ts): a skill whose retest said the repair
+    // did NOT transfer routes the drill back to it; a skill whose repair
+    // transferred steps aside. Same selector, same inputs, so the drill and
+    // the debate goal cannot name different skills on the same day.
+    const selected = selectFocus(
+      dims,
+      slopes,
+      outcomes,
+      skillsUnderTest(context.pendingRetests),
+      context.reRepairDimensions,
+      context.repairedDimensions,
+    );
     focus = selected.focus;
     focusReason = selected.reason;
   }

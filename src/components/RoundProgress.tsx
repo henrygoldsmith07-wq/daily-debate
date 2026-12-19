@@ -12,7 +12,7 @@ export default function RoundProgress({ answered }: { answered: number }) {
     <div
       className="flex items-center gap-1"
       role="img"
-      aria-label={`${answered} of ${MAX_ROUNDS} rounds answered`}
+      aria-label={`${answered} of ${MAX_ROUNDS} rounds answered. Finishing unlocks after round ${MIN_ROUNDS}`}
     >
       {Array.from({ length: MAX_ROUNDS }, (_, i) => {
         const round = i + 1;
@@ -21,7 +21,7 @@ export default function RoundProgress({ answered }: { answered: number }) {
         return (
           <span key={round} className="flex items-center">
             {round === MIN_ROUNDS + 1 && (
-              <span className="mx-1 h-3 w-px bg-[var(--rule)]" aria-hidden="true" />
+              <span className="mx-2 w-2" aria-hidden="true" />
             )}
             <span
               className={`h-2 w-2 rounded-full transition-colors ${

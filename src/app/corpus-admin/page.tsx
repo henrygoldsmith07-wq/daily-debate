@@ -6,7 +6,7 @@ import { getRequestAuthContext } from "@/lib/requestAuth";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = { title: "Corpus admin" };
+export const metadata = { title: "Corpus admin", robots: { index: false, follow: false } };
 
 export default async function CorpusAdminPage() {
   const auth = await getRequestAuthContext();

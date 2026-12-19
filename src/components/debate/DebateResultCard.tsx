@@ -125,11 +125,23 @@ export function DebateResultCard({
 
   // Direct route to the repair exercise. The graph stays folded, and the
   // textarea takes focus so the learner can start typing immediately instead of
-  // having to find the field after the scroll settles.
+  // having to find the field after the scroll settles. The panel keeps its
+  // textarea disabled while it loads the attempt history, and focus() on a
+  // disabled field is silently dropped, so the request retries each frame
+  // until the field is enabled (bounded, so a stuck panel cannot loop forever).
   const scrollToRepair = () => {
     requestAnimationFrame(() => {
       repairRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-      repairRef.current?.querySelector<HTMLTextAreaElement>("textarea")?.focus({ preventScroll: true });
+      const startedAt = Date.now();
+      const focusWhenReady = () => {
+        const textarea = repairRef.current?.querySelector<HTMLTextAreaElement>("textarea");
+        if (textarea && !textarea.disabled) {
+          textarea.focus({ preventScroll: true });
+          return;
+        }
+        if (Date.now() - startedAt < 3000) requestAnimationFrame(focusWhenReady);
+      };
+      focusWhenReady();
     });
   };
     const snapshot = view.snapshot;
@@ -219,16 +231,19 @@ export function DebateResultCard({
                     <dl className="mt-2 space-y-1 text-xs" data-testid="repair-retest-comparison">
                       <div>
                         <dt className="font-semibold text-ink3">Your original line</dt>
-                        <dd className="italic">&ldquo;{retestOutcome.comparison.before}&rdquo;</dd>
+                        {/* The learner's before/after are the artifact this
+                            verdict is about: quoted in the house serif like
+                            every other surface sets debate moves. */}
+                        <dd className="room-quote">&ldquo;{retestOutcome.comparison.before}&rdquo;</dd>
                       </div>
                       <div>
                         <dt className="font-semibold text-ink3">Your repair</dt>
-                        <dd className="italic">&ldquo;{retestOutcome.comparison.after}&rdquo;</dd>
+                        <dd className="room-quote">&ldquo;{retestOutcome.comparison.after}&rdquo;</dd>
                       </div>
                       {retestOutcome.comparison.reusedPhrases?.length ? (
                         <div data-testid="repair-phrase-reuse">
                           <dt className="font-semibold text-ink3">Repair wording you used again (unvalidated)</dt>
-                          <dd className="italic">
+                          <dd className="room-quote">
                             {retestOutcome.comparison.reusedPhrases.map((p) => `\u201c${p}\u201d`).join(", ")}
                           </dd>
                         </div>
@@ -275,7 +290,7 @@ export function DebateResultCard({
                     {repairSourceOwner(weakness.repair, view.argGraph) === "opponent" ? "The opposing move" : "Seen in your argument"}
                     {typeof weakness.repair.sourceRound === "number" ? ` · round ${weakness.repair.sourceRound}` : ""}
                   </figcaption>
-                  <blockquote className="mt-0.5 text-sm leading-6 text-ink2">
+                  <blockquote className="room-quote mt-0.5">
                     “{weakness.repair.sourceText.length > 280 ? `${weakness.repair.sourceText.slice(0, 277).trimEnd()}…` : weakness.repair.sourceText}”
                   </blockquote>
                 </figure>

@@ -74,6 +74,10 @@ test.describe("solo full-flow", () => {
   }
 
   test("signup → topic → debate → 5 rounds → finish → performance → history", async ({ page }) => {
+    // Five turn round-trips plus finish, result and history asserts: the
+    // 45s suite default only fits when every turn is instant. Siblings below
+    // set their own timeouts for the same reason.
+    test.setTimeout(120_000);
     mockAIProviders(page.context());
 
     // 1. Sign in
@@ -249,7 +253,10 @@ test.describe("solo full-flow", () => {
     await page.setExtraHTTPHeaders({ "x-forwarded-for": "198.51.100.18" });
     mockAIProviders(context);
 
-    const identity = testInfo.retry === 0 ? "e2e-h@test.local" : "e2e-i@test.local";
+    // e2e-n: this test needs a clean Today board (start-sprint), and
+    // draft-check deliberately leaves e2e-h with an open Sprint debate —
+    // sharing h here made the first attempt depend on the retry identity.
+    const identity = testInfo.retry === 0 ? "e2e-n@test.local" : "e2e-i@test.local";
     await page.goto("/login");
     await page.getByLabel(/email/i).fill(identity);
     await page.getByLabel(/password/i).fill("e2e-test-pass-123");

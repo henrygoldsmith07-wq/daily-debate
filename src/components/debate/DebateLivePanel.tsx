@@ -72,6 +72,15 @@ export function DebateLivePanel({
   // The opponent's latest speech, for the composer's pre-submit draft check.
   const latestOpponentText =
     [...turns].reverse().find((t) => t.ai_message)?.ai_message ?? "";
+  // The opponent's latest move is the one the learner must answer, so it
+  // alone carries the latest emphasis in the transcript.
+  const latestAiIndex = (() => {
+    let latest = -1;
+    turns.forEach((turn, index) => {
+      if (turn.ai_message) latest = index;
+    });
+    return latest;
+  })();
   const submissionSaved = !!pending?.staged_user_message;
   // Adversary controls: show the persona label when a non-default opponent
   // persona is attached to the debate (difficulty changes pressure, not voice).
@@ -97,7 +106,7 @@ export function DebateLivePanel({
             It was previously a <p>, which left the single most important screen
             with no document heading at all — a WCAG 1.3.1/2.4.6 failure and the
             reason a screen-reader user could not orient themselves here. */}
-        <h1 className="text-sm font-medium text-ink2">{topic.title}</h1>
+        <h1 className="text-lg font-semibold tracking-tight text-ink">{topic.title}</h1>
         <p className="text-sm text-ink3">{topic.prompt}</p>
       </div>
       <div className="flex items-center justify-between gap-3">
@@ -108,7 +117,7 @@ export function DebateLivePanel({
         <RoundProgress answered={answeredCount} />
       </div>
       {sideReason && (
-        <p className="rounded-lg border border-[var(--rule)] bg-surface-2 px-3 py-2 text-xs leading-5 text-ink2" data-testid="challenge-reason">
+        <p className="room-note" data-testid="challenge-reason">
           <span className="font-semibold text-ink">Challenge selected: {debate.side === "for" ? "For" : "Against"}.</span>{" "}
           {sideReason}
         </p>
@@ -136,14 +145,20 @@ export function DebateLivePanel({
         aria-live="polite"
         aria-relevant="additions"
       >
-        {turns.map((turn) => (
+        {turns.map((turn, index) => (
           <div key={turn.id} className="flex flex-col gap-2">
-            <div className="max-w-[85%] rounded-2xl rounded-tl-sm bg-[var(--accent-soft)] px-3 py-2 text-sm">
+            <div
+              className={`room-quote room-quote-ai max-w-[85%] ${index === latestAiIndex ? "room-quote-ai-latest" : ""}`}
+            >
+              <span className="sr-only">Opponent: </span>
               {turn.ai_message}
             </div>
             {turn.user_message && (
               <div className="ml-auto flex max-w-[85%] flex-col items-end gap-1">
-                <div className="rounded-2xl rounded-tr-sm bg-surface/10 px-3 py-2 text-sm">{turn.user_message}</div>
+                <div className="room-quote room-quote-learner">
+                  <span className="sr-only">You: </span>
+                  {turn.user_message}
+                </div>
                 {turn.training_meta?.modeWarnings?.length ? (
                   <p className="max-w-md text-right text-xs text-ink3">
                     {turn.training_meta.modeWarnings[0]}
@@ -155,7 +170,7 @@ export function DebateLivePanel({
         ))}
         {sending && pendingUserMessage && (
           <div className="ml-auto flex max-w-[85%] flex-col items-end gap-1" data-testid="pending-user-message">
-            <div className="rounded-2xl rounded-tr-sm bg-surface/10 px-3 py-2 text-sm">{pendingUserMessage}</div>
+            <div className="room-quote room-quote-learner">{pendingUserMessage}</div>
             <p className="text-xs text-ink3">Saved</p>
           </div>
         )}

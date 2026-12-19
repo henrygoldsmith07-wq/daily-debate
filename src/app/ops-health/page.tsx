@@ -7,7 +7,7 @@ import { getRequestAuthContext } from "@/lib/requestAuth";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = { title: "Operations health (admin)" };
+export const metadata = { title: "Operations health (admin)", robots: { index: false, follow: false } };
 
 const STATE_STYLES: Record<HealthState, string> = {
   // Token-based, not hardcoded Tailwind palette: this app is dark-only

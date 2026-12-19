@@ -17,6 +17,7 @@ interface SpeechRecognitionLike extends EventTarget {
   continuous: boolean;
   start: () => void;
   stop: () => void;
+  abort: () => void;
   onresult: ((event: SpeechRecognitionEventLike) => void) | null;
   onend: (() => void) | null;
   onerror: (() => void) | null;
@@ -37,6 +38,14 @@ function subscribeNoop() {
   return () => {};
 }
 
+// Upper bound for the finishing state after a normal Stop. Chrome usually
+// fires onend within about a second of stop(), but a browser that never fires
+// onend or onerror must not leave the learner trapped with the textarea and
+// mic disabled. When the bound releases the state, the composer's listening
+// transition commits the transcript received so far, so confirmed words are
+// kept and only unconfirmed interim words are dropped.
+export const FINISHING_STATE_TIMEOUT_MS = 5000;
+
 export function useSpeechRecognition(opts?: { lang?: string; onEnd?: () => void }) {
   const lang = opts?.lang ?? "en-US";
   const onEnd = opts?.onEnd;
@@ -46,10 +55,19 @@ export function useSpeechRecognition(opts?: { lang?: string; onEnd?: () => void 
     () => false,
   );
   const [listening, setListening] = useState(false);
+  const [stopping, setStopping] = useState(false);
   const [transcript, setTranscript] = useState("");
   const [interim, setInterim] = useState("");
   const [error, setError] = useState<string | null>(null);
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
+  const stopWatchdogRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const clearStopWatchdog = useCallback(() => {
+    if (stopWatchdogRef.current !== null) {
+      clearTimeout(stopWatchdogRef.current);
+      stopWatchdogRef.current = null;
+    }
+  }, []);
 
   const start = useCallback(() => {
     const Ctor = getSpeechRecognitionCtor();
@@ -58,11 +76,14 @@ export function useSpeechRecognition(opts?: { lang?: string; onEnd?: () => void 
       return;
     }
     setError(null);
+    clearStopWatchdog();
     const recognition = new Ctor();
     recognition.lang = lang;
     recognition.interimResults = true;
     recognition.continuous = true;
     recognition.onresult = (event) => {
+      // Ignore late events from a session that has already been replaced.
+      if (recognitionRef.current !== recognition) return;
       let combined = "";
       let interimText = "";
       for (let i = 0; i < event.results.length; i += 1) {
@@ -75,35 +96,91 @@ export function useSpeechRecognition(opts?: { lang?: string; onEnd?: () => void 
       setInterim(interimText);
     };
     recognition.onend = () => {
+      if (recognitionRef.current !== recognition) return;
+      recognitionRef.current = null;
+      clearStopWatchdog();
       setListening(false);
+      setStopping(false);
       onEnd?.();
     };
     recognition.onerror = () => {
+      if (recognitionRef.current !== recognition) return;
+      recognitionRef.current = null;
+      clearStopWatchdog();
       setError("Mic error — check permissions and try again, or type.");
       setListening(false);
+      setStopping(false);
       onEnd?.();
     };
     recognitionRef.current = recognition;
     setTranscript("");
     setInterim("");
+    setStopping(false);
     setListening(true);
     try {
       recognition.start();
     } catch {
       setError("Could not start microphone — check permissions.");
       setListening(false);
+      setStopping(false);
     }
-  }, [lang, onEnd]);
+  }, [lang, onEnd, clearStopWatchdog]);
 
-  const stop = useCallback(() => {
-    recognitionRef.current?.stop();
-    setListening(false);
-  }, []);
+  // A normal stop stays in the finishing state until onend so the final result
+  // is not dropped. Send uses immediate=true to release the composer at once.
+  // The watchdog bounds that wait: a browser that never fires onend or onerror
+  // after stop() releases the state instead of disabling the composer forever.
+  const stop = useCallback((immediate = false) => {
+    const recognition = recognitionRef.current;
+    if (!recognition) {
+      clearStopWatchdog();
+      setListening(false);
+      setStopping(false);
+      return;
+    }
+    if (immediate) {
+      clearStopWatchdog();
+      setListening(false);
+      setStopping(false);
+    } else {
+      setStopping(true);
+      clearStopWatchdog();
+      stopWatchdogRef.current = setTimeout(() => {
+        stopWatchdogRef.current = null;
+        if (recognitionRef.current !== recognition) return;
+        recognitionRef.current = null;
+        // Detach the stale session so its late events cannot touch a newer
+        // one, and abort so no audio capture is left open.
+        recognition.onresult = null;
+        recognition.onend = null;
+        recognition.onerror = null;
+        try {
+          recognition.abort();
+        } catch {
+          // The recogniser is already gone; releasing the state is enough.
+        }
+        setListening(false);
+        setStopping(false);
+        onEnd?.();
+      }, FINISHING_STATE_TIMEOUT_MS);
+    }
+    try {
+      recognition.stop();
+    } catch {
+      clearStopWatchdog();
+      setListening(false);
+      setStopping(false);
+      onEnd?.();
+    }
+  }, [onEnd, clearStopWatchdog]);
 
   // A live mic must never outlive the component. The debate composer is keyed
   // by round, so a successful send unmounts it mid-dictation; without this
   // cleanup the browser keeps capturing audio with no on-screen indicator.
-  useEffect(() => () => { recognitionRef.current?.stop(); }, []);
+  useEffect(() => () => {
+    clearStopWatchdog();
+    recognitionRef.current?.stop();
+  }, [clearStopWatchdog]);
 
-  return { supported, listening, transcript, interim, error, start, stop, resetTranscript: () => { setTranscript(""); setInterim(""); setError(null); } };
+  return { supported, listening, stopping, transcript, interim, error, start, stop, resetTranscript: () => { setTranscript(""); setInterim(""); setError(null); } };
 }

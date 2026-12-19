@@ -131,9 +131,12 @@ function TimelineChart({ periods, selectedPeriodKey }: { periods: DnaPeriodSumma
 }
 
 function graphNodeText(snapshot: DnaDebateSnapshot, key: (typeof KIND_META)[number]["key"]): string {
+  // The node text is the debater's own words. Primary words wrap, they never
+  // ellipsize: the graph preview's promise is "see the argument", so the
+  // argument itself is shown in full and wraps to as many lines as it needs.
   const text = snapshot.graph?.nodes.find((node) => node.owner === snapshot.owner && node.kind === key)?.text;
   if (!text) return "No node recorded";
-  return text.length > 74 ? `${text.slice(0, 71)}…` : text;
+  return text;
 }
 
 function GraphPreview({ snapshot, label }: { snapshot: DnaDebateSnapshot | null; label: string }) {

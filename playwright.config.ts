@@ -62,6 +62,13 @@ export default defineConfig({
       // browser build run against system Chrome; CI leaves it unset.
       use: {
         ...devices["Desktop Chrome"],
+        // The browser under test must match CI's Linux Chromium, where the
+        // Web Speech API does not exist. On a Windows host (headless SAPI
+        // voices) the debate room's read-aloud would otherwise add ~15s of
+        // real speech per round — and its headless engine can also accept an
+        // utterance without ever firing start/end events, which the room's
+        // watchdogs recover from but the timing budgets cannot absorb.
+        launchOptions: { args: ["--disable-speech-api"] },
         ...(process.env.E2E_BROWSER_CHANNEL ? { channel: process.env.E2E_BROWSER_CHANNEL } : {}),
       },
     },

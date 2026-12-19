@@ -6,6 +6,12 @@ import RatingBreakdown from "@/components/RatingBreakdown";
 import { getCurrentUser, getProfileSummary } from "@/lib/currentViewer";
 import UiIcon from "@/components/UiIcon";
 
+export const metadata = {
+  title: "Points leaderboard",
+  description:
+    "Ordered by total training points earned across solo debates and PvP matches. Points reflect participation and practice activity, not validated debating ability.",
+};
+
 export default async function LeaderboardPage() {
   const db = await createClient();
   const user = await getCurrentUser();
@@ -42,7 +48,10 @@ export default async function LeaderboardPage() {
         actions={yourRank !== null && <span className="pill tabular">Points position #{yourRank}</span>}
       />
       {ratings && <RatingBreakdown ratings={ratings} />}
-      <div className="surface-card overflow-hidden">
+      {/* Every other table in the app wraps in overflow-x-auto: a wide table
+          must scroll, never clip. overflow-hidden cut the Streak and Points
+          columns off at phone width with no way to read them. */}
+      <div className="surface-card overflow-x-auto">
         {list.length === 0 ? (
           <p className="px-4 py-10 text-center text-sm text-ink3">
             No players yet. Finish a debate to appear here.
@@ -70,7 +79,7 @@ export default async function LeaderboardPage() {
                     }`}
                   >
                     <td className="px-4 py-3 text-ink3">{index + 1}</td>
-                    <td className="px-4 py-3">
+                    <td className="px-4 py-3 [overflow-wrap:anywhere]">
                       {profile.username ?? "Anonymous"}
                       {isYou && (
                         <span className="ml-2 text-xs text-[var(--accent)]">you</span>

@@ -37,6 +37,8 @@ async function useGuidedCase(page: Page) {
 
 test.describe("guest practice honesty", () => {
   test("feedback reacts to the writing and the result leads into one repair", async ({ page }) => {
+    // This journey checks the clipboard fallback, even when the host browser offers native sharing.
+    await page.addInitScript(() => Object.defineProperty(navigator, "share", { value: undefined, configurable: true }));
     await page.clock.setFixedTime(new Date(PINNED_GUEST_DAY));
     await page.goto("/");
     await useGuidedCase(page);
@@ -84,7 +86,8 @@ test.describe("guest practice honesty", () => {
     await page.getByRole("button", { name: /share result/i }).click();
     await expect(page.getByText("Copied to your clipboard.")).toBeVisible();
     const shared = await page.evaluate(() => navigator.clipboard.readText());
-    expect(shared).toMatch(/^Daily Debate practice · (For|Against)\n[🟩🟨🟥]{3}\nRepair still to do\nhttp.*\/s\?/u);
+    // Chromium's Windows clipboard returns CRLF on read-back, so accept both.
+    expect(shared).toMatch(/^Daily Debate practice · (For|Against)\r?\n[🟩🟨🟥]{3}\r?\nRepair still to do\r?\nhttp.*\/s\?/u);
     expect(shared).not.toMatch(/notifications|phone-free|lessons/i);
     await expect(page.getByTestId("guest-main-weakness")).toContainText("Evidence");
 

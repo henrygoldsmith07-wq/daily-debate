@@ -29,6 +29,7 @@ const users = [
   "e2e-k@test.local",
   "e2e-l@test.local",
   "e2e-m@test.local",
+  "e2e-n@test.local",
 ];
 
 async function passwordHash(value) {

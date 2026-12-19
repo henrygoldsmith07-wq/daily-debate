@@ -48,6 +48,23 @@ describe("RoundFlow", () => {
     expect(html).toContain("not from a model judging your wording");
   });
 
+  it("quotes both sides' exact words in the house serif, never italic sans", () => {
+    const html = renderToStaticMarkup(<RoundFlow graph={sampleGraph()} />);
+    expect(html).toContain("quoted-text");
+    expect(html).not.toContain("italic");
+  });
+
+  it("shows every answer to a claim with its round", () => {
+    const graph = sampleGraph();
+    graph.nodes.push({ id: "r3", kind: "rebuttal", owner: "a", text: "A second answer.", round: 3, targets: ["o1"] });
+    const html = renderToStaticMarkup(<RoundFlow graph={graph} />);
+    expect(html).toContain("My answer to it.");
+    expect(html).toContain("A second answer.");
+    expect(html).toContain("Round 2");
+    expect(html).toContain("Round 3");
+    expect(html).not.toContain("+1 more");
+  });
+
   it("shows an explicit empty state rather than a blank panel", () => {
     const html = renderToStaticMarkup(<RoundFlow graph={emptyGraph()} />);
     expect(html).toContain('data-testid="round-flow-empty"');

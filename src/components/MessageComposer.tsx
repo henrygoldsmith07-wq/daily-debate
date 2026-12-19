@@ -18,6 +18,25 @@ export interface ComposerSubmitData {
   elapsedSeconds: number | null;
 }
 
+// Text combining for voice dictation, exported so the node-env tests can
+// exercise it without a DOM. Dictation appends to what is already written:
+// the display joins the typed base, the final transcript and the live interim
+// text; a commit joins the base and the final transcript only, because interim
+// words were never confirmed by the recogniser.
+export function dictationDisplay(base: string, transcript: string, interim: string): string {
+  return [base, transcript, interim]
+    .map((part) => part.trim())
+    .filter((part) => part.length > 0)
+    .join(" ");
+}
+
+export function dictationCommit(base: string, transcript: string): string {
+  return [base, transcript]
+    .map((part) => part.trim())
+    .filter((part) => part.length > 0)
+    .join(" ");
+}
+
 export default function MessageComposer({
   onSubmit,
   disabled,
@@ -59,7 +78,16 @@ export default function MessageComposer({
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const voiceStartedAt = useRef<number | null>(null);
   const voiceEndedAt = useRef<number | null>(null);
-  const { supported, listening, transcript, interim, error: speechError, start, stop } = useSpeechRecognition({
+
+  // Dictation must never discard what the learner already wrote or said. The
+  // base stays fixed for one recognition session. The hook keeps listening
+  // true after Stop until the final result and onend arrive, so this base is
+  // still the only typed text while the live transcript is being displayed.
+  const dictationBaseRef = useRef(text);
+  const transcriptRef = useRef("");
+  const skipEndCommitRef = useRef(false);
+  const wasListeningRef = useRef(false);
+  const { supported, listening, stopping, transcript, interim, error: speechError, start, stop } = useSpeechRecognition({
     onEnd: () => {
       if (voiceStartedAt.current !== null && voiceEndedAt.current === null) voiceEndedAt.current = Date.now();
     },
@@ -67,8 +95,32 @@ export default function MessageComposer({
   const [responseStartedAt, setResponseStartedAt] = useState<number | null>(null);
   const effectiveResponseStartedAt = startedAtMs ?? responseStartedAt;
 
-  // While listening, the textarea mirrors the live transcript (final + interim)
-  const displayValue = listening ? (transcript + (interim ? ` ${interim}` : "")).trimStart() : text;
+  // Mirror the latest transcript for the end-of-dictation commit below. This
+  // effect is declared first so it runs before that commit in the same flush.
+  useEffect(() => {
+    transcriptRef.current = transcript;
+  }, [transcript]);
+
+  // The hook keeps listening true after Stop until the recogniser's final
+  // onresult and onend arrive. This transition therefore commits the latest
+  // mirrored transcript for a manual stop, a silence timeout and a mic error.
+  // Send releases the hook immediately and uses the skip flag so exactly what
+  // was sent remains in the draft, including when that request fails.
+  useEffect(() => {
+    if (wasListeningRef.current && !listening) {
+      if (skipEndCommitRef.current) {
+        skipEndCommitRef.current = false;
+      } else {
+        setText(dictationCommit(dictationBaseRef.current, transcriptRef.current));
+      }
+    }
+    wasListeningRef.current = listening;
+  }, [listening]);
+
+  // While listening, including the short finishing window after Stop, text is
+  // still the typed base. Mirror it plus the live transcript; only the end
+  // transition commits final words, and interim words never enter the draft.
+  const displayValue = listening ? dictationDisplay(text, transcript, interim) : text;
 
   useEffect(() => {
     if (!disabled && !listening) {
@@ -78,11 +130,14 @@ export default function MessageComposer({
 
   function toggleListening() {
     if (listening) {
-      setText(transcript);
+      if (stopping) return;
       voiceEndedAt.current = Date.now();
       stop();
     } else {
       setUsedVoice(true);
+      dictationBaseRef.current = text;
+      transcriptRef.current = "";
+      skipEndCommitRef.current = false;
       const wallNow = Date.now();
       voiceStartedAt.current = wallNow;
       voiceEndedAt.current = null;
@@ -105,9 +160,15 @@ export default function MessageComposer({
     const trimmed = displayValue.trim();
     if (!trimmed || busy) return;
     // Stop the mic before the async parent update remounts this composer on a
-    // successful turn; otherwise dictation keeps running with no indicator.
-    // Commit exactly what was sent first, so a failed request keeps the draft.
-    if (listening) { setText(trimmed); stop(); }
+    // successful turn. Send releases immediately rather than waiting for the
+    // finishing window, and commits exactly what was sent so a failed request
+    // keeps the draft. The skip flag keeps the end transition from overwriting
+    // it with the pre-send transcript.
+    if (listening) {
+      skipEndCommitRef.current = true;
+      setText(trimmed);
+      stop(true);
+    }
     setSubmitting(true);
     try {
       const accepted = await onSubmit({
@@ -213,14 +274,15 @@ export default function MessageComposer({
             <button
               type="button"
               onClick={toggleListening}
-              disabled={busy || timeExpired || resumeSavedSubmission}
+              disabled={busy || stopping || timeExpired || resumeSavedSubmission}
               aria-pressed={listening}
-              aria-label={listening ? "Stop listening" : "Start voice input"}
+              aria-label={stopping ? "Finishing voice input" : listening ? "Stop listening" : "Start voice input"}
               className={`btn px-3 py-1.5 text-xs disabled:opacity-40 ${listening ? "border border-[var(--bad)] text-[var(--bad)]" : "btn-ghost"}`}
             >
               {listening ? `● Listening… ${elapsedSecs}s` : <span className="inline-flex items-center gap-1.5"><UiIcon name="mic" />Speak instead</span>}
             </button>
           )}
+          {stopping && <span className="text-xs text-ink3" role="status">Finishing dictation…</span>}
           {listening && (
             <span className="text-xs text-ink3" data-testid="voice-processor-note">
               Your browser&apos;s speech service turns this into text (in Chrome, that is Google).

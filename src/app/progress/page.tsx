@@ -70,11 +70,14 @@ function loopCta(stage: LoopStage): { href: string; label: string } {
   return { href: "/", label: stage === "improved_in_debate" ? "Test it again →" : "Test it in a debate →" };
 }
 
-function Sparkline({ values }: { values: Array<number | null> }) {
+function Sparkline({ values, pctLike }: { values: Array<number | null>; pctLike: boolean }) {
   const pts = values.filter((v): v is number => v !== null);
   if (pts.length < 2) return <span className="text-xs text-ink3">not enough debates</span>;
-  const min = Math.min(...pts);
-  const max = Math.max(...pts);
+  // Honest axis, the same rule the DNA timeline records: a locally zoomed
+  // floor made small movements look much larger than the stored change.
+  // Every metric here has a true zero floor; ratio metrics are bounded at 1.
+  const min = 0;
+  const max = pctLike ? 1 : Math.max(...pts, 1);
   const span = max - min || 1;
   const coords = pts.map((v, i) => `${(i / (pts.length - 1)) * 100},${28 - ((v - min) / span) * 24 - 2}`).join(" ");
   return (
@@ -714,6 +717,9 @@ export default async function ProgressPage() {
         <div className="mt-4 flex flex-col gap-6 text-sm">
           <section>
             <h3 className="text-xs font-semibold uppercase tracking-wide text-ink3">Metric trajectories</h3>
+            <p className="mt-1 text-xs text-ink3">
+              Sparklines keep a zero baseline and ratio metrics a fixed 0–100% scale, so line height matches the stored movement rather than a zoomed window.
+            </p>
             <div className="mt-3 flex flex-col gap-4">
               {METRIC_KEYS.map((k) => {
                 const t = ledger.trajectories[k];
@@ -732,7 +738,7 @@ export default async function ProgressPage() {
                       </p>
                     </div>
                     <div className="w-28">
-                      <Sparkline values={t.series.map((s) => s.value)} />
+                      <Sparkline values={t.series.map((s) => s.value)} pctLike={PCT_LIKE.has(k)} />
                     </div>
                   </div>
                 );

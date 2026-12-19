@@ -96,6 +96,31 @@ describe("GuestArena first visit", () => {
     expect(html).toContain('href="/login?mode=signup"');
   });
 
+  it("keeps a restored failed repair editable instead of unlocking the retest", () => {
+    const today = new Date().toISOString().slice(0, 10);
+    const base = {
+      version: 1 as const,
+      motionDate: today,
+      side: "for" as const,
+      responses: ["one", "two", "three"],
+      repair: { kind: "claim" as const, label: "Claim", text: "failed rewrite", succeeded: false },
+      retestDemonstrated: null,
+    };
+
+    const resultHtml = renderAtStage({ ...base, stage: "result" });
+    expect(resultHtml).toContain('data-testid="guest-retest-waiting"');
+    expect(resultHtml).not.toContain('data-testid="guest-retest-cta"');
+    expect(resultHtml).toContain("failed rewrite");
+
+    for (const stage of ["retest", "done"] as const) {
+      const html = renderAtStage({ ...base, stage });
+      expect(html).toContain('data-testid="guest-result"');
+      expect(html).not.toContain("Now argue it again");
+      expect(html).not.toContain("One rep, fully closed");
+      expect(html).toContain("failed rewrite");
+    }
+  });
+
   it("shows the accepted repair again when the learner comes back from the retest", () => {
     const today = new Date().toISOString().slice(0, 10);
     // "one / two / three" has no clear claim, so the weakness is Claim.
@@ -114,10 +139,96 @@ describe("GuestArena first visit", () => {
     // not merely feedback about an invisible rewrite.
     expect(html).toContain('data-testid="guest-accepted-repair"');
     expect(html).toContain(text);
+    // The accepted rewrite is the learner's own words too: it sits in the
+    // same quoted-artifact shell as the original above it.
+    expect(html).toContain('class="guest-original-quote-label">Your improved version');
     expect(html).toContain('data-testid="guest-repair-feedback"');
     // The quoted move and accepted rewrite stay together for comparison.
     expect(html.indexOf('data-testid="guest-original-move"')).toBeGreaterThan(html.indexOf('data-testid="guest-repair"'));
     expect(html.indexOf('data-testid="guest-original-move"')).toBeLessThan(html.indexOf('data-testid="guest-accepted-repair"'));
+    // The accepted rewrite is quoted as a corrected proof: words that are not
+    // part of the original appear marked, the kept words unmarked.
+    expect(html).toContain(`<mark>${text}</mark>`);
+    // The marks are styled by .guest-accepted-repair mark, so the shell must
+    // carry that class alongside the quoted-artifact one — without it the
+    // browser's default yellow highlight leaks through.
+    expect(html).toMatch(/class="[^"]*guest-original-quote[^"]*guest-accepted-repair[^"]*"/);
+  });
+
+  it("carries the counts in the headline pills and quotes the original move in the house serif", () => {
+    const today = new Date().toISOString().slice(0, 10);
+    const html = renderAtStage({
+      version: 1,
+      motionDate: today,
+      stage: "result",
+      side: "for",
+      responses: [
+        "Cities should scrap parking minimums because they push up the cost of new homes.",
+        "The worry about vans is real, so that the rule keeps loading bays: the shift targets commuter cars.",
+        "Parking is cheaper housing for cars than homes are for people; the policy costs a city nothing.",
+      ],
+      repair: null,
+      retestDemonstrated: null,
+    });
+    // The observation summary lives once, in the headline pills, with the
+    // per-response counts; the duplicate per-move grid is gone.
+    expect(html).toContain("3/3");
+    expect(html).toContain("0/3");
+    expect(html).not.toContain("of 3 responses");
+    // The pill denominators are response counts: the unit is stated once.
+    expect(html).toContain("Counted across your 3 responses");
+    // The quoted original move is the learner's own words as the artifact,
+    // set in the house serif against a hairline, not another UI box.
+    expect(html).toContain("guest-original-quote-text");
+    // Before a repair exists the retest slot says so in the same card shell
+    // the successful state uses — "Then", not "Now", because the action is
+    // not available yet.
+    expect(html).toContain('data-testid="guest-retest-waiting"');
+    expect(html).toContain("Then prove it in a fresh debate");
+    expect(html).toContain("Repair the move above first");
+    // The strength is the finding itself, stated in the heading.
+    expect(html).not.toContain("One concrete strength");
+  });
+
+  it("quotes the retest answer and the repaired move in the house serif, with one verdict line", () => {
+    const today = new Date().toISOString().slice(0, 10);
+    const repairText =
+      "The phone-free hour matters more overall because lost attention compounds across the whole day, compared with one restricted hour that students quickly accept.";
+    const base = {
+      version: 1 as const,
+      motionDate: today,
+      side: "for" as const,
+      repair: { kind: "impact" as const, label: "Impact comparison", text: repairText, succeeded: true },
+      mode: "guided" as const,
+    };
+    const retestHtml = renderAtStage({
+      ...base,
+      stage: "retest",
+      responses: ["one", "two", "three"],
+      retestDemonstrated: null,
+      retestAttempt: { response: "The hour matters more overall because lost attention compounds, compared with one short hour.", submitted: true },
+    });
+    // The verdict reads a response the screen shows: the learner's retest
+    // words are quoted as the artifact, not hidden behind the verdict.
+    expect(retestHtml).toContain('data-testid="guest-retest-quoted"');
+    expect(retestHtml).toContain("guest-original-quote-text");
+    expect(retestHtml).toContain("compared with one short hour");
+    // One verdict line, carrying the move name; no generic echo above it.
+    expect(retestHtml).toContain("Text cue detected in this retest: impact comparison");
+    expect(retestHtml).not.toContain(">Text cues detected<");
+    // The pressure round is quoted like the room's opponent move, not a bubble.
+    expect(retestHtml).toContain("room-quote-ai");
+    // The topbar carries the same sign-in entry as the other guest screens,
+    // not a duplicate stage pill.
+    expect(retestHtml).toContain(">Sign in</a>");
+    expect(retestHtml).not.toContain(">Retest</span>");
+
+    const doneHtml = renderAtStage({ ...base, stage: "done", responses: ["one", "two", "three"], retestDemonstrated: true });
+    // The closing receipt quotes the work it closes: the repaired move.
+    expect(doneHtml).toContain('data-testid="guest-done-repair-quote"');
+    expect(doneHtml).toContain(repairText);
+    expect(doneHtml).toContain(">Sign in</a>");
+    expect(doneHtml).not.toContain(">Rep complete</span>");
   });
 
   it("ties the debate textarea to its minimum-length counter", () => {
@@ -173,6 +284,28 @@ describe("GuestArena first visit", () => {
     expect(html).toContain(LIVE.title);
     expect(html).toContain("Which study shows the health gain?");
     expect(html).toContain("Opponent · The Lawyer");
+  });
+
+  it("renders a native disclosure only for overlong titles and keeps the full heading", () => {
+    const longTitle = "Should social media platforms verify every public account holder while keeping readers anonymous and protecting lawful protest and journalism?".slice(0, 140);
+    const html = renderAtStage(null, { ...LIVE, title: longTitle });
+    expect(longTitle).toHaveLength(140);
+    expect(html).toContain('data-testid="guest-motion-disclosure"');
+    expect(html).toContain("home-motion-card surface-card home-motion-card-has-disclosure");
+    expect(html).toContain('aria-label="Today&#x27;s motion"');
+    expect(html).not.toContain('aria-labelledby="guest-motion"');
+    expect(html).toContain("Read full motion");
+    expect(html).toContain("Show less");
+    expect(html).toContain(`<h2 id="guest-motion" class="home-motion-title home-motion-disclosure-full">${longTitle}</h2>`);
+    // The preview and the expandable heading both retain the complete source
+    // text; CSS, not a JavaScript substring, controls the closed preview.
+    expect(html.split(longTitle)).toHaveLength(3);
+
+    const ordinary = renderAtStage(null, LIVE);
+    expect(ordinary).not.toContain('data-testid="guest-motion-disclosure"');
+    expect(ordinary).toContain('aria-labelledby="guest-motion"');
+    expect(ordinary).not.toContain('aria-label="Today&#x27;s motion"');
+    expect(ordinary).toContain(`<h2 id="guest-motion" class="home-motion-title">${LIVE.title}</h2>`);
   });
 
   it("keeps the composer closed until a live opponent has answered", () => {

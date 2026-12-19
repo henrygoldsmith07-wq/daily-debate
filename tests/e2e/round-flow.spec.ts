@@ -25,8 +25,11 @@ test.describe("round flow (real browser)", () => {
       await composer.fill(answer);
       await page.getByRole("button", { name: /^send$/i }).click();
       // Wait on the committed turn, not a fixed sleep: the streamed opponent
-      // reply can take longer than a second on a loaded machine.
-      await expect(page.locator('[role="log"]').getByText(answer, { exact: true })).toBeVisible({ timeout: 30_000 });
+      // reply can take longer than a second on a loaded machine. Committed
+      // learner turns carry the sr-only "You: " speaker label, so matching it
+      // pins the commit itself rather than the transient pending echo, which
+      // renders without the label and disappears once the turn lands.
+      await expect(page.locator('[role="log"]').getByText(`You: ${answer}`)).toBeVisible({ timeout: 30_000 });
       if (round < 2) {
         // The Send button stays disabled on an empty draft; the composer
         // itself is the signal that the opponent reply has finished.

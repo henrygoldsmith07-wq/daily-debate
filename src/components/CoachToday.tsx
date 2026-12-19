@@ -18,6 +18,7 @@ interface Assignment {
   prompt: string;
   before_score: number | null;
   status: string;
+  attempt_text: string | null;
 }
 
 interface Proposal {
@@ -152,7 +153,9 @@ export default function CoachToday({ showProfile = true }: { showProfile?: boole
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || DRILL_FEEDBACK_COPY.errorFallback);
       setFeedback({ signals: normaliseDrillSignals(data.signals) });
-      setAttemptText("");
+      // Keep the submitted text in state: the feedback panel quotes the
+      // practice words it observed, and a reload re-reads them from
+      // assignment.attempt_text.
       void load();
     } catch (err) {
       setError(err instanceof Error ? err.message : DRILL_FEEDBACK_COPY.errorFallback);
@@ -201,6 +204,14 @@ export default function CoachToday({ showProfile = true }: { showProfile?: boole
           {feedback ? (
             <div className="rounded-lg border border-[var(--accent)] bg-[var(--accent-soft)] p-4" role="status">
               <p className="text-sm font-semibold">{DRILL_FEEDBACK_COPY.heading}</p>
+              {attemptText.trim() ? (
+                <figure className="mt-2">
+                  <figcaption className="text-xs text-ink3">Your practice words</figcaption>
+                  <blockquote className="room-quote room-quote-learner mt-0.5" data-testid="drill-attempt-quote">
+                    &ldquo;{attemptText}&rdquo;
+                  </blockquote>
+                </figure>
+              ) : null}
               <p className="mt-1 text-xs text-ink3">{DRILL_FEEDBACK_COPY.observationLabel}</p>
               <ul className="mt-1 list-inside list-disc text-xs text-ink3">
                 {feedback.signals.map((s) => (
@@ -210,9 +221,19 @@ export default function CoachToday({ showProfile = true }: { showProfile?: boole
               <p className="mt-2 text-xs text-ink3">{DRILL_FEEDBACK_COPY.note}</p>
             </div>
           ) : assignment.status === "attempted" ? (
-            <p className="text-sm text-ink3" role="status">
-              {DRILL_FEEDBACK_COPY.savedNote}
-            </p>
+            <>
+              {assignment.attempt_text ? (
+                <figure>
+                  <figcaption className="text-xs text-ink3">Your practice words</figcaption>
+                  <blockquote className="room-quote room-quote-learner mt-0.5" data-testid="drill-attempt-quote">
+                    &ldquo;{assignment.attempt_text}&rdquo;
+                  </blockquote>
+                </figure>
+              ) : null}
+              <p className="text-sm text-ink3" role="status">
+                {DRILL_FEEDBACK_COPY.savedNote}
+              </p>
+            </>
           ) : (
             <>
             <textarea

@@ -6,6 +6,9 @@ const h = vi.hoisted(() => {
     existing: null as Record<string, unknown> | null,
     // The pending deliberate retest, when one exists.
     selectedRetest: null as Record<string, unknown> | null,
+    // Repair-outcome steering inputs from the coaching context.
+    reRepairDimensions: [] as string[],
+    repairedDimensions: [] as string[],
   };
   const insert = vi.fn(async (value: Record<string, unknown>) => ({
     data: { id: "assignment-1", status: "open", ...value, before_score: value.before_score ?? null },
@@ -81,6 +84,8 @@ vi.mock("@/lib/coachingContextServer", () => ({
     // retest can be empty on the very day the debate becomes the test.
     pendingRetests: h.state.selectedRetest ? [h.state.selectedRetest] : [],
     selectedRetest: h.state.selectedRetest,
+    reRepairDimensions: h.state.reRepairDimensions,
+    repairedDimensions: h.state.repairedDimensions,
     status: "ok",
     degradationReasons: [],
   })),
@@ -94,17 +99,36 @@ vi.mock("@/lib/adaptiveCoach", () => ({
     ],
     slopes: { evidence: -0.01, rebuttal: 0 },
   })),
-  // Mirrors the real selector: the excluded dimension (the skill under silent
-  // test) is never the focus.
+  // Mirrors the real selector's priority order: the skill under silent test
+  // is never the focus, a failed-retest skill wins ahead of the ledger
+  // ordering, a transferred repair steps aside.
   selectFocus: vi.fn((
     dims: Array<{ key: string }>,
     _slopes: unknown,
     _outcomes: unknown,
     exclude?: readonly string[] | null,
-  ) => ({
-    focus: (exclude?.length ? dims.filter((d) => !exclude.includes(d.key)) : dims)[0] ?? null,
-    reason: "lowest profile dimension (42/100)",
-  })),
+    reRepair?: readonly string[] | null,
+    repaired?: readonly string[] | null,
+  ) => {
+    const pool = dims.filter((d) => !exclude?.includes(d.key));
+    const reRepairFocus = (reRepair ?? [])
+      .map((key) => pool.find((d) => d.key === key))
+      .find(Boolean);
+    if (reRepairFocus) {
+      return {
+        focus: reRepairFocus,
+        reason: "your last repair did not show up in a later debate (unvalidated single retest) — try it again",
+        steering: "re_repair",
+      };
+    }
+    const repairedSet = new Set(repaired ?? []);
+    const others = pool.filter((d) => !repairedSet.has(d.key));
+    return {
+      focus: (others.length ? others : pool)[0] ?? null,
+      reason: "lowest profile dimension (42/100)",
+      steering: others.length && others.length !== pool.length ? "moved_on" : "lowest",
+    };
+  }),
   todaysDrill: vi.fn(() => ({
     minutes: 2,
     title: "Ground one claim",
@@ -121,6 +145,8 @@ beforeEach(() => {
   h.state.user = { id: "11111111-1111-4111-8111-111111111111" };
   h.state.existing = null;
   h.state.selectedRetest = null;
+  h.state.reRepairDimensions = [];
+  h.state.repairedDimensions = [];
   h.insert.mockClear();
   h.update.mockClear();
 });
@@ -183,5 +209,30 @@ describe("/api/coach/today", () => {
     expect(body.proposal?.dimension).toBe("rebuttal");
     expect(body.focusReason).not.toMatch(/retest/i);
     expect(JSON.stringify(body)).not.toMatch(/deliberate retest/i);
+  });
+
+  it("routes the drill back to a skill whose repair failed its retest", async () => {
+    // Rebuttal's repair did not show up in a later debate. The drill must
+    // follow the debate focus (startDebate.ts) and re-train Rebuttal instead
+    // of silently re-drilling the ledger's lowest skill (Evidence).
+    h.state.reRepairDimensions = ["rebuttal"];
+    const response = await GET(new Request("https://daily-debate.test/api/coach/today"));
+
+    expect(response.status).toBe(200);
+    const body = await response.json();
+    expect(body.proposal?.dimension).toBe("rebuttal");
+    expect(body.focusReason).toMatch(/repair did not show up/i);
+  });
+
+  it("moves the drill off a skill whose repair transferred", async () => {
+    // Evidence just repaired successfully (single retest). With Rebuttal
+    // still weak, the drill steps aside to Rebuttal instead of re-drilling a
+    // skill that just moved.
+    h.state.repairedDimensions = ["evidence"];
+    const response = await GET(new Request("https://daily-debate.test/api/coach/today"));
+
+    expect(response.status).toBe(200);
+    const body = await response.json();
+    expect(body.proposal?.dimension).toBe("rebuttal");
   });
 });

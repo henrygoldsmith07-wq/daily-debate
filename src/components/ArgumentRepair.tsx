@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { ArgGraph } from "@/lib/argGraph";
 import type { RepairTarget } from "@/lib/argumentRepair";
 import { pickRepairTarget, repairSourceOwner, scoreRepair, type RepairScore, type RepairState } from "@/lib/argumentRepair";
+import { changedWordsInRewrite } from "@/lib/wordDiff";
 import { WEAKNESS_CONSEQUENCE, repairSuccessTransition } from "@/lib/retest";
 import ValidationStatusLine from "./ValidationStatusLine";
 import type { SurfaceValidation } from "@/lib/judgeValidation";
@@ -191,7 +192,10 @@ export default function ArgumentRepair({
 
       <div className="repair-target" data-testid="repair-source">
         <p className="repair-target-label">From your debate · {sourceOwner === "opponent" ? "opponent's move" : "your move"}{typeof target.sourceRound === "number" ? ` · round ${target.sourceRound}` : ""}</p>
-        <p className="mt-1 text-sm leading-6 text-ink2">“{target.sourceText}”</p>
+        {/* The quoted move is the artifact this screen exists to improve: set
+            in the house serif as quoted material, the way the guest arena and
+            the debate room set speeches, not another UI box. */}
+        <p className="repair-target-text">“{target.sourceText}”</p>
       </div>
 
       {target.practiceOnly ? (
@@ -299,6 +303,11 @@ export default function ArgumentRepair({
           {"feedback" in shown && shown.feedback && (
             <p className="mt-1 text-sm text-ink2">{shown.feedback}</p>
           )}
+          {/* The learner's rewrite quoted back as a corrected proof: their own
+              words with what changed against the original marked. Rendered for
+              every scored attempt, not only successes — the comparison is the
+              feedback. Only marked when the original exists to compare with. */}
+          {sourceText && draft.trim() ? <RewriteDiff original={sourceText} rewrite={draft.trim()} /> : null}
           {shown.succeeded && (
             (() => {
               const transition = repairSuccessTransition(target.kind, target.label);
@@ -320,6 +329,27 @@ export default function ArgumentRepair({
         </div>
       )}
     </section>
+  );
+}
+
+/**
+ * The learner's rewrite quoted back as a corrected proof: the same
+ * quoted-artifact shell as the source move above, with the words that are not
+ * part of the original marked. With no original there is nothing to compare
+ * against, so the rewrite renders plain rather than inventing a difference.
+ */
+export function RewriteDiff({ original, rewrite }: { original: string; rewrite: string }) {
+  return (
+    <div className="repair-rewrite-quote" data-testid="repair-rewrite">
+      <p className="repair-rewrite-quote-label">Your improved version</p>
+      <p className="repair-rewrite-quote-text">
+        {original
+          ? changedWordsInRewrite(original, rewrite).map((segment, index) =>
+              segment.changed ? <mark key={index}>{segment.text}</mark> : <span key={index}>{segment.text}</span>,
+            )
+          : rewrite}
+      </p>
+    </div>
   );
 }
 

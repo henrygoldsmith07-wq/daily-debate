@@ -29,10 +29,10 @@ export default function InlineDrillAttempt({ assignmentId }: { assignmentId: str
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || DRILL_FEEDBACK_COPY.errorFallback);
       setFeedback({ signals: normaliseDrillSignals(data.signals) });
-      setText("");
-      // The assignment is now attempted; refresh so the priority card and any
-      // other server-rendered loop state (learner model, drill outcome rows)
-      // agree with what just happened.
+      // Keep the text: the feedback panel quotes the practice words it
+      // observed until the refresh lands. The assignment is now attempted,
+      // so refresh so the priority card and any other server-rendered loop
+      // state (learner model, drill outcome rows) agree with what happened.
       router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : DRILL_FEEDBACK_COPY.errorFallback);
@@ -45,6 +45,14 @@ export default function InlineDrillAttempt({ assignmentId }: { assignmentId: str
     return (
       <div className="rounded-lg border border-[var(--accent)] bg-[var(--accent-soft)] p-4" role="status">
         <p className="text-sm font-semibold">{DRILL_FEEDBACK_COPY.heading}</p>
+        {text.trim() ? (
+          <figure className="mt-2">
+            <figcaption className="text-xs text-ink3">Your practice words</figcaption>
+            <blockquote className="room-quote room-quote-learner mt-0.5" data-testid="drill-attempt-quote">
+              &ldquo;{text}&rdquo;
+            </blockquote>
+          </figure>
+        ) : null}
         <p className="mt-1 text-xs text-ink3">{DRILL_FEEDBACK_COPY.observationLabel}</p>
         <ul className="mt-1 list-inside list-disc text-xs text-ink3">
           {feedback.signals.map((s) => (

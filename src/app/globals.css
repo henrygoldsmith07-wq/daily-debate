@@ -116,7 +116,7 @@
 .dna-overline {
   margin: 0;
   color: var(--ink-3);
-  font-size: 0.68rem;
+  font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.14em;
   line-height: 1.2;
@@ -157,14 +157,14 @@
 }
 
 .dna-stat-card span,
-.dna-stat-card small { color: var(--ink-3); font-size: 0.7rem; }
+.dna-stat-card small { color: var(--ink-3); font-size: 0.72rem; }
 .dna-stat-card strong { font-size: 1.55rem; letter-spacing: -0.035em; line-height: 1; }
 
 .dna-section { display: flex; flex-direction: column; gap: 1rem; }
 .dna-section-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; }
 .dna-section-heading h2 { margin: 0.35rem 0 0; font-size: 1.05rem; letter-spacing: -0.02em; }
-.dna-section-sub { max-width: 650px; margin: 0.5rem 0 0; color: var(--ink-3); font-size: 0.8rem; line-height: 1.5; }
-.dna-heading-note { color: var(--ink-3); font-size: 0.7rem; white-space: nowrap; }
+.dna-section-sub { max-width: 650px; margin: 0.5rem 0 0; color: var(--ink-3); font-size: 0.78rem; line-height: 1.5; }
+.dna-heading-note { color: var(--ink-3); font-size: 0.72rem; white-space: nowrap; }
 .dna-inline-link { color: var(--ink-2); font-size: 0.72rem; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .dna-inline-link:hover { color: var(--ink); }
 
@@ -183,23 +183,23 @@
 .dna-insight-positive { border-top-color: var(--dna-positive); }
 .dna-insight-attention { border-top-color: var(--dna-attention); }
 .dna-insight-neutral { border-top-color: var(--ink-3); }
-.dna-insight-meta { display: flex; align-items: center; justify-content: space-between; color: var(--ink-3); font-size: 0.68rem; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; }
+.dna-insight-meta { display: flex; align-items: center; justify-content: space-between; color: var(--ink-3); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; }
 .dna-insight-positive .dna-insight-meta { color: var(--dna-positive); }
 .dna-insight-attention .dna-insight-meta { color: var(--dna-attention); }
 .dna-direction { font-size: 1rem; line-height: 1; }
 .dna-insight h3 { margin: 0.15rem 0 0; font-size: 1rem; line-height: 1.25; }
 .dna-insight p { margin: 0; color: var(--ink-2); font-size: 0.78rem; line-height: 1.55; }
-.dna-insight-evidence { margin-top: auto; padding-top: 0.55rem; border-top: 1px solid var(--line); color: var(--ink-3); font-size: 0.68rem; line-height: 1.4; }
+.dna-insight-evidence { margin-top: auto; padding-top: 0.55rem; border-top: 1px solid var(--line); color: var(--ink-3); font-size: 0.72rem; line-height: 1.4; }
 
 .dna-profile-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0.75rem; }
 .dna-panel { padding: 1.1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
 .dna-profile-panel { min-height: 260px; }
 .dna-change-panel { min-height: 260px; }
 .dna-panel-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
-.dna-panel-heading h3 { margin: 0; font-size: 0.82rem; }
-.dna-muted { color: var(--ink-3); font-size: 0.68rem; }
+.dna-panel-heading h3 { margin: 0; font-size: 0.85rem; }
+.dna-muted { color: var(--ink-3); font-size: 0.72rem; }
 .dna-change-list { display: flex; margin-top: 1rem; flex-direction: column; gap: 0.65rem; }
-.dna-change-row { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding-bottom: 0.55rem; border-bottom: 1px solid var(--line); color: var(--ink-2); font-size: 0.74rem; }
+.dna-change-row { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding-bottom: 0.55rem; border-bottom: 1px solid var(--line); color: var(--ink-2); font-size: 0.78rem; }
 .dna-change-row:last-child { padding-bottom: 0; border-bottom: 0; }
 .dna-change-values { display: inline-flex; min-width: 66px; align-items: baseline; justify-content: flex-end; gap: 0.5rem; font-variant-numeric: tabular-nums; }
 .dna-change-values b { color: var(--ink); }
@@ -207,7 +207,7 @@
 .dna-down { color: var(--danger); }
 
 .dna-range-switch { display: inline-flex; padding: 0.18rem; border: 1px solid var(--line); border-radius: 999px; background: var(--surface-2); }
-.dna-range-switch button { min-height: 2.75rem; padding: 0.32rem 0.62rem; border: 0; border-radius: 999px; background: transparent; color: var(--ink-3); cursor: pointer; font-size: 0.68rem; font-weight: 600; }
+.dna-range-switch button { min-height: 2.75rem; padding: 0.32rem 0.62rem; border: 0; border-radius: 999px; background: transparent; color: var(--ink-3); cursor: pointer; font-size: 0.72rem; font-weight: 600; }
 .dna-range-switch button:hover { color: var(--ink); }
 .dna-range-switch button.active { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-sm); }
 .dna-timeline-panel { padding-bottom: 0.8rem; }
@@ -221,35 +221,35 @@
 .dna-chart g:hover .dna-chart-point { r: 7; fill: var(--dna-accent-soft); }
 .dna-chart-point.is-selected { fill: var(--dna-accent); stroke: var(--surface); stroke-width: 2.5; }
 .dna-chart-empty { display: grid; min-height: 180px; place-items: center; color: var(--ink-3); font-size: 0.78rem; text-align: center; }
-.dna-chart-note { margin: 0.15rem 0 0; color: var(--ink-3); font-size: 0.66rem; }
+.dna-chart-note { margin: 0.15rem 0 0; color: var(--ink-3); font-size: 0.65rem; }
 .dna-period-rail { display: flex; gap: 0.5rem; margin-top: 0.65rem; overflow-x: auto; padding-bottom: 0.2rem; scrollbar-width: thin; }
 .dna-period-rail button { display: flex; min-width: 112px; flex-direction: column; align-items: flex-start; gap: 0.18rem; padding: 0.55rem 0.65rem; border: 1px solid var(--line); border-radius: var(--radius-sm); background: transparent; color: var(--ink-2); cursor: pointer; text-align: left; }
 .dna-period-rail button:hover { border-color: var(--ink-3); }
 .dna-period-rail button.active { border-color: var(--dna-accent); background: var(--dna-accent-soft); color: var(--ink); }
 .dna-period-rail span { font-size: 0.72rem; font-weight: 700; }
-.dna-period-rail small { color: var(--ink-3); font-size: 0.62rem; }
+.dna-period-rail small { color: var(--ink-3); font-size: 0.65rem; }
 
 .dna-graph-compare { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 0.75rem; }
 .dna-compare-arrow { color: var(--dna-accent); font-size: 1.4rem; }
 .dna-graph-card { min-width: 0; padding: 1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
 .dna-graph-card-empty { min-height: 250px; }
-.dna-graph-card-empty p { margin: 2rem 0 0; color: var(--ink-3); font-size: 0.76rem; line-height: 1.5; }
+.dna-graph-card-empty p { margin: 2rem 0 0; color: var(--ink-3); font-size: 0.78rem; line-height: 1.5; }
 .dna-graph-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--line); }
 .dna-graph-card-top > div { display: flex; flex-direction: column; gap: 0.25rem; }
-.dna-graph-card-top strong { font-size: 0.82rem; }
+.dna-graph-card-top strong { font-size: 0.85rem; }
 .dna-graph-score { color: var(--ink); font-size: 1.7rem; font-weight: 700; letter-spacing: -0.05em; line-height: 1; }
-.dna-graph-score small { margin-left: 0.1rem; color: var(--ink-3); font-size: 0.6rem; font-weight: 500; letter-spacing: 0; }
+.dna-graph-score small { margin-left: 0.1rem; color: var(--ink-3); font-size: 0.65rem; font-weight: 500; letter-spacing: 0; }
 .dna-graph-flow { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.35rem; padding: 1rem 0 0.8rem; }
 .dna-graph-step { position: relative; min-width: 0; }
-.dna-graph-step > span:not(.dna-flow-arrow) { display: block; margin-top: 0.35rem; color: var(--ink-3); font-size: 0.62rem; font-weight: 700; text-transform: uppercase; }
-.dna-graph-step p { display: -webkit-box; min-height: 2.9em; overflow: hidden; margin: 0.3rem 0 0; color: var(--ink-2); font-size: 0.66rem; line-height: 1.45; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.dna-graph-step > span:not(.dna-flow-arrow) { display: block; margin-top: 0.35rem; color: var(--ink-3); font-size: 0.65rem; font-weight: 700; text-transform: uppercase; }
+.dna-graph-step p { margin: 0.3rem 0 0; color: var(--ink-2); font-size: 0.65rem; line-height: 1.45; }
 .dna-node-dot { display: grid; width: 2rem; height: 2rem; place-items: center; border: 1px solid var(--line); border-radius: 0.65rem; color: var(--ink); font-size: 0.72rem; font-weight: 700; }
 .dna-node-claim { background: var(--dna-accent-soft); border-color: color-mix(in srgb, var(--dna-accent) 32%, var(--line)); }
 .dna-node-evidence { background: var(--dna-positive-soft); border-color: color-mix(in srgb, var(--dna-positive) 32%, var(--line)); }
 .dna-node-counter { background: var(--surface-2); }
 .dna-node-rebuttal { background: var(--dna-accent-soft); border-color: color-mix(in srgb, var(--dna-accent) 32%, var(--line)); }
 .dna-node-impact { background: var(--dna-attention-soft); border-color: color-mix(in srgb, var(--dna-attention) 32%, var(--line)); }
-.dna-flow-arrow { position: absolute; top: 0.8rem; right: -0.38rem; color: var(--ink-3); font-size: 0.75rem; }
+.dna-flow-arrow { position: absolute; top: 0.8rem; right: -0.38rem; color: var(--ink-3); font-size: 0.78rem; }
 .dna-graph-footer { display: flex; flex-wrap: wrap; gap: 0.45rem 0.8rem; padding-top: 0.7rem; border-top: 1px solid var(--line); color: var(--ink-3); font-size: 0.65rem; }
 .dna-graph-footer span + span::before { content: "·"; margin-right: 0.8rem; color: var(--line); }
 
@@ -258,16 +258,16 @@
 .dna-recent-row:hover, .dna-recent-row.selected { background: var(--surface-2); }
 .dna-recent-format { color: var(--ink-3); font-size: 0.65rem; font-weight: 700; text-transform: uppercase; }
 .dna-recent-topic { display: flex; min-width: 0; flex-direction: column; gap: 0.2rem; }
-.dna-recent-topic strong { overflow: hidden; font-size: 0.78rem; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.dna-recent-topic strong { font-size: 0.78rem; font-weight: 600; }
 .dna-recent-topic small { color: var(--ink-3); font-size: 0.65rem; }
 .dna-recent-score { text-align: right; font-size: 0.9rem; font-variant-numeric: tabular-nums; font-weight: 700; }
-.dna-recent-score small { color: var(--ink-3); font-size: 0.6rem; font-weight: 500; }
+.dna-recent-score small { color: var(--ink-3); font-size: 0.65rem; font-weight: 500; }
 .dna-recent-chevron { color: var(--ink-3); text-align: right; }
 .dna-empty-copy { margin: 1rem 0; color: var(--ink-3); font-size: 0.78rem; }
 
 .dna-footer-cta { display: flex; align-items: center; justify-content: space-between; gap: 1.25rem; padding: 1.25rem 1.4rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-2); }
 .dna-footer-cta h2 { margin: 0.35rem 0 0.2rem; font-size: 1.05rem; }
-.dna-footer-cta p:not(.dna-overline) { margin: 0; color: var(--ink-3); font-size: 0.75rem; }
+.dna-footer-cta p:not(.dna-overline) { margin: 0; color: var(--ink-3); font-size: 0.78rem; }
 
 @media (max-width: 720px) {
   .dna-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -279,8 +279,15 @@
   .dna-range-switch button { flex: 1; }
   .dna-graph-compare { grid-template-columns: 1fr; }
   .dna-compare-arrow { justify-self: center; transform: rotate(90deg); }
-  .dna-graph-flow { gap: 0.25rem; }
-  .dna-flow-arrow { right: -0.34rem; }
+  /* Full node text needs full width: five columns at phone width would
+     squeeze each move's own words into a narrow strip. The flow stacks into
+     one row per move, dot beside its label and text. */
+  .dna-graph-flow { grid-template-columns: 1fr; gap: 0.55rem; }
+  .dna-graph-step { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 0.6rem; align-items: start; }
+  .dna-node-dot { grid-row: 1 / span 2; }
+  .dna-graph-step > span:not(.dna-flow-arrow) { grid-column: 2; margin-top: 0.1rem; }
+  .dna-graph-step p { grid-column: 2; }
+  .dna-flow-arrow { display: none; }
   .dna-footer-cta { align-items: flex-start; flex-direction: column; }
 }
 
@@ -314,37 +321,95 @@
 .guest-onboarding .home-motion-heading { background: var(--surface); padding: 1rem 1.25rem; gap: 0.5rem; flex-wrap: wrap; }
 .guest-onboarding .home-motion-body { padding: 1.25rem; gap: 1rem; }
 .guest-onboarding .home-start-button { min-height: 52px; border-radius: var(--radius-sm); font-weight: 700; }
-.guest-onboarding .home-start-note { font-size: 0.75rem; line-height: 1.55; }
+.guest-onboarding .home-start-note { font-size: 0.78rem; line-height: 1.55; }
 .guest-practice-path { display: flex; flex-wrap: wrap; gap: 0.65rem 1rem; list-style: none; margin: 0; padding: 0; }
-.guest-practice-path li { display: flex; align-items: center; gap: 0.4rem; color: var(--ink-2); font-size: 0.75rem; }
+.guest-practice-path li { display: flex; align-items: center; gap: 0.4rem; color: var(--ink-2); font-size: 0.78rem; }
 .guest-practice-path li > span { display: grid; place-items: center; width: 1.4rem; height: 1.4rem; border-radius: 50%; background: var(--surface-2); font-size: 0.65rem; font-weight: 650; }
 .guest-practice-options { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .guest-practice-options > summary { display: flex; justify-content: space-between; min-height: 44px; width: 100%; gap: 0.75rem; }
 .guest-options-action { flex-shrink: 0; color: var(--speak); }
 .guest-options-body { display: flex; flex-direction: column; gap: 0.75rem; padding: 0.25rem 0 1rem; }
-.guest-start-reassurance { margin: 0; color: var(--ink-3); font-size: 0.75rem; text-align: center; line-height: 1.5; }
+.guest-start-reassurance { margin: 0; color: var(--ink-3); font-size: 0.78rem; text-align: center; line-height: 1.5; }
 /* Skills as a ledger, not a card grid: one row per skill, hairline between
    rows, grouped by spacing alone (the flow-sheet the product teaches). */
 .guest-skills-ledger { display: grid; gap: 0 2rem; margin: 1rem 0 0; padding: 0; list-style: none; }
 .guest-skills-row { padding: 0.8rem 0; border-top: 1px solid var(--line); }
 .guest-skills-label { margin: 0; color: var(--ink-3); font-size: 0.72rem; font-weight: 650; letter-spacing: 0.08em; text-transform: uppercase; }
-.guest-skills-desc { margin: 0.3rem 0 0; max-width: 62ch; color: var(--ink-2); font-size: 0.88rem; line-height: 1.55; }
+.guest-skills-desc { margin: 0.3rem 0 0; max-width: 62ch; color: var(--ink-2); font-size: 0.85rem; line-height: 1.55; }
 @media (min-width: 640px) { .guest-skills-ledger { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .guest-repair-preview { padding: 0; }
 .guest-preview-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.35rem 0.75rem; margin-bottom: 0.8rem; }
 .guest-preview-heading h2 { margin: 0; font-size: 0.95rem; font-weight: 650; letter-spacing: -0.02em; }
-.guest-preview-heading > span { color: var(--ink-3); font-size: 0.75rem; }
+.guest-preview-heading > span { color: var(--ink-3); font-size: 0.78rem; }
 .guest-preview-original, .guest-preview-rewrite { padding: 0.75rem 0.9rem; border-left: 2px solid var(--line); }
 .guest-preview-rewrite { border-left-color: var(--speak); background: var(--surface-2); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
-.guest-preview-label { margin: 0 0 0.4rem; color: var(--ink-3); font-size: 0.75rem; font-weight: 650; }
+.guest-preview-label { margin: 0 0 0.4rem; color: var(--ink-3); font-size: 0.78rem; font-weight: 650; }
 /* The draft sentences are set in a serif the way an essay on a page is: the
    learner's own words, corrected in the margin. UI text stays in the sans. */
 .guest-repair-preview blockquote { margin: 0; font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif; font-size: 0.95rem; line-height: 1.55; color: var(--ink-2); }
 .guest-preview-rewrite blockquote { color: var(--ink); }
-.guest-preview-rewrite mark { color: var(--ink); background: var(--speak-soft); padding: 0 0.15em; border-radius: 3px; }
+/* The guest screens quote the learner's own words as the artifact, in the
+   house serif against a hairline left rule — the same pattern as
+   .guest-preview-original — not another UI box inside the card. */
+.guest-original-quote { padding: 0.75rem 0 0.75rem 0.9rem; border-left: 2px solid var(--line); }
+.guest-original-quote-label { margin: 0; color: var(--ink-3); font-size: 0.72rem; font-weight: 650; letter-spacing: 0.1em; text-transform: uppercase; }
+.guest-original-quote-text {
+  margin: 0.5rem 0 0;
+  font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+  font-size: 0.98rem;
+  line-height: 1.6;
+  color: var(--ink-2);
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+/* The live rooms' speeches are the artifact the product exists to improve:
+   both sides' exact words set in the house serif as quoted material, not
+   chat bubbles. The opponent's move is a hairline quotation; the learner's
+   answer is the one plainly visible plate; the opponent's latest move steps
+   forward — it is the one to answer. Room notes stay quieter than speeches. */
+.room-quote {
+  font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+.room-quote-ai {
+  margin: 0;
+  padding: 0.15rem 0 0.15rem 0.9rem;
+  border-left: 1px solid var(--line);
+}
+.room-quote-learner {
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  background: var(--surface-2);
+  border-radius: var(--radius-sm);
+}
+.room-quote-ai-latest {
+  border-left-color: var(--accent);
+  color: var(--ink);
+}
+/* Compact quoted material inside ledgers and lists: the same house serif
+   as .room-quote, at the small-body step, without the hairline or plate.
+   For exact words shown beside labels (a round-flow answer, a source
+   passage), where the .95rem room size would swamp the surrounding UI. */
+.quoted-text {
+  font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+  font-size: 0.85rem;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+.room-note {
+  margin: 0;
+  padding: 0.15rem 0 0.15rem 0.9rem;
+  border-left: 1px solid var(--line);
+  color: var(--ink-3);
+  font-size: 0.78rem;
+  line-height: 1.6;
+}
+.guest-preview-rewrite mark, .guest-accepted-repair mark { color: var(--ink); background: var(--speak-soft); padding: 0 0.15em; border-radius: 3px; }
 .guest-preview-cue { margin: 0.55rem 0; color: var(--ink-2); font-size: 0.78rem; line-height: 1.6; }
 .guest-preview-cue > span { color: var(--speak); margin-right: 0.35rem; }
-.guest-preview-note { margin: 0.75rem 0 0; max-width: 54ch; color: var(--ink-3); font-size: 0.75rem; line-height: 1.6; }
+.guest-preview-note { margin: 0.75rem 0 0; max-width: 54ch; color: var(--ink-3); font-size: 0.78rem; line-height: 1.6; }
 .guest-entry-returning { max-width: 42rem; width: 100%; margin-inline: auto; }
 @media (min-width: 900px) {
   .guest-entry:not(.guest-entry-returning) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 3rem; align-items: start; }
@@ -365,20 +430,20 @@
   .guest-welcome-copy { font-size: 0.85rem; }
   .guest-onboarding .home-motion-heading { padding: 0.85rem 1rem; gap: 0.6rem; flex-wrap: nowrap; }
   .guest-onboarding .home-motion-heading > div { min-width: 0; }
-  .guest-onboarding .home-motion-heading .pill { padding: 0.15rem 0.5rem; font-size: 0.68rem; white-space: nowrap; flex-shrink: 0; }
+  .guest-onboarding .home-motion-heading .pill { padding: 0.15rem 0.5rem; font-size: 0.72rem; white-space: nowrap; flex-shrink: 0; }
   .guest-onboarding .home-motion-body { padding: 1rem; gap: 0.8rem; }
   /* Phone first screen: the side halves give up height so the Start button
      is reachable without scrolling. Targets stay at or above 44px. */
   .guest-onboarding .side-split-half { min-height: 62px; }
   .guest-onboarding .home-motion-kicker { font-size: 0.72rem; letter-spacing: 0.08em; }
-  .guest-onboarding .home-motion-meta { font-size: 0.75rem; }
-  .guest-repair-preview blockquote { font-size: 0.92rem; }
+  .guest-onboarding .home-motion-meta { font-size: 0.78rem; }
+  .guest-repair-preview blockquote { font-size: 0.9rem; }
 }
 /* Mid-height phones (844px class): the welcome stays whole, but the card
-   tightens so a long three-line motion title cannot push Start below the
-   fold either. CI's Linux font fallbacks wrap headings one line taller than
-   the measurement fonts, so the headline is clamped to its designed two
-   lines, the title to three, and the "today's pick" echo (the highlighted
+   tightens so a long motion title cannot push Start below the fold either.
+   CI's Linux font fallbacks wrap headings one line taller than the
+   measurement fonts, so the headline keeps its designed two-line cap and
+   the motion title wraps in full. The "today's pick" echo (the highlighted
    half already says it) drops. The 760px block below overrides this on
    shorter screens. */
 @media (max-width: 899px) and (max-height: 900px) {
@@ -395,10 +460,6 @@
   .guest-onboarding .home-motion-title {
     font-size: 1.18rem;
     line-height: 1.22;
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
   }
   .guest-onboarding .home-motion-prompt {
     display: -webkit-box;
@@ -409,14 +470,14 @@
   .guest-onboarding .home-motion-meta { display: none; }
   .guest-onboarding [data-testid="guest-challenge-side"] { display: none; }
 }
-/* Short phones: fitting Start in an 844px viewport is not enough — most
-   phones are 640-740px tall, and a long motion title pushes Start further
+/* Short phones: fitting Start in an 844px viewport is not enough, since most
+   phones are 640-740px tall and a long motion title pushes Start further
    down. On short viewports the welcome gives up its second sentence (the
-   motion card's prompt carries the same information), the prompt is capped
-   at two lines, the rounds meta drops, and the side halves and gaps
-   tighten. The coaching-focus line (restated inside the feedback) and the
-   pick echo drop too; the privacy line is capped at two. Targets stay at or
-   above 44px; tall phones are unchanged. */
+   motion card's prompt carries the same information), the motion title wraps
+   in full, the prompt is capped at two lines, the rounds meta drops, and the
+   side halves and gaps tighten. The coaching-focus line (restated inside the
+   feedback) and the pick echo drop too; the privacy line is capped at two.
+   Targets stay at or above 44px; tall phones are unchanged. */
 @media (max-width: 899px) and (max-height: 760px) {
   .guest-entry { gap: 0.5rem; }
   .guest-welcome h1 { font-size: 1.35rem; line-height: 1.12; }
@@ -426,10 +487,6 @@
   .guest-onboarding .home-motion-title {
     font-size: 1.12rem;
     line-height: 1.18;
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
   }
   .guest-onboarding .home-motion-prompt {
     display: -webkit-box;
@@ -447,6 +504,48 @@
     overflow: hidden;
   }
   .guest-onboarding .side-split-half { min-height: 44px; }
+}
+/* Very short phones (for example 320x568): the full motion still wraps,
+   but the welcome becomes one line and the card spacing tightens so Start
+   remains on the first screen. The heading stays in the document and touch
+   targets stay at or above 44px; taller phones use the rules above. */
+@media (max-width: 899px) and (max-height: 600px) {
+  .guest-entry { gap: 0.25rem; }
+  .guest-welcome h1 {
+    display: block;
+    font-size: 1rem;
+    line-height: 1.1;
+    overflow: visible;
+  }
+  .guest-welcome h1 br,
+  .guest-welcome h1 span { display: none; }
+  .guest-onboarding .home-motion-heading { padding: 0.35rem 0.9rem; }
+  .guest-onboarding .home-motion-body { padding: 0.5rem 0.9rem 0.65rem; gap: 0.4rem; }
+  .guest-onboarding .home-motion-title { font-size: 1rem; line-height: 1.12; }
+  .guest-onboarding .home-start-block { gap: 0.35rem; }
+}
+/* Short desktop windows (laptop-height browser, roughly 625-700px inner):
+   the two-column guest grid starts the motion card at the top of column 2,
+   but the card's own stack still pushed Start below the fold (measured
+   2026-12-18 at 1280px wide: button bottom 676px, so a 1366x768 laptop at
+   ~625px inner height showed almost none of the primary action). Mirrors
+   the phone height tiers above for min-width 900px: tighten heading, body
+   gaps, side halves and start block so Start clears a 640px fold. Touch
+   targets stay at or above 44px; tall desktop windows are unchanged. */
+@media (min-width: 900px) and (max-height: 700px) {
+  .guest-onboarding .home-motion-heading { padding: 0.6rem 1rem; }
+  .guest-onboarding .home-motion-body { padding: 0.75rem 1rem 1rem; gap: 0.55rem; }
+  .guest-onboarding .side-split-half { min-height: 60px; }
+  .guest-onboarding .home-start-block { gap: 0.55rem; }
+}
+/* A real long motion can still push Start below a laptop fold. Reduce the
+   title through 760px without clamping it: the full motion stays readable,
+   and the primary action keeps its measured position on short desktops. */
+@media (min-width: 900px) and (max-height: 760px) {
+  .guest-onboarding .home-motion-title {
+    font-size: 1.18rem;
+    line-height: 1.22;
+  }
 }
 .home-motion-card {
   position: relative;
@@ -470,7 +569,7 @@
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
-.home-motion-meta { margin: 0; color: var(--ink-3); font-size: 0.68rem; }
+.home-motion-meta { margin: 0; color: var(--ink-3); font-size: 0.72rem; }
 .home-motion-body { display: flex; flex-direction: column; gap: 1.1rem; padding: 1.25rem 1.1rem 1.35rem; }
 .home-motion-title {
   margin: 0;
@@ -481,6 +580,23 @@
   line-height: 1.25;
 }
 .home-motion-prompt { max-width: 68ch; margin: 0.5rem 0 0; color: var(--ink-2); font-size: 0.85rem; line-height: 1.6; }
+/* Exceptional generated titles use a native disclosure instead of permanent
+   clipping or still smaller type. The summary keeps a 44px target and a visible
+   keyboard focus; expanding it reveals the complete heading. */
+.home-motion-disclosure { min-width: 0; }
+.home-motion-disclosure-summary { display: flex; min-height: 44px; width: 100%; flex-direction: column; align-items: flex-start; justify-content: center; gap: 0.2rem; cursor: pointer; list-style: none; }
+.home-motion-disclosure-summary::-webkit-details-marker { display: none; }
+.home-motion-disclosure-summary:focus-visible { outline: 2px solid var(--speak); outline-offset: 2px; }
+.guest-onboarding .home-motion-disclosure-preview { display: -webkit-box; width: 100%; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+.home-motion-disclosure-cue { color: var(--speak); font-size: 0.72rem; line-height: 1.2; text-decoration: underline; text-underline-offset: 2px; }
+.home-motion-disclosure-close { display: none; }
+.home-motion-disclosure-full { margin-top: 0.5rem; }
+.home-motion-disclosure[open] .home-motion-disclosure-preview,
+.home-motion-disclosure[open] .home-motion-disclosure-open { display: none; }
+.home-motion-disclosure[open] .home-motion-disclosure-close { display: inline; }
+@media (max-width: 899px) and (max-height: 600px) {
+  .guest-onboarding .home-motion-card-has-disclosure .home-motion-body { gap: 0.1rem; }
+}
 .home-coaching-focus {
   display: flex;
   align-items: baseline;
@@ -491,8 +607,8 @@
   border-radius: var(--radius-sm);
   background: var(--speak-soft);
 }
-.home-coaching-label { color: var(--speak); font-size: 0.62rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
-.home-coaching-focus strong { color: var(--ink); font-size: 0.8rem; font-weight: 650; text-align: right; }
+.home-coaching-label { color: var(--speak); font-size: 0.65rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
+.home-coaching-focus strong { color: var(--ink); font-size: 0.78rem; font-weight: 650; text-align: right; }
 .home-coaching-lastline { display: block; margin-top: 0.25rem; color: var(--ink-3); font-size: 0.72rem; line-height: 1.5; }
 
 /* Today's coaching line is a note in the margin of a draft: one hairline, a
@@ -512,7 +628,7 @@
   gap: 0.35rem;
   margin: 0;
   color: var(--ink-3);
-  font-size: 0.68rem;
+  font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -528,13 +644,13 @@
 /* A long motion title is one considered line, not a ragged block. */
 .today-motion-line { text-wrap: balance; }
 .home-start-block { display: flex; flex-direction: column; gap: 0.7rem; }
-.home-side-label { color: var(--ink-2); font-size: 0.68rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+.home-side-label { color: var(--ink-2); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
 /* Secondary formats: name over length, left-aligned, equal height. */
 .home-format-option { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0.1rem; min-height: 3.25rem; padding: 0.55rem 0.75rem; text-align: left; }
-.home-format-name { font-size: 0.875rem; font-weight: 600; color: var(--ink); letter-spacing: 0; }
-.home-format-meta { font-size: 0.75rem; font-weight: 500; color: var(--ink-3); letter-spacing: 0; font-variant-numeric: tabular-nums; }
-.home-start-button { width: 100%; min-height: 44px; font-size: 0.87rem; }
-.home-start-note { margin: 0; color: var(--ink-3); font-size: 0.68rem; line-height: 1.45; }
+.home-format-name { font-size: 0.85rem; font-weight: 600; color: var(--ink); letter-spacing: 0; }
+.home-format-meta { font-size: 0.78rem; font-weight: 500; color: var(--ink-3); letter-spacing: 0; font-variant-numeric: tabular-nums; }
+.home-start-button { width: 100%; min-height: 44px; font-size: 0.85rem; }
+.home-start-note { margin: 0; color: var(--ink-3); font-size: 0.72rem; line-height: 1.45; }
 .home-motion-foot {
   display: flex;
   align-items: center;
@@ -578,13 +694,13 @@
   border-radius: var(--radius);
   background: var(--surface);
 }
-.home-secondary-kicker { margin: 0; color: var(--ink-3); font-size: 0.62rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
-.home-secondary-card h3 { margin: 0; color: var(--ink); font-size: 0.92rem; font-weight: 700; letter-spacing: -0.01em; }
-.home-secondary-card p { margin: 0; color: var(--ink-3); font-size: 0.75rem; line-height: 1.5; }
+.home-secondary-kicker { margin: 0; color: var(--ink-3); font-size: 0.65rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
+.home-secondary-card h3 { margin: 0; color: var(--ink); font-size: 0.9rem; font-weight: 700; letter-spacing: -0.01em; }
+.home-secondary-card p { margin: 0; color: var(--ink-3); font-size: 0.78rem; line-height: 1.5; }
 .home-secondary-card .home-secondary-action { margin-top: auto; color: var(--ink-2); font-size: 0.72rem; font-weight: 700; text-decoration: none; }
 .home-secondary-card .home-secondary-action:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
-.home-secondary-meta { color: var(--ink-3); font-size: 0.68rem; }
-.home-secondary-highlight { margin: auto 0 0; padding: 0.6rem 0.7rem; border-radius: var(--radius-sm); background: var(--surface-2); color: var(--ink-2); font-size: 0.75rem; line-height: 1.45; }
+.home-secondary-meta { color: var(--ink-3); font-size: 0.72rem; }
+.home-secondary-highlight { margin: auto 0 0; padding: 0.6rem 0.7rem; border-radius: var(--radius-sm); background: var(--surface-2); color: var(--ink-2); font-size: 0.78rem; line-height: 1.45; }
 .home-secondary-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; margin-top: auto; }
 .home-secondary-links a { padding: 0.6rem 0.7rem; border: 1px solid var(--line); border-radius: var(--radius-sm); color: var(--ink-2); font-size: 0.72rem; font-weight: 700; text-align: center; text-decoration: none; }
 .home-secondary-links a:hover { border-color: var(--ink-3); color: var(--ink); }
@@ -605,7 +721,7 @@
 .home-ledger-plate h3,
 .home-ledger-row h3 { margin: 0; color: var(--ink); font-size: 0.95rem; font-weight: 650; letter-spacing: -0.01em; }
 .home-ledger-plate p,
-.home-ledger-row p { margin: 0.25rem 0 0; max-width: 64ch; color: var(--ink-3); font-size: 0.76rem; line-height: 1.5; }
+.home-ledger-row p { margin: 0.25rem 0 0; max-width: 64ch; color: var(--ink-3); font-size: 0.78rem; line-height: 1.5; }
 .home-ledger-action { display: inline-flex; min-height: 44px; align-items: center; color: var(--ink-2); font-size: 0.72rem; font-weight: 700; text-decoration: none; white-space: nowrap; }
 .home-ledger-plate > .home-ledger-action { display: inline-block; margin-top: 0.7rem; }
 .home-ledger-action:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
@@ -636,7 +752,7 @@
   background: var(--surface);
 }
 .signed-out-title { margin: 0; font-size: 1.15rem; font-weight: 700; letter-spacing: -0.02em; }
-.signed-out-copy { max-width: 58ch; margin: 0; color: var(--ink-3); font-size: 0.82rem; line-height: 1.6; }
+.signed-out-copy { max-width: 58ch; margin: 0; color: var(--ink-3); font-size: 0.85rem; line-height: 1.6; }
 .signed-out-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.5rem; }
 
 @media (max-width: 640px) {
@@ -649,9 +765,36 @@
 
 /* Post-debate repair loop — the product's practice-after-the-score USP. */
 .repair-panel { border: 1px solid color-mix(in srgb, var(--speak) 26%, var(--line)); background: linear-gradient(145deg, var(--surface), color-mix(in srgb, var(--speak-soft) 34%, var(--surface))); }
-.repair-overline { margin: 0; color: var(--speak); font-size: 0.68rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; }
+.repair-overline { margin: 0; color: var(--speak); font-size: 0.72rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; }
 .repair-target { padding: 0.8rem 0.9rem; border-left: 3px solid var(--review); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; background: var(--surface-2); }
 .repair-target-label { margin: 0; color: var(--ink-3); font-size: 0.65rem; font-weight: 750; letter-spacing: 0.08em; text-transform: uppercase; }
+/* The quoted move and the learner's rewrite are the artifacts this screen
+   works on: both set in the house serif as quoted material, the way the guest
+   arena's .guest-original-quote and the room's .room-quote set speeches. The
+   rewrite repeats the hairline shell so before and after read as one proof. */
+.repair-target-text {
+  margin: 0.5rem 0 0;
+  font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+  font-size: 0.98rem;
+  line-height: 1.6;
+  color: var(--ink-2);
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+/* Plain card surface under the proof, so the speak-soft marks keep their
+   contrast inside the speak-soft result box. */
+.repair-rewrite-quote { margin-top: 0.75rem; padding: 0.75rem 0.9rem; border-left: 2px solid var(--line); background: var(--surface); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+.repair-rewrite-quote-label { margin: 0; color: var(--ink-3); font-size: 0.72rem; font-weight: 650; letter-spacing: 0.1em; text-transform: uppercase; }
+.repair-rewrite-quote-text {
+  margin: 0.5rem 0 0;
+  font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+  font-size: 0.98rem;
+  line-height: 1.6;
+  color: var(--ink-2);
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+.repair-rewrite-quote mark { color: var(--ink); background: var(--speak-soft); padding: 0 0.15em; border-radius: 3px; }
 .repair-result { padding: 0.85rem 0.95rem; border: 1px solid color-mix(in srgb, var(--speak) 25%, var(--line)); border-radius: var(--radius-sm); background: var(--speak-soft); }
 
 /* Political identifier — a division ledger, not a compass. One typographic
@@ -659,7 +802,7 @@
    this sheet because the root layout has no per-page CSS import. */
 .pid-page { max-width: 54rem; }
 .pid-verdict { padding: 2rem 0 1.6rem; border-bottom: 1px solid var(--line); }
-.pid-verdict-label { margin: 0 0 0.9rem; color: var(--ink-3); font-size: 0.8rem; }
+.pid-verdict-label { margin: 0 0 0.9rem; color: var(--ink-3); font-size: 0.78rem; }
 .pid-verdict-line {
   margin: 0; max-width: 32ch;
   font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
@@ -679,7 +822,7 @@
 .pid-row { padding: 0.85rem 0; border-bottom: 1px solid var(--line); }
 .pid-row-label { font-size: 0.95rem; font-weight: 550; }
 .pid-row-side { display: flex; align-items: center; gap: 0.55rem; }
-.pid-mobile-label { display: none; color: var(--ink-3); font-size: 0.75rem; }
+.pid-mobile-label { display: none; color: var(--ink-3); font-size: 0.78rem; }
 .pid-marks { display: inline-flex; align-items: center; gap: 3px; }
 .pid-mark { display: inline-block; width: 8px; height: 8px; border-radius: 2px; background: var(--line); }
 .pid-mark-for { background: var(--success); }
@@ -688,14 +831,14 @@
 
 .pid-note { max-width: 52ch; margin-top: 2.25rem; padding-top: 1.25rem; border-top: 1px solid var(--line); }
 .pid-note-title { margin: 0 0 0.5rem; font-size: 0.95rem; font-weight: 650; }
-.pid-note p { margin: 0; color: var(--ink-3); font-size: 0.86rem; line-height: 1.6; }
+.pid-note p { margin: 0; color: var(--ink-3); font-size: 0.85rem; line-height: 1.6; }
 .pid-note .pid-note-secondary { margin-top: 0.55rem; }
 
 .pid-empty { margin-top: 1.5rem; padding: 2.25rem 1.5rem; text-align: center; }
 .pid-empty-count { margin: 0; font-family: Georgia, "Iowan Old Style", serif; font-size: 2.6rem; letter-spacing: -0.02em; }
 .pid-empty-count span { color: var(--ink-3); font-size: 1.4rem; }
 .pid-empty-title { margin: 0.3rem 0 0.6rem; font-size: 1rem; font-weight: 650; }
-.pid-empty-copy { max-width: 46ch; margin: 0 auto 1.2rem; color: var(--ink-3); font-size: 0.88rem; line-height: 1.6; }
+.pid-empty-copy { max-width: 46ch; margin: 0 auto 1.2rem; color: var(--ink-3); font-size: 0.85rem; line-height: 1.6; }
 
 @media (max-width: 640px) {
   .pid-ledger-head { display: none; }
