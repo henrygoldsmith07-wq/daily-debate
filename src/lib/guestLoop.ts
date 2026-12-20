@@ -160,6 +160,13 @@ export interface GuestArenaProgress {
   retestDemonstrated: boolean | null;
   /** Optional for older snapshots. Retest drafts and feedback survive reload. */
   retestAttempt?: { response: string; submitted: boolean };
+  /** Optional for older snapshots. Repair drafts and feedback survive reload. */
+  repairAttempt?: { response: string; submitted: boolean };
+  /**
+   * Unsubmitted response for the current debate round. Optional for older
+   * snapshots; the round key prevents a stale draft appearing in a new round.
+   */
+  responseDraft?: { round: number; text: string } | null;
   /**
    * "live" = today's motion against the AI opponent; "guided" = the scripted
    * sample case that never leaves the device. Absent on snapshots written
@@ -231,6 +238,31 @@ export function parseGuestArenaProgress(raw: unknown): GuestArenaProgress | null
     if (attempt.submitted && response.trim().length < 12) return null;
     retestAttempt = { response, submitted: attempt.submitted };
   }
+  let repairAttempt: GuestArenaProgress["repairAttempt"];
+  if (v.repairAttempt !== undefined) {
+    if (!v.repairAttempt || typeof v.repairAttempt !== "object") return null;
+    const attempt = v.repairAttempt as Record<string, unknown>;
+    if (typeof attempt.response !== "string" || typeof attempt.submitted !== "boolean") return null;
+    const response = attempt.response.slice(0, ARENA_MAX_TEXT);
+    if (attempt.submitted && response.trim().length < 12) return null;
+    repairAttempt = { response, submitted: attempt.submitted };
+  }
+  let responseDraft: GuestArenaProgress["responseDraft"];
+  if (v.responseDraft !== undefined && v.responseDraft !== null) {
+    if (!v.responseDraft || typeof v.responseDraft !== "object") return null;
+    const draft = v.responseDraft as Record<string, unknown>;
+    if (
+      typeof draft.round !== "number" ||
+      !Number.isInteger(draft.round) ||
+      draft.round < 0 ||
+      draft.round >= ARENA_MAX_RESPONSES ||
+      typeof draft.text !== "string"
+    ) {
+      return null;
+    }
+    const text = draft.text.slice(0, ARENA_MAX_TEXT);
+    responseDraft = text ? { round: draft.round, text } : null;
+  }
   if (v.mode !== undefined && v.mode !== "live" && v.mode !== "guided") return null;
   let live: GuestLiveState | undefined;
   if (v.live !== undefined && v.live !== null) {
@@ -249,6 +281,8 @@ export function parseGuestArenaProgress(raw: unknown): GuestArenaProgress | null
     repair,
     retestDemonstrated: (v.retestDemonstrated ?? null) as boolean | null,
     ...(retestAttempt ? { retestAttempt } : {}),
+    ...(repairAttempt ? { repairAttempt } : {}),
+    ...(responseDraft ? { responseDraft } : {}),
     ...(v.mode ? { mode: v.mode as GuestArenaMode } : {}),
     ...(live ? { live } : {}),
   };

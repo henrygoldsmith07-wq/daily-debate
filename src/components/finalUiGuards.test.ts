@@ -289,6 +289,24 @@ describe("final UI detail guards", () => {
     expect(block).not.toContain("overflow: hidden");
   });
 
+  it("keeps the guest Start button above very short desktop folds", () => {
+    // Measured 2026-12-19 at 1280x600, 1366x600 and 1024x600 with the longest
+    // real fallback title (113 chars, three lines): the button bottom sat at
+    // 611px, 11px below the fold. The spacing-only tier brings it to 587px.
+    // No words hidden, no target under 44px; windows 625px and taller and all
+    // phone widths measured byte-identical before and after.
+    const css = source("src/app/globals.css");
+    const at = css.indexOf("@media (min-width: 900px) and (max-height: 620px) {");
+    expect(at).toBeGreaterThan(-1);
+    const block = css.slice(at, css.indexOf("\n}", at));
+    expect(block).toContain(".guest-onboarding .home-motion-body { gap: 0.45rem; }");
+    expect(block).toContain(".guest-onboarding .side-split-half { padding-top: 0.5rem; padding-bottom: 0.5rem; }");
+    expect(block).toContain(".guest-onboarding .home-start-block { gap: 0.35rem; }");
+    expect(block).not.toContain("line-clamp");
+    expect(block).not.toContain("display: none");
+    expect(block).not.toContain("overflow: hidden");
+  });
+
   it("keeps the full guest motion readable on phones and Start reachable on very short screens", () => {
     const css = source("src/app/globals.css");
     for (const query of [

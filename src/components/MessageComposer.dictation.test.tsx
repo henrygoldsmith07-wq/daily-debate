@@ -12,7 +12,14 @@ import MessageComposer, { dictationCommit, dictationDisplay } from "./MessageCom
 // path. Node env has no DOM, so the click-level walk itself is not run here;
 // the listening display is verified through a mocked speech hook.
 
-const mic = vi.hoisted(() => ({ listening: false, stopping: false, transcript: "", interim: "" }));
+const mic = vi.hoisted(() => ({
+  listening: false,
+  stopping: false,
+  transcript: "",
+  interim: "",
+  error: null as string | null,
+  errorTone: "error" as string,
+}));
 
 vi.mock("./useSpeechRecognition", () => ({
   useSpeechRecognition: () => ({
@@ -21,7 +28,8 @@ vi.mock("./useSpeechRecognition", () => ({
     stopping: mic.stopping,
     transcript: mic.transcript,
     interim: mic.interim,
-    error: null,
+    error: mic.error,
+    errorTone: mic.errorTone,
     start: () => {},
     stop: () => {},
     resetTranscript: () => {},
@@ -33,6 +41,8 @@ afterEach(() => {
   mic.stopping = false;
   mic.transcript = "";
   mic.interim = "";
+  mic.error = null;
+  mic.errorTone = "error";
 });
 
 describe("dictation display while listening", () => {
@@ -114,5 +124,26 @@ describe("dictation finishing window", () => {
     expect(html).toContain("Typed base dictated words");
     expect(html).toContain("Finishing dictation");
     expect(html).toContain("Finishing voice input");
+  });
+});
+
+describe("dictation error honesty", () => {
+  it("renders a silence timeout as a neutral notice, not an alert", () => {
+    mic.error = "No speech heard, so dictation stopped. Try again, or type.";
+    mic.errorTone = "notice";
+    const html = renderToStaticMarkup(<MessageComposer onSubmit={() => {}} disabled={false} />);
+    expect(html).toContain("No speech heard, so dictation stopped.");
+    expect(html).toContain('role="status"');
+    expect(html).toContain("text-ink3");
+    expect(html).not.toContain('role="alert"');
+  });
+
+  it("renders a real mic failure as an assertive alert", () => {
+    mic.error = "Microphone access is blocked. Allow it in your browser settings, or type your response.";
+    mic.errorTone = "error";
+    const html = renderToStaticMarkup(<MessageComposer onSubmit={() => {}} disabled={false} />);
+    expect(html).toContain("Microphone access is blocked.");
+    expect(html).toContain('role="alert"');
+    expect(html).toContain("text-[var(--bad)]");
   });
 });

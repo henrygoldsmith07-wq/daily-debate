@@ -121,6 +121,43 @@ describe("GuestArena first visit", () => {
     }
   });
 
+  it("restores a repair draft without treating it as submitted", () => {
+    const today = new Date().toISOString().slice(0, 10);
+    const html = renderAtStage({
+      version: 1,
+      motionDate: today,
+      stage: "result",
+      side: "for",
+      responses: ["one", "two", "three"],
+      repair: null,
+      retestDemonstrated: null,
+      repairAttempt: { response: "Draft repair text", submitted: false },
+    });
+    expect(html).toContain("Draft repair text");
+    expect(html).toContain('data-testid="guest-retest-waiting"');
+    expect(html).not.toContain('data-testid="guest-retest-cta"');
+    expect(html).not.toContain('data-testid="guest-repair-feedback"');
+  });
+
+  it("restores failed repair feedback from a submitted attempt", () => {
+    const today = new Date().toISOString().slice(0, 10);
+    const html = renderAtStage({
+      version: 1,
+      motionDate: today,
+      stage: "result",
+      side: "for",
+      responses: ["one", "two", "three"],
+      repair: null,
+      retestDemonstrated: null,
+      repairAttempt: { response: "This rewrite still needs work.", submitted: true },
+    });
+    expect(html).toContain("This rewrite still needs work.");
+    expect(html).toContain("Not there yet.");
+    expect(html).toContain('data-testid="guest-repair-feedback"');
+    expect(html).toContain('data-testid="guest-retest-waiting"');
+    expect(html).not.toContain('data-testid="guest-retest-cta"');
+  });
+
   it("shows the accepted repair again when the learner comes back from the retest", () => {
     const today = new Date().toISOString().slice(0, 10);
     // "one / two / three" has no clear claim, so the weakness is Claim.
@@ -236,6 +273,31 @@ describe("GuestArena first visit", () => {
     const html = renderAtStage({ version: 1, motionDate: today, stage: "debate", side: "for", responses: [], repair: null, retestDemonstrated: null });
     expect(html).toContain('aria-describedby="guest-response-count"');
     expect(html).toContain('id="guest-response-count"');
+  });
+
+  it("restores a draft only into the round that owns it", () => {
+    const today = new Date().toISOString().slice(0, 10);
+    const base = {
+      version: 1 as const,
+      motionDate: today,
+      stage: "debate" as const,
+      side: "for" as const,
+      responses: ["First submitted answer."],
+      repair: null,
+      retestDemonstrated: null,
+    };
+    const restored = renderAtStage({
+      ...base,
+      responseDraft: { round: 1, text: "Draft for round two" },
+    });
+    expect(restored).toContain("Round 2 of 3");
+    expect(restored).toContain("Draft for round two");
+
+    const stale = renderAtStage({
+      ...base,
+      responseDraft: { round: 0, text: "Stale round one draft" },
+    });
+    expect(stale).not.toContain("Stale round one draft");
   });
 
   it("offers today's motion against the live AI opponent, and says where answers go", () => {
