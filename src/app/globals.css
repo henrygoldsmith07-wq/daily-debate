@@ -547,6 +547,19 @@
     line-height: 1.22;
   }
 }
+/* Very short desktop windows (under roughly 620px inner height, such as a
+   720p-height browser window): measured 2026-12-19 at 1280x600, 1366x600 and
+   1024x600 with the longest real fallback title (113 chars, three lines), the
+   Start button bottom sat at 611px, 11px below the fold. Spacing only, no
+   words hidden and no target under 44px: tightening the body gap, the
+   side-half padding and the start-block gap brings the button to 587px.
+   Windows 625px and taller and every phone width are untouched (verified by
+   injection at 11 viewports before editing). */
+@media (min-width: 900px) and (max-height: 620px) {
+  .guest-onboarding .home-motion-body { gap: 0.45rem; }
+  .guest-onboarding .side-split-half { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+  .guest-onboarding .home-start-block { gap: 0.35rem; }
+}
 .home-motion-card {
   position: relative;
   overflow: hidden;

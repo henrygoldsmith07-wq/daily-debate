@@ -165,6 +165,62 @@ describe("parseGuestArenaProgress", () => {
     }
   });
 
+  it("round-trips a bounded current-round draft and keeps older snapshots valid", () => {
+    const withDraft: GuestArenaProgress = {
+      ...validProgress,
+      stage: "debate",
+      responseDraft: { round: 1, text: "  Keep this exact draft.  " },
+    };
+    expect(parseGuestArenaProgress(encodeGuestArenaProgress(withDraft))).toEqual(withDraft);
+    expect(parseGuestArenaProgress(validProgress)?.responseDraft).toBeUndefined();
+    expect(parseGuestArenaProgress({ ...withDraft, responseDraft: null })?.responseDraft).toBeUndefined();
+
+    const bounded = parseGuestArenaProgress({
+      ...withDraft,
+      responseDraft: { round: 1, text: "x".repeat(9000) },
+    });
+    expect(bounded?.responseDraft?.text).toHaveLength(4000);
+  });
+
+  it("drops malformed draft coordinates instead of restoring text into the wrong round", () => {
+    for (const responseDraft of [
+      "draft",
+      { round: -1, text: "draft" },
+      { round: 1.5, text: "draft" },
+      { round: 8, text: "draft" },
+      { round: 1, text: 42 },
+    ]) {
+      expect(parseGuestArenaProgress({ ...validProgress, responseDraft })).toBeNull();
+    }
+  });
+
+  it("round-trips a bounded repair attempt and keeps older snapshots valid", () => {
+    const withAttempt: GuestArenaProgress = {
+      ...validProgress,
+      stage: "result",
+      repair: null,
+      repairAttempt: { response: "  Keep this repair draft.  ", submitted: false },
+    };
+    expect(parseGuestArenaProgress(encodeGuestArenaProgress(withAttempt))).toEqual(withAttempt);
+    expect(parseGuestArenaProgress(validProgress)?.repairAttempt).toBeUndefined();
+
+    const submitted = {
+      ...withAttempt,
+      repairAttempt: { response: "This rewrite still needs work.", submitted: true },
+    };
+    expect(parseGuestArenaProgress(encodeGuestArenaProgress(submitted))?.repairAttempt).toEqual(submitted.repairAttempt);
+
+    const bounded = parseGuestArenaProgress({
+      ...withAttempt,
+      repairAttempt: { response: "x".repeat(9000), submitted: false },
+    });
+    expect(bounded?.repairAttempt?.response).toHaveLength(4000);
+    expect(parseGuestArenaProgress({
+      ...withAttempt,
+      repairAttempt: { response: "short", submitted: true },
+    })).toBeNull();
+  });
+
   it("drops corrupt, oversized, and version-skewed payloads", () => {
     expect(parseGuestArenaProgress("{not json")).toBeNull();
     expect(parseGuestArenaProgress(42)).toBeNull();

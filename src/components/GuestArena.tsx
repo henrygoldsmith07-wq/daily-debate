@@ -63,10 +63,12 @@ function restoreArena(today: string, canRestore: boolean): {
   repair: { kind: GuestSkill; label: string; text: string; succeeded: boolean } | null;
   retestDemonstrated: boolean | null;
   retestAttempt?: GuestArenaProgress["retestAttempt"];
+  repairAttempt: GuestArenaProgress["repairAttempt"] | null;
+  responseDraft: GuestArenaProgress["responseDraft"];
   mode: GuestArenaMode | null;
   live: GuestLiveState | null;
 } {
-  const fresh = { stage: "home" as const, side: "for" as const, responses: [], repair: null, retestDemonstrated: null, mode: null, live: null };
+  const fresh = { stage: "home" as const, side: "for" as const, responses: [], repair: null, retestDemonstrated: null, repairAttempt: null, responseDraft: null, mode: null, live: null };
   if (!canRestore) return fresh;
   try {
     const parsed = parseGuestArenaProgress(window.sessionStorage.getItem(GUEST_ARENA_STORAGE_KEY));
@@ -80,6 +82,8 @@ function restoreArena(today: string, canRestore: boolean): {
         : null,
       retestDemonstrated: parsed.retestDemonstrated,
       retestAttempt: parsed.retestAttempt,
+      repairAttempt: parsed.repairAttempt ?? null,
+      responseDraft: parsed.responseDraft ?? null,
       mode: parsed.mode ?? null,
       live: parsed.live ?? null,
     };
@@ -393,6 +397,8 @@ function GuestDebate({
   onFinish,
   initialRound,
   initialResponse,
+  initialDraft,
+  onDraftChange,
   live,
   notice,
 }: {
@@ -405,13 +411,19 @@ function GuestDebate({
   initialRound?: number;
   /** Saved answer when all rounds are complete but the result has not been opened. */
   initialResponse?: string;
+  /** Unsubmitted text for this round, restored from this tab's snapshot. */
+  initialDraft?: GuestArenaProgress["responseDraft"];
+  /** Keep the latest unsubmitted text in the same tab-local snapshot. */
+  onDraftChange?: (roundIndex: number, text: string) => void;
   /** Live opponent state; absent for the guided case, whose rounds are all scripted. */
   live?: GuestDebateLive;
   /** One line explaining a switch to the guided case mid-flow. */
   notice?: string | null;
 }) {
   const [round, setRound] = useState(() => Math.min(Math.max(initialRound ?? 0, 0), rounds.length - 1));
-  const [response, setResponse] = useState(initialResponse ?? "");
+  const [response, setResponse] = useState(
+    initialResponse ?? (initialDraft?.round === round ? initialDraft.text : ""),
+  );
   const [submitted, setSubmitted] = useState(!!initialResponse);
   const activeRound = rounds[round];
   const pendingHere = live?.pending && live.pending.index === round ? live.pending : null;
@@ -526,7 +538,11 @@ function GuestDebate({
                   id="guest-response"
                   disabled={!opponentReady}
                   value={response}
-                  onChange={(event) => setResponse(event.target.value)}
+                  onChange={(event) => {
+                    const next = event.target.value;
+                    setResponse(next);
+                    onDraftChange?.(round, next);
+                  }}
                   placeholder="Write 2-4 sentences..."
                   rows={5}
                   aria-describedby="guest-response-count"
@@ -615,7 +631,8 @@ function GuestResult({
   side,
   responses,
   repairSucceeded,
-  acceptedRepairText,
+  attempt,
+  onAttemptChange,
   validation,
   onRepairSucceeded,
   onRetest,
@@ -626,12 +643,9 @@ function GuestResult({
   side: "for" | "against";
   responses: string[];
   repairSucceeded: boolean;
-  /**
-   * The rewrite already accepted for this practice, if any. Coming back from
-   * the retest ("Back to my result", or a reload) must show that accepted
-   * repair again, not an empty box beside a "Now prove it" button.
-   */
-  acceptedRepairText?: string | null;
+  /** The current rewrite and whether its feedback has been submitted. */
+  attempt: { response: string; submitted: boolean };
+  onAttemptChange: (attempt: { response: string; submitted: boolean }) => void;
   /** Live judge-output validation for this surface, from the report the page loaded. */
   validation?: SurfaceValidation | null;
   /** Called with the accepted rewrite so the retest checks the same move. */
@@ -645,19 +659,17 @@ function GuestResult({
   const rounds = motion.rounds;
   const assessment = assessGuestPractice(responses, rounds.map((round) => round.opponent));
   const sourceRound = rounds[assessment.sourceResponseIndex];
-  const [repair, setRepair] = useState(() => acceptedRepairText ?? "");
+  const repair = attempt.response;
   // Re-running the same deterministic check restores the same feedback the
-  // learner saw when the repair was accepted.
-  const [repairAssessment, setRepairAssessment] = useState<GuestRepairAssessment | null>(() =>
-    acceptedRepairText
-      ? assessGuestRepair(assessment.weakness.kind, acceptedRepairText, sourceRound?.opponent ?? "")
-      : null,
-  );
+  // learner saw when the repair was submitted.
+  const repairAssessment: GuestRepairAssessment | null = attempt.submitted
+    ? assessGuestRepair(assessment.weakness.kind, repair.trim(), sourceRound?.opponent ?? "")
+    : null;
 
   function submitRepair() {
     if (repair.trim().length < 12) return;
     const outcome = assessGuestRepair(assessment.weakness.kind, repair.trim(), sourceRound?.opponent ?? "");
-    setRepairAssessment(outcome);
+    onAttemptChange({ response: repair, submitted: true });
     if (outcome.succeeded) {
       // The accepted rewrite is handed to the retest so it checks the SAME move
       // that was just repaired, not a fresh guess at what was weak.
@@ -799,10 +811,7 @@ function GuestResult({
                   id="guest-repair-response"
                   aria-describedby="guest-repair-count"
                   value={repair}
-                  onChange={(event) => {
-                    setRepair(event.target.value);
-                    setRepairAssessment(null);
-                  }}
+                  onChange={(event) => onAttemptChange({ response: event.target.value, submitted: false })}
                   rows={4}
                   placeholder="Rewrite the move here..."
                   maxLength={4000}
@@ -1201,8 +1210,16 @@ export function GuestArenaSession({ canRestore, validation, liveMotion }: {
   const [side, setSide] = useState<"for" | "against">(() => restored.side);
   const [responses, setResponses] = useState<string[]>(() => restored.responses);
   const [repair, setRepair] = useState<{ kind: GuestSkill; label: string; text: string; succeeded: boolean } | null>(() => restored.repair);
+  const [repairAttempt, setRepairAttempt] = useState(() =>
+    restored.repairAttempt ?? (restored.repair
+      ? { response: restored.repair.text, submitted: true }
+      : { response: "", submitted: false }),
+  );
   const [retestDemonstrated, setRetestDemonstrated] = useState<boolean | null>(() => restored.retestDemonstrated);
   const [retestAttempt, setRetestAttempt] = useState(() => restored.retestAttempt ?? { response: "", submitted: false });
+  const [responseDraft, setResponseDraft] = useState(() =>
+    restored.stage === "debate" ? restored.responseDraft ?? null : null,
+  );
   // Live is the default whenever the server offers it. A restored sprint keeps
   // its own mode (and transcript); a restored home re-reads today's offer.
   const [mode, setMode] = useState<GuestArenaMode>(() => {
@@ -1239,6 +1256,8 @@ export function GuestArenaSession({ canRestore, validation, liveMotion }: {
           repair,
           retestDemonstrated,
           retestAttempt,
+          repairAttempt,
+          ...(stage === "debate" && responseDraft ? { responseDraft } : {}),
           mode,
           ...(isLive && liveState ? { live: liveState } : {}),
         }),
@@ -1246,7 +1265,7 @@ export function GuestArenaSession({ canRestore, validation, liveMotion }: {
     } catch {
       // Storage unavailable — nothing cached, nothing broken.
     }
-  }, [canRestore, today, stage, side, responses, repair, retestDemonstrated, retestAttempt, mode, isLive, liveState]);
+  }, [canRestore, today, stage, side, responses, repair, repairAttempt, retestDemonstrated, retestAttempt, responseDraft, mode, isLive, liveState]);
 
   function commitOpponent(index: number, text: string) {
     setLiveState((current) => {
@@ -1265,6 +1284,8 @@ export function GuestArenaSession({ canRestore, validation, liveMotion }: {
   function fallBackToGuided(message: string) {
     setMode("guided");
     setResponses([]);
+    setRepairAttempt({ response: "", submitted: false });
+    setResponseDraft(null);
     setNotice(message);
   }
 
@@ -1397,14 +1418,17 @@ export function GuestArenaSession({ canRestore, validation, liveMotion }: {
     setStage("home");
     setResponses([]);
     setRepair(null);
+    setRepairAttempt({ response: "", submitted: false });
     setRetestDemonstrated(null);
     setRetestAttempt({ response: "", submitted: false });
+    setResponseDraft(null);
     setPending(null);
     setLiveState(freshLiveState());
     if (!liveMotion) setMode("guided");
   }
 
   function recordResponses(roundIndex: number, response: string) {
+    setResponseDraft(null);
     setResponses((current) => {
       const next = [...current];
       next[roundIndex] = response;
@@ -1425,8 +1449,13 @@ export function GuestArenaSession({ canRestore, validation, liveMotion }: {
         rounds={motion.rounds}
         initialRound={Math.min(responses.length, motion.rounds.length - 1)}
         initialResponse={responses.length === motion.rounds.length ? responses[responses.length - 1] : undefined}
+        initialDraft={responseDraft}
+        onDraftChange={(roundIndex, text) => {
+          setResponseDraft(text ? { round: roundIndex, text } : null);
+        }}
         onRoundSubmit={recordResponses}
         onFinish={() => {
+          setResponseDraft(null);
           recordPracticeDay();
           setStage("result");
         }}
@@ -1458,7 +1487,8 @@ export function GuestArenaSession({ canRestore, validation, liveMotion }: {
         side={side}
         responses={responses}
         repairSucceeded={repair?.succeeded === true}
-        acceptedRepairText={repair?.text ?? null}
+        attempt={repairAttempt}
+        onAttemptChange={setRepairAttempt}
         validation={validation}
         onRepairSucceeded={(kind, label, text, succeeded) => {
           // A changed repair starts a new observation. Revisiting the same
@@ -1532,8 +1562,10 @@ export function GuestArenaSession({ canRestore, validation, liveMotion }: {
         setSide(nextSide);
         setResponses([]);
         setRepair(null);
+        setRepairAttempt({ response: "", submitted: false });
         setRetestDemonstrated(null);
         setRetestAttempt({ response: "", submitted: false });
+        setResponseDraft(null);
         setPending(null);
         setLiveState(freshLiveState());
         setStage("debate");

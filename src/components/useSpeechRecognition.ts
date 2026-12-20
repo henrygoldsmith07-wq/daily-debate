@@ -11,6 +11,13 @@ interface SpeechRecognitionResultLike {
 interface SpeechRecognitionEventLike extends Event {
   results: ArrayLike<ArrayLike<SpeechRecognitionResultLike>>;
 }
+// The spec's SpeechRecognitionErrorEvent. `error` is the machine code mapped
+// to honest UI words below; `message` is implementation-specific and the spec
+// says it is intended for debugging, not for the application UI.
+interface SpeechRecognitionErrorEventLike extends Event {
+  error: string;
+  message: string;
+}
 interface SpeechRecognitionLike extends EventTarget {
   lang: string;
   interimResults: boolean;
@@ -20,7 +27,7 @@ interface SpeechRecognitionLike extends EventTarget {
   abort: () => void;
   onresult: ((event: SpeechRecognitionEventLike) => void) | null;
   onend: (() => void) | null;
-  onerror: (() => void) | null;
+  onerror: ((event: SpeechRecognitionErrorEventLike) => void) | null;
 }
 
 type SpeechRecognitionConstructor = new () => SpeechRecognitionLike;
@@ -46,6 +53,46 @@ function subscribeNoop() {
 // kept and only unconfirmed interim words are dropped.
 export const FINISHING_STATE_TIMEOUT_MS = 5000;
 
+export type SpeechErrorTone = "error" | "notice";
+
+export interface SpeechErrorNotice {
+  message: string;
+  tone: SpeechErrorTone;
+}
+
+// Honest words for each Web Speech API error code (spec enum
+// SpeechRecognitionErrorCode, webaudio.github.io/web-speech-api §4.1.6).
+// Before this mapping every code showed one generic "check permissions"
+// line, so a normal thinking pause blamed the learner's permissions. A
+// silence timeout ("no-speech") is a pause, not a failure, so it renders as
+// a neutral notice; an intentional abort ("aborted") reports nothing. Every
+// real failure still offers the typed path, and words the recogniser already
+// confirmed are kept by the composer's end transition either way. The
+// fallback for unknown, legacy or missing codes names no cause at all (it
+// says only that dictation stopped and offers the typed path), so it can
+// never blame permissions for a failure the app cannot diagnose.
+export function speechErrorNotice(code: string | null | undefined): SpeechErrorNotice | null {
+  switch (code) {
+    case "no-speech":
+      return { tone: "notice", message: "No speech heard, so dictation stopped. Try again, or type." };
+    case "aborted":
+      return null;
+    case "not-allowed":
+    case "service-not-allowed":
+      return { tone: "error", message: "Microphone access is blocked. Allow it in your browser settings, or type your response." };
+    case "audio-capture":
+      return { tone: "error", message: "No microphone was found. Connect one, or type your response." };
+    case "network":
+      return { tone: "error", message: "The speech service could not be reached. Check your connection and try again, or type." };
+    case "language-not-supported":
+      return { tone: "error", message: "Dictation does not support this language. Type your response instead." };
+    case "phrases-not-supported":
+      return { tone: "error", message: "Dictation does not support that speech pattern. Try again, or type your response." };
+    default:
+      return { tone: "error", message: "Dictation stopped unexpectedly. Try again, or type your response." };
+  }
+}
+
 export function useSpeechRecognition(opts?: { lang?: string; onEnd?: () => void }) {
   const lang = opts?.lang ?? "en-US";
   const onEnd = opts?.onEnd;
@@ -59,6 +106,7 @@ export function useSpeechRecognition(opts?: { lang?: string; onEnd?: () => void 
   const [transcript, setTranscript] = useState("");
   const [interim, setInterim] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [errorTone, setErrorTone] = useState<SpeechErrorTone>("error");
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
   const stopWatchdogRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -76,6 +124,7 @@ export function useSpeechRecognition(opts?: { lang?: string; onEnd?: () => void 
       return;
     }
     setError(null);
+    setErrorTone("error");
     clearStopWatchdog();
     const recognition = new Ctor();
     recognition.lang = lang;
@@ -103,11 +152,13 @@ export function useSpeechRecognition(opts?: { lang?: string; onEnd?: () => void 
       setStopping(false);
       onEnd?.();
     };
-    recognition.onerror = () => {
+    recognition.onerror = (event) => {
       if (recognitionRef.current !== recognition) return;
       recognitionRef.current = null;
       clearStopWatchdog();
-      setError("Mic error — check permissions and try again, or type.");
+      const notice = speechErrorNotice(event?.error);
+      setError(notice ? notice.message : null);
+      setErrorTone(notice?.tone ?? "error");
       setListening(false);
       setStopping(false);
       onEnd?.();
@@ -120,7 +171,26 @@ export function useSpeechRecognition(opts?: { lang?: string; onEnd?: () => void 
     try {
       recognition.start();
     } catch {
-      setError("Could not start microphone — check permissions.");
+      // A synchronous throw from start() is a state error, not a permissions
+      // failure: the Web Speech API spec and MDN define the synchronous
+      // throws as InvalidStateError (already started, document not fully
+      // active, unusable audioTrack), while a blocked microphone arrives
+      // asynchronously as an onerror code ("not-allowed") that
+      // speechErrorNotice already words honestly. So this catch names no
+      // cause the app cannot diagnose, still offers the typed path, and
+      // releases the failed session (detach the handlers, clear the ref,
+      // best-effort abort) so no late event or the unmount cleanup can
+      // touch it and no capture is left open.
+      recognition.onresult = null;
+      recognition.onend = null;
+      recognition.onerror = null;
+      recognitionRef.current = null;
+      try {
+        recognition.abort();
+      } catch {
+        // The recogniser never started; there is nothing to abort.
+      }
+      setError("Dictation could not start. Try again, or type your response.");
       setListening(false);
       setStopping(false);
     }
@@ -182,5 +252,5 @@ export function useSpeechRecognition(opts?: { lang?: string; onEnd?: () => void 
     recognitionRef.current?.stop();
   }, [clearStopWatchdog]);
 
-  return { supported, listening, stopping, transcript, interim, error, start, stop, resetTranscript: () => { setTranscript(""); setInterim(""); setError(null); } };
+  return { supported, listening, stopping, transcript, interim, error, errorTone, start, stop, resetTranscript: () => { setTranscript(""); setInterim(""); setError(null); setErrorTone("error"); } };
 }

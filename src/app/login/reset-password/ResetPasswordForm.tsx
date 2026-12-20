@@ -17,6 +17,11 @@ export default function ResetPasswordForm() {
   const token = searchParams.get("token") ?? "";
   const [state, action, pending] = useActionState(resetPassword, initialState);
   const [done, setDone] = useState(false);
+  // Controlled, not uncontrolled: React 19 resets a form when its action
+  // settles, even when the action returned an error state, and the reset
+  // wiped the typed password on every failed attempt. A controlled input
+  // survives the reset because its default tracks its value.
+  const [newPassword, setNewPassword] = useState("");
 
   if (done && !state.error) {
     return (
@@ -73,6 +78,8 @@ export default function ResetPasswordForm() {
             maxLength={128}
             autoComplete="new-password"
             enterKeyHint="go"
+            value={newPassword}
+            onChange={(event) => setNewPassword(event.target.value)}
             className="rounded border border-[var(--rule)] bg-transparent px-3 py-2 text-sm"
           />
         </label>

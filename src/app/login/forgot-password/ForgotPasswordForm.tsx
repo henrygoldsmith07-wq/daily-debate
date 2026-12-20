@@ -13,6 +13,11 @@ const initialState: AuthState = { error: null };
 export default function ForgotPasswordForm() {
   const [state, action, pending] = useActionState(requestPasswordReset, initialState);
   const [submitted, setSubmitted] = useState(false);
+  // Controlled, not uncontrolled: React 19 resets a form when its action
+  // settles, even when the action returned an error state, and the reset
+  // wiped the typed email on every failed request. A controlled input
+  // survives the reset because its default tracks its value.
+  const [email, setEmail] = useState("");
 
   if (submitted && !state.error) {
     return (
@@ -53,6 +58,8 @@ export default function ForgotPasswordForm() {
             spellCheck={false}
             inputMode="email"
             enterKeyHint="send"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
             className="rounded border border-[var(--rule)] bg-transparent px-3 py-2 text-sm"
           />
         </label>

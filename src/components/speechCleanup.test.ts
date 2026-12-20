@@ -32,7 +32,7 @@ describe("speech lifecycle cleanup", () => {
     expect(hook).toMatch(/const stop = useCallback\(\(immediate = false\) => \{/);
     expect(hook).toMatch(/if \(immediate\) \{\s*clearStopWatchdog\(\);\s*setListening\(false\);\s*setStopping\(false\);\s*\}\s*else \{\s*setStopping\(true\);/);
     expect(hook).toMatch(/recognition\.onend = \(\) => \{\s*if \(recognitionRef\.current !== recognition\) return;\s*recognitionRef\.current = null;\s*clearStopWatchdog\(\);\s*setListening\(false\);\s*setStopping\(false\);/);
-    expect(hook).toMatch(/recognition\.onerror = \(\) => \{[\s\S]{0,300}?setListening\(false\);\s*setStopping\(false\);/);
+    expect(hook).toMatch(/recognition\.onerror = \([^)]*\) => \{[\s\S]{0,400}?setListening\(false\);\s*setStopping\(false\);/);
     const toggle = composer.slice(composer.indexOf("function toggleListening()"), composer.indexOf("function buildTiming"));
     expect(toggle).toContain("stop();");
     expect(toggle).not.toContain("stop(true)");

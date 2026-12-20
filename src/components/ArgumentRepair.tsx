@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { ArgGraph } from "@/lib/argGraph";
 import type { RepairTarget } from "@/lib/argumentRepair";
 import { pickRepairTarget, repairSourceOwner, scoreRepair, type RepairScore, type RepairState } from "@/lib/argumentRepair";
@@ -10,6 +10,7 @@ import ValidationStatusLine from "./ValidationStatusLine";
 import type { SurfaceValidation } from "@/lib/judgeValidation";
 import { HELP_LEVEL_LABELS, type HelpContent, type HelpLevel } from "@/lib/repairHints";
 import { trackEvent } from "@/lib/trackClientEvent";
+import { clearDraft, loadDraft, saveDraft } from "@/lib/composerDraft";
 
 interface RepairFeedback {
   state: RepairState;
@@ -24,13 +25,7 @@ const REPAIR_STATE_LABEL: Record<RepairState, string> = {
   repair_demonstrated: "Repair demonstrated",
 };
 
-export default function ArgumentRepair({
-  graph,
-  debateId,
-  presetTarget,
-  validation = null,
-  onCompleted,
-}: {
+interface ArgumentRepairProps {
   graph: ArgGraph;
   /** When present, the repair is scored server-side and remembered. */
   debateId?: string;
@@ -39,9 +34,32 @@ export default function ArgumentRepair({
   /** Live judge-output validation for this surface, from the report the page loaded. */
   validation?: SurfaceValidation | null;
   onCompleted?: (result: RepairFeedback) => void;
-}) {
+}
+
+const subscribeToHydration = () => () => {};
+const clientIsHydrated = () => true;
+const serverIsHydrated = () => false;
+
+export default function ArgumentRepair(props: ArgumentRepairProps) {
+  const hydrated = useSyncExternalStore(subscribeToHydration, clientIsHydrated, serverIsHydrated);
+  // Keep the server markup through hydration, then mount the editor with its
+  // tab-local draft already available to the initial state initializer.
+  return <ArgumentRepairContent key={hydrated ? "restored" : "server"} {...props} canRestore={hydrated} />;
+}
+
+function ArgumentRepairContent({
+  graph,
+  debateId,
+  presetTarget,
+  validation = null,
+  onCompleted,
+  canRestore,
+}: ArgumentRepairProps & { canRestore: boolean }) {
   const target = presetTarget ?? pickRepairTarget(graph);
-  const [draft, setDraft] = useState("");
+  // Match the server's debate + target-kind identity. The draft stays in this
+  // tab only; a different debate or repair kind can never inherit it.
+  const draftKey = debateId && target ? `repair:${debateId}:${target.kind}` : null;
+  const [draft, setDraft] = useState(() => canRestore && draftKey ? loadDraft(draftKey) : "");
   const [result, setResult] = useState<RepairScore | null>(null);
   const [persisted, setPersisted] = useState<RepairFeedback | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -51,12 +69,13 @@ export default function ArgumentRepair({
   const [loadingHistory, setLoadingHistory] = useState(!!debateId && !!target);
   const [historyError, setHistoryError] = useState<string | null>(null);
   const [historyRequest, setHistoryRequest] = useState(0);
-  const draftEdited = useRef(false);
+  // A restored local draft is already edited work, so history cannot replace it.
+  const draftEdited = useRef(Boolean(draft));
   const targetKind = target?.kind;
   const sourceText = target?.sourceText;
 
   useEffect(() => {
-    if (!debateId || !targetKind) return;
+    if (!canRestore || !debateId || !targetKind) return;
     let active = true;
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 10_000);
@@ -97,7 +116,7 @@ export default function ArgumentRepair({
       clearTimeout(timeout);
       controller.abort();
     };
-  }, [debateId, targetKind, sourceText, historyRequest]);
+  }, [canRestore, debateId, targetKind, sourceText, historyRequest]);
 
   if (!target) {
     // The repair exercise is the payoff of the result screen: vanishing
@@ -155,6 +174,9 @@ export default function ArgumentRepair({
         succeeded: data.succeeded,
         feedback: data.feedback,
       });
+      // The server now owns this submitted version. Clear only the unsent
+      // copy so a reload restores the saved verdict instead of a stale draft.
+      if (draftKey) clearDraft(draftKey);
       if (Array.isArray(data.help)) setHelp(data.help);
       onCompleted?.(data);
     } catch (err) {
@@ -220,8 +242,10 @@ export default function ArgumentRepair({
       <textarea
         value={draft}
         onChange={(event) => {
+          const next = event.target.value;
           draftEdited.current = true;
-          setDraft(event.target.value);
+          if (draftKey) saveDraft(draftKey, next);
+          setDraft(next);
           if (result) setResult(null);
           if (persisted) setPersisted(null);
         }}

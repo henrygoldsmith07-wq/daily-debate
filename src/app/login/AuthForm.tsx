@@ -32,6 +32,14 @@ export default function AuthForm({
   initialMode?: AuthMode;
 }) {
   const [mode, setMode] = useState<AuthMode>(initialMode);
+  // Controlled inputs, not uncontrolled: React 19 resets a form when its
+  // action settles, even when the action returned an error state, and the
+  // reset wiped the typed display name, email and password on every failed
+  // attempt. A controlled input survives the reset because its default
+  // tracks its value.
+  const [displayName, setDisplayName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const timeZoneRef = useRef<HTMLInputElement>(null);
 
   function prepareTimeZone() {
@@ -127,6 +135,8 @@ export default function AuthForm({
               spellCheck={false}
               maxLength={40}
               placeholder="Optional · shown on the leaderboard"
+              value={displayName}
+              onChange={(event) => setDisplayName(event.target.value)}
               className="rounded border border-[var(--rule)] bg-transparent px-3 py-2 text-sm"
             />
           </label>
@@ -144,6 +154,8 @@ export default function AuthForm({
             spellCheck={false}
             inputMode="email"
             enterKeyHint="next"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
             className="rounded border border-[var(--rule)] bg-transparent px-3 py-2 text-sm"
           />
         </label>
@@ -160,6 +172,8 @@ export default function AuthForm({
             maxLength={128}
             enterKeyHint="go"
             autoComplete={mode === "sign-in" ? "current-password" : "new-password"}
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
             className="rounded border border-[var(--rule)] bg-transparent px-3 py-2 text-sm"
           />
         </label>

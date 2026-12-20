@@ -37,6 +37,18 @@ export function dictationCommit(base: string, transcript: string): string {
     .join(" ");
 }
 
+// A failed start can leave usedVoice set while the only submitted words are
+// the typed base. Label the turn from the dictated text actually submitted:
+// confirmed words, or interim words still visible during an active session,
+// are voice; a typed-only remainder is text. This keeps failed or empty
+// dictation out of the server's speech analysis.
+export function dictationSubmissionInputMode(
+  usedVoice: boolean,
+  dictatedText: string,
+): InputMode {
+  return usedVoice && dictatedText.trim().length > 0 ? "voice" : "text";
+}
+
 export default function MessageComposer({
   onSubmit,
   disabled,
@@ -87,7 +99,7 @@ export default function MessageComposer({
   const transcriptRef = useRef("");
   const skipEndCommitRef = useRef(false);
   const wasListeningRef = useRef(false);
-  const { supported, listening, stopping, transcript, interim, error: speechError, start, stop } = useSpeechRecognition({
+  const { supported, listening, stopping, transcript, interim, error: speechError, errorTone: speechErrorTone = "error", start, stop } = useSpeechRecognition({
     onEnd: () => {
       if (voiceStartedAt.current !== null && voiceEndedAt.current === null) voiceEndedAt.current = Date.now();
     },
@@ -159,6 +171,12 @@ export default function MessageComposer({
   async function submit() {
     const trimmed = displayValue.trim();
     if (!trimmed || busy) return;
+    // Capture the mode from the dictated text visible for this submit, before
+    // Stop changes listening, and before any await.
+    const dictatedText = listening
+      ? dictationDisplay("", transcript, interim)
+      : transcriptRef.current;
+    const inputMode = dictationSubmissionInputMode(usedVoice, dictatedText);
     // Stop the mic before the async parent update remounts this composer on a
     // successful turn. Send releases immediately rather than waiting for the
     // finishing window, and commits exactly what was sent so a failed request
@@ -173,9 +191,9 @@ export default function MessageComposer({
     try {
       const accepted = await onSubmit({
         message: trimmed,
-        inputMode: usedVoice ? "voice" : "text",
+        inputMode,
         modeId,
-        timing: usedVoice ? buildTiming() : null,
+        timing: inputMode === "voice" ? buildTiming() : null,
         elapsedSeconds: effectiveResponseStartedAt === null
           ? null
           : Math.max(0, Math.round((performance.now() - effectiveResponseStartedAt) / 1000)),
@@ -288,7 +306,16 @@ export default function MessageComposer({
               Your browser&apos;s speech service turns this into text (in Chrome, that is Google).
             </span>
           )}
-          {speechError ? <span className="text-xs text-[var(--bad)]" role="alert">{speechError}</span> : null}
+          {/* A silence timeout is a notice, not a failure: neutral text with a
+              polite status role. Real mic failures stay assertive alerts. */}
+          {speechError ? (
+            <span
+              className={`text-xs ${speechErrorTone === "notice" ? "text-ink3" : "text-[var(--bad)]"}`}
+              role={speechErrorTone === "notice" ? "status" : "alert"}
+            >
+              {speechError}
+            </span>
+          ) : null}
           {listening && interim ? <span className="text-xs italic text-ink3" aria-live="polite">{interim}</span> : null}
         </div>
         <div className="flex items-center gap-3">

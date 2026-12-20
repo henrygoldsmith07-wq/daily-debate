@@ -3,6 +3,7 @@ import { createClient } from "@/lib/backend/server";
 import { getTodayTopic } from "@/lib/dailyTopic";
 import AppShell from "@/components/AppShell";
 import { guestCarryoverNotes } from "@/lib/guestLoop";
+import { guestCarryoverRepairCopy } from "@/lib/guestCarryoverCopy";
 import PageHeader from "@/components/PageHeader";
 import GuestArena from "@/components/GuestArena";
 import { guestLiveAvailable } from "@/lib/guestLiveServer";
@@ -568,11 +569,8 @@ export default async function DashboardPage() {
           <p className="mt-2 text-sm leading-6 text-ink2">
             Before signing up you practised {guestCarryover.motion ? `“${guestCarryover.motion}”` : "a motion"} and
             the loop flagged <strong>{guestCarryover.label}</strong> as the move to work on.
-            {guestCarryover.repaired
-              ? guestCarryover.observed
-                ? " You repaired it, and it showed up again in the guest retest."
-                : " You repaired it in the rewrite, though it did not reappear in the guest retest."
-              : " You have not fully repaired it yet."}
+            {" "}
+            {guestCarryoverRepairCopy(guestCarryover)}
             {guestCarryover.seedsFocus
               ? " It is pre-selected as your first debate’s focus below — change it there if you’d rather work on something else."
               : " Your first debate here starts without a set focus; the coach will flag one weakness from your own arguments."}
