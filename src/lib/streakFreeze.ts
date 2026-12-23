@@ -7,22 +7,9 @@
  * Keep STREAK_FREEZE_COOLDOWN_DAYS equal to the 7 in 048_streak_freeze.sql.
  */
 
+import { dayKeyToNumber as dayNumber, dayNumberToKey as dayKey } from "./dayKey";
+
 export const STREAK_FREEZE_COOLDOWN_DAYS = 7;
-
-const DAY_MS = 86_400_000;
-
-function dayNumber(key: string | null | undefined): number | null {
-  if (!key || !/^\d{4}-\d{2}-\d{2}$/.test(key)) return null;
-  const time = Date.parse(`${key}T00:00:00Z`);
-  // Date.parse rolls non-existent days forward; an unparseable-looking day key
-  // must be rejected, never interpreted as a different calendar day.
-  if (Number.isNaN(time) || new Date(time).toISOString().slice(0, 10) !== key) return null;
-  return Math.round(time / DAY_MS);
-}
-
-function dayKey(day: number): string {
-  return new Date(day * DAY_MS).toISOString().slice(0, 10);
-}
 
 /** True when a freeze may cover `missedDay`, given the last day one covered. */
 export function freezeAvailableFor(missedDay: string, usedOn: string | null | undefined): boolean {

@@ -3,6 +3,8 @@
  * practised or not. Built only from days the learner actually practised, so an
  * empty week reads as seven open dots, never as a broken streak.
  */
+import { dayKeyToTime as keyToTime, dayNumberToKey } from "./dayKey";
+
 export interface WeekDay {
   key: string;
   /** One-letter weekday label, Monday first. */
@@ -17,17 +19,8 @@ export interface WeekDay {
 const DAY_MS = 86_400_000;
 const LABELS = ["M", "T", "W", "T", "F", "S", "S"] as const;
 
-function keyToTime(key: string): number | null {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(key)) return null;
-  const time = Date.parse(`${key}T00:00:00Z`);
-  // Date.parse silently rolls non-existent days (2026-02-30 -> 2026-03-02).
-  // Round-trip so a malformed key is rejected, never turned into a real day.
-  if (Number.isNaN(time) || new Date(time).toISOString().slice(0, 10) !== key) return null;
-  return time;
-}
-
 function timeToKey(time: number): string {
-  return new Date(time).toISOString().slice(0, 10);
+  return dayNumberToKey(Math.round(time / DAY_MS));
 }
 
 export function weekDays(todayKey: string, practised: Iterable<string>, frozen: Iterable<string> = []): WeekDay[] {
