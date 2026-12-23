@@ -180,6 +180,8 @@ export default function SchoolEnquiryForm() {
             name="email"
             type="email"
             autoComplete="email"
+            autoCapitalize="none"
+            spellCheck={false}
             inputMode="email"
             maxLength={SCHOOL_ENQUIRY_LIMITS.email}
             required
@@ -195,6 +197,7 @@ export default function SchoolEnquiryForm() {
           <input
             name="groupSize"
             type="text"
+            autoComplete="off"
             maxLength={SCHOOL_ENQUIRY_LIMITS.groupSize}
             placeholder="e.g. 30 students"
             aria-invalid={errorField === "groupSize" || undefined}
@@ -202,11 +205,12 @@ export default function SchoolEnquiryForm() {
             className="field"
           />
         </label>
-        <label className="schools-field schools-field-wide">
+        <label htmlFor="school-enquiry-message" className="schools-field schools-field-wide">
           <span>
             What would you like to use it for? <span className="schools-optional">optional</span>
           </span>
           <textarea
+            id="school-enquiry-message"
             name="message"
             rows={4}
             maxLength={SCHOOL_ENQUIRY_LIMITS.message}
@@ -219,7 +223,7 @@ export default function SchoolEnquiryForm() {
       <div className="schools-honeypot" aria-hidden="true">
         <label>
           Website
-          <input name="website" type="text" tabIndex={-1} autoComplete="off" />
+          <input name="website" type="text" tabIndex={-1} autoComplete="off" maxLength={200} />
         </label>
       </div>
       <div className="schools-form-actions">
