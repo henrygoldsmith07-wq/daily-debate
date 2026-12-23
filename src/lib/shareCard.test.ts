@@ -41,6 +41,9 @@ describe("dailyNumber", () => {
     expect(dailyNumber("2026-10-30T23:59:00Z")).toBe(71);
     expect(dailyNumber("2020-01-01")).toBe(1);
     expect(dailyNumber("junk")).toBe(1);
+    // 2026-02-30 would roll to 2026-03-02 and read as day #194 instead of the fallback.
+    expect(dailyNumber("2026-02-30")).toBe(1);
+    expect(dailyNumber("2026-13-01")).toBe(1);
   });
 });
 

@@ -6,6 +6,7 @@
 // the result screen uses, labelled as such on the landing page.
 
 import type { ArgGraph, Owner } from "./argGraph";
+import { dayKeyToTime } from "./dayKey";
 import { engagementAnsweredIds, engagementOpportunitiesFor } from "./opportunity";
 
 /** answered = met the opponent's move · partial = argued without answering it · dropped = left it unanswered · none = nothing to answer. */
@@ -25,9 +26,9 @@ export const MAX_SHARE_ROUNDS = 12;
 const DAY_MS = 86_400_000;
 
 export function dailyNumber(dateIso: string): number {
-  const day = Date.parse(`${dateIso.slice(0, 10)}T00:00:00Z`);
+  const day = dayKeyToTime(dateIso.slice(0, 10));
   const epoch = Date.parse(`${SHARE_EPOCH}T00:00:00Z`);
-  if (!Number.isFinite(day)) return 1;
+  if (day === null) return 1;
   return Math.max(1, Math.floor((day - epoch) / DAY_MS) + 1);
 }
 

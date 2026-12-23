@@ -233,6 +233,8 @@ describe("parseGuestArenaProgress", () => {
     expect(parseGuestArenaProgress({ ...validProgress, stage: "mastery" })).toBeNull();
     expect(parseGuestArenaProgress({ ...validProgress, side: "challenge" })).toBeNull();
     expect(parseGuestArenaProgress({ ...validProgress, motionDate: "yesterday" })).toBeNull();
+    expect(parseGuestArenaProgress({ ...validProgress, motionDate: "2026-02-30" })).toBeNull();
+    expect(parseGuestArenaProgress({ ...validProgress, motionDate: "2026-13-01" })).toBeNull();
     expect(parseGuestArenaProgress({ ...validProgress, responses: "nope" })).toBeNull();
     expect(parseGuestArenaProgress({ ...validProgress, responses: Array(9).fill("x") })).toBeNull();
     expect(parseGuestArenaProgress({ ...validProgress, repair: { kind: "pvp", label: "x", text: "y", succeeded: true } })).toBeNull();

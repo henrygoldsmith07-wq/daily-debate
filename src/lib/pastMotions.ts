@@ -4,6 +4,8 @@
  * library). Pure shaping here; pastMotionsServer.ts reads the rows.
  */
 
+import { dayKeyToTime } from "./dayKey";
+
 export const PAST_MOTION_DAYS = 30;
 
 export interface PastMotionRow {
@@ -32,15 +34,15 @@ export interface PastMotion {
  * malformed date are dropped rather than guessed at.
  */
 export function shapePastMotions(rows: readonly PastMotionRow[], todayKey: string, days = PAST_MOTION_DAYS): PastMotion[] {
-  const today = Date.parse(`${todayKey}T00:00:00Z`);
-  if (Number.isNaN(today)) return [];
+  const today = dayKeyToTime(todayKey);
+  if (today === null) return [];
   const earliest = today - days * 86_400_000;
   const seen = new Set<string>();
   return rows
     .map((row) => ({ row, day: String(row.topic_date).slice(0, 10) }))
     .filter(({ day }) => {
-      const t = Date.parse(`${day}T00:00:00Z`);
-      return /^\d{4}-\d{2}-\d{2}$/.test(day) && !Number.isNaN(t) && t < today && t >= earliest;
+      const t = dayKeyToTime(day);
+      return t !== null && t < today && t >= earliest;
     })
     .sort((a, b) => (a.day < b.day ? 1 : a.day > b.day ? -1 : 0))
     .filter(({ day }) => (seen.has(day) ? false : (seen.add(day), true)))

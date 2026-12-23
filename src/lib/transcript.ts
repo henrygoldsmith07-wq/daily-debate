@@ -4,6 +4,8 @@
  * no score, no judge output, nothing the learner did not see in the room.
  */
 
+import { isRealDayKey } from "./dayKey";
+
 export interface TranscriptTurn {
   round: number;
   opponent: string | null;
@@ -42,5 +44,5 @@ export function transcriptText(input: TranscriptInput): string {
 
 /** A filename that sorts by date and never carries the motion's free text. */
 export function transcriptFilename(day: string): string {
-  return `daily-debate-${/^\d{4}-\d{2}-\d{2}$/.test(day) ? day : "transcript"}.txt`;
+  return `daily-debate-${isRealDayKey(day) ? day : "transcript"}.txt`;
 }
