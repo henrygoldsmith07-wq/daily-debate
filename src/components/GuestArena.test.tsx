@@ -52,6 +52,9 @@ describe("GuestArena first visit", () => {
     expect(html).not.toContain("has-daily-accent");
     // Time and no-account reassurance lives once, under the Start button.
     expect(html).toContain("No account needed. No timer");
+    // The account block ends with a sign-up CTA that opens the Create account tab.
+    expect(html).toContain("Create a free account");
+    expect(html).toContain('href="/login?mode=signup"');
   });
 
   it("does not advertise parked PvP on the guest home when the flag is off", () => {
