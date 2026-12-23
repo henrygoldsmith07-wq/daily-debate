@@ -55,7 +55,7 @@ export default async function PrivacyPage() {
       <main tabIndex={-1} id="main" className="mx-auto w-full max-w-2xl px-6 py-12">
         <h1 className="text-2xl font-semibold tracking-tight">Privacy</h1>
         <p className="mt-2 text-sm text-ink3">
-          Last updated 2026-10-31. This is a UK-GDPR-oriented notice for a small self-hosted service operated from
+          Last updated 2026-12-23. This is a UK-GDPR-oriented notice for a small self-hosted service operated from
           the UK. It states what is actually stored and who processes it — nothing more.
         </p>
 
@@ -76,6 +76,11 @@ export default async function PrivacyPage() {
             <li>
               <strong>Push reminders (optional):</strong> your browser&apos;s push address and keys, and for each
               reminder sent, its kind (streak or waiting repair), when it was sent and whether it was opened.
+            </li>
+            <li>
+              <strong>School or club enquiry (optional):</strong> if you send the enquiry form on the schools page, we
+              store the name, role, school or club, email address, group size and message you enter, to reply to you.
+              We do not use it for marketing; reply to our email to have it removed.
             </li>
             <li>
               <strong>Operational telemetry:</strong> <code>ai_call_log</code> records operation, model, token counts,
@@ -111,7 +116,7 @@ export default async function PrivacyPage() {
           <h2 className="text-lg font-semibold">Why, and your rights</h2>
           <p className="text-ink2">
             Legal basis: performance of the contract (running debates and progress you request) and legitimate
-            interests (abuse prevention via rate limits). Under UK GDPR you can request a copy of your data, correct
+            interests (abuse prevention via rate limits, and replying to school or club enquiries). Under UK GDPR you can request a copy of your data, correct
             it, erase it, restrict or object to processing, and complain to the ICO. Erasure and export are
             self-service below; other requests can be made to the contact address published in the project&apos;s
             GitHub repository About section.

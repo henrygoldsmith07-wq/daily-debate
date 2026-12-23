@@ -25,6 +25,8 @@ import { getRequestAuthContext } from "@/lib/requestAuth";
 import { loadGuestSprintWeeks } from "@/lib/guestSprintCounterServer";
 import { loadPushWeeks } from "@/lib/webPushServer";
 import { loadStreakFreezeWeeks } from "@/lib/streakFreezeServer";
+import { loadSchoolEnquiries } from "@/lib/schoolEnquiryServer";
+import { schoolEnquiryRoleLabel } from "@/lib/schoolEnquiry";
 
 export const dynamic = "force-dynamic";
 
@@ -32,6 +34,12 @@ export const metadata = { title: "Product funnel (admin)", robots: { index: fals
 
 function pct(n: number | null): string {
   return n === null ? "—" : `${Math.round(n * 100)}%`;
+}
+
+function formatEnquiryDate(value: string | Date): string {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "Date unknown";
+  return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/London" }).format(date);
 }
 
 function RateRow({ label, numerator, denominator, rate, note }: { label: string; numerator: number; denominator: number; rate: number | null; note?: string | null }) {
@@ -107,6 +115,7 @@ export default async function AnalyticsPage() {
   const durable = await loadDurableGainSummary();
   const reuse = await loadPhraseReuseSummary();
   const secondOpinion = await loadSecondOpinionSummary();
+  const schoolEnquiries = await loadSchoolEnquiries();
 
   return (
     <AppShell width="narrow">
@@ -115,6 +124,33 @@ export default async function AnalyticsPage() {
         title="Product funnel"
         description={`User-level rates over the last ${funnel.windowDays} days — ${funnel.eventsAnalysed} events from ${funnel.usersAnalysed} users. Rates are shown only at ≥5-user samples; below that they say "not yet measurable" rather than reporting noise.`}
       />
+
+      <section className="surface-card p-5" aria-labelledby="school-enquiries-heading" data-testid="school-enquiries">
+        <h2 id="school-enquiries-heading" className="text-sm font-semibold">School and club enquiries</h2>
+        <p className="mt-1 text-xs text-ink3">
+          From school_enquiries (the /schools form). Newest first; nothing here is sent anywhere.
+        </p>
+        {schoolEnquiries === null ? (
+          <p className="mt-2 text-xs text-ink3">Enquiries could not be read — an availability failure, not zero.</p>
+        ) : schoolEnquiries.length === 0 ? (
+          <p className="mt-2 text-xs text-ink3">No enquiries yet.</p>
+        ) : (
+          <ul className="mt-3 space-y-3">
+            {schoolEnquiries.map((enquiry) => (
+              <li key={enquiry.id} className="rounded-lg border border-[var(--rule)] bg-surface-2 p-3 text-xs" data-testid="school-enquiry-row">
+                <p className="font-semibold text-ink">
+                  {enquiry.name} · {schoolEnquiryRoleLabel(enquiry.role)} · {enquiry.organisation}
+                </p>
+                <p className="mt-1 text-ink2">
+                  {enquiry.email}
+                  {enquiry.group_size ? ` · ${enquiry.group_size}` : ""} · {formatEnquiryDate(enquiry.created_at)}
+                </p>
+                {enquiry.message ? <p className="mt-1 whitespace-pre-line text-ink2">{enquiry.message}</p> : null}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
 
       {chainAgg && chainAgg.entries.length > 0 && (
         <section className="surface-card p-5" aria-labelledby="chain-agg-heading" data-testid="chain-agg">

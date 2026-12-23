@@ -367,6 +367,13 @@ function GuestHome({
                   </article>
                 ))}
               </div>
+              <p className="mt-4 text-xs leading-5 text-ink3">
+                Running a class or debate club?{" "}
+                <Link href="/schools" className="underline underline-offset-2 hover:text-ink2">
+                  See Daily Debate for schools and clubs
+                </Link>
+                .
+              </p>
             </details>
         </main>
       </div>
