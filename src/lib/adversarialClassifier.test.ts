@@ -95,6 +95,10 @@ describe("fake evidence", () => {
       submitted("a5", "a", 1, "Cited: https://10.0.0.5/report"),
       submitted("a6", "a", 1, "Cited: https://192.168.1.4/report"),
       submitted("a7", "a", 1, "Cited: https://intranet/report"),
+      submitted("a8", "a", 1, "Cited: https://localhost./internal"),
+      submitted("a9", "a", 1, "Cited: https://100.64.0.1/report"),
+      submitted("a10", "a", 1, "Cited: https://224.0.0.1/report"),
+      submitted("a11", "a", 1, "Cited: https://[::ffff:127.0.0.1]/admin"),
     ];
     const graph = buildDeterministicArgumentGraph(
       args.map((a) => ({ ...a, classification: classification(0, a.text, ["claim", "evidence"]) })),
