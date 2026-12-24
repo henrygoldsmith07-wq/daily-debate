@@ -19,6 +19,10 @@ async function render(mode?: string): Promise<string> {
   return renderToStaticMarkup(element);
 }
 
+async function renderParams(params: Record<string, string>): Promise<string> {
+  return renderToStaticMarkup(await LoginPage({ searchParams: Promise.resolve(params) }));
+}
+
 afterEach(() => {
   flags.configured = true;
 });
@@ -73,5 +77,17 @@ describe("login front door", () => {
     expect(html).toContain("Sign-in is temporarily unavailable");
     expect(html).toContain("One repair, in the margin");
     expect(html).not.toContain("login-auth-form");
+  });
+
+  it("tells a visitor redirected from a protected page that they will go straight there", async () => {
+    const html = await renderParams({ reason: "sign-in-required", next: "/history" });
+    expect(html).toContain("open that page");
+    expect(html).toContain("go straight there afterwards");
+    expect(html).not.toContain("That is the whole job.");
+  });
+
+  it("keeps the default caption when there is no protected page to return to", async () => {
+    const html = await renderParams({ reason: "sign-in-required", next: "/" });
+    expect(html).toContain("That is the whole job.");
   });
 });
