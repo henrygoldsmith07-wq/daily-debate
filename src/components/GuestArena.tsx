@@ -368,6 +368,14 @@ function GuestHome({
                   </article>
                 ))}
               </div>
+              <div className="mt-4 flex flex-wrap items-center gap-3">
+                <Link href={SIGN_UP_PATH} className="btn btn-primary px-4 py-2.5 text-sm">
+                  Create a free account
+                </Link>
+                <Link href="/login" className="text-xs text-ink3 underline underline-offset-2 hover:text-ink2">
+                  Already have an account? Sign in
+                </Link>
+              </div>
               <p className="mt-4 text-xs leading-5 text-ink3">
                 Running a class or debate club?{" "}
                 <Link href="/schools" className="underline underline-offset-2 hover:text-ink2">
