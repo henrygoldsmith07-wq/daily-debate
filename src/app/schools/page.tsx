@@ -5,6 +5,7 @@ import { getTodayTopic } from "@/lib/dailyTopic";
 import { isDatabaseConfigured } from "@/lib/backend/env";
 import { SPRINT_ESTIMATE_MINUTES, SPRINT_ROUNDS } from "@/lib/sprint";
 import { SKILL_DIMENSIONS, SKILL_ORDER } from "@/lib/skillTaxonomy";
+import { siteOrigin } from "@/lib/siteOrigin";
 import SchoolEnquiryForm from "@/components/SchoolEnquiryForm";
 import CopyMotionButton from "@/components/CopyMotionButton";
 import LegalLinks from "@/components/LegalLinks";
@@ -21,14 +22,69 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "For schools and debate clubs",
   description: `A ${SPRINT_ESTIMATE_MINUTES}-minute daily reasoning starter for a class or debate club: one motion, ${SPRINT_ROUNDS} rounds against an AI opponent, one weakness to fix, and a later debate that checks the fix stuck. Free to try, no account needed.`,
+  alternates: { canonical: "/schools" },
 };
+
+// The FAQ is rendered on the page and reused verbatim in the FAQPage
+// structured data below, so the markup search engines read can never say
+// something the visible page does not.
+const SCHOOLS_FAQ = [
+  {
+    question: "Do students need an account?",
+    answer:
+      "No. Guest practice works without one. An account keeps progress between days, keeps a history and follows the same skill across debates.",
+  },
+  {
+    question: "What devices does it work on?",
+    answer: "It runs in the browser on phones, tablets and laptops. Each student practises on their own device.",
+  },
+  {
+    question: "How long does it take?",
+    answer: `About ${SPRINT_ESTIMATE_MINUTES} minutes for the three-round sprint, plus a one-minute rewrite to fix the weakness it names.`,
+  },
+  {
+    question: "Can I see what my students wrote?",
+    answer:
+      "Not yet — there is no teacher dashboard. Each student sees their own history and progress, and can share a spoiler-free result card that never includes their writing.",
+  },
+  {
+    question: "Is the judging accurate?",
+    answer:
+      "Not proven yet. The AI judge is benchmarked against published quality gates and does not pass them, so results are labelled practice feedback, never a measurement of ability.",
+  },
+] as const;
 
 export default async function SchoolsPage() {
   const topic = await getTodayTopic();
   const enquiriesOpen = isDatabaseConfigured();
+  const origin = siteOrigin();
+  const structuredData = [
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: SCHOOLS_FAQ.map((item) => ({
+        "@type": "Question",
+        name: item.question,
+        acceptedAnswer: { "@type": "Answer", text: item.answer },
+      })),
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      name: "Daily Debate",
+      applicationCategory: "EducationalApplication",
+      operatingSystem: "Web browser",
+      url: `${origin}/schools`,
+      description: `A ${SPRINT_ESTIMATE_MINUTES}-minute daily reasoning starter for a class or debate club: one motion, ${SPRINT_ROUNDS} rounds against an AI opponent, one weakness to fix, and a later debate that checks the fix stuck.`,
+      offers: { "@type": "Offer", price: "0", priceCurrency: "GBP" },
+    },
+  ];
+  const shareSubject = "Daily Debate for schools and debate clubs";
+  const shareBody = `A four-minute daily reasoning starter for a class or debate club: one motion, three rounds against an AI opponent, one weakness to fix, and a later debate that checks the fix stuck. ${origin}/schools`;
 
   return (
     <div className="schools-page">
+      <script type="application/ld+json">{JSON.stringify(structuredData)}</script>
       <header className="schools-topbar">
         <Link href="/" className="home-brand-lockup" aria-label="Daily Debate home">
           <Image src="/logo.svg" alt="" width={30} height={30} className="rounded-lg" aria-hidden="true" />
@@ -146,6 +202,37 @@ export default async function SchoolsPage() {
           </ol>
         </section>
 
+        <section className="schools-section" aria-labelledby="schools-lesson">
+          <h2 id="schools-lesson">Run it in your next lesson</h2>
+          <ol className="schools-steps">
+            <li>
+              <h3>0–2 min · Put the motion in front of the class</h3>
+              <p>
+                Project Today&apos;s board above, or read the motion aloud. Students pick a side or let the app pick
+                for them.
+              </p>
+            </li>
+            <li>
+              <h3>2–6 min · Three rounds on their own device</h3>
+              <p>
+                Students open this site on a phone, tablet or laptop and answer in a few sentences. No accounts, no
+                setup.
+              </p>
+            </li>
+            <li>
+              <h3>6–8 min · Pairs compare the one move to fix</h3>
+              <p>
+                Each result names one thing the student did well and one weakness to repair. Pairs read each
+                other&apos;s and say what they would change.
+              </p>
+            </li>
+            <li>
+              <h3>8–10 min · Two volunteers read their repaired move</h3>
+              <p>The class hears what changed in the rewrite — the same move, with the reasoning made visible.</p>
+            </li>
+          </ol>
+        </section>
+
         <section className="schools-section" aria-labelledby="schools-get">
           <h2 id="schools-get">What students get</h2>
           <div className="schools-grid">
@@ -224,38 +311,12 @@ export default async function SchoolsPage() {
         <section className="schools-section" aria-labelledby="schools-faq">
           <h2 id="schools-faq">Questions a teacher or coach asks</h2>
           <div className="schools-faq">
-            <details className="surface-card schools-faq-item">
-              <summary>Do students need an account?</summary>
-              <p>
-                No. Guest practice works without one. An account keeps progress between days, keeps a history and
-                follows the same skill across debates.
-              </p>
-            </details>
-            <details className="surface-card schools-faq-item">
-              <summary>What devices does it work on?</summary>
-              <p>It runs in the browser on phones, tablets and laptops. Each student practises on their own device.</p>
-            </details>
-            <details className="surface-card schools-faq-item">
-              <summary>How long does it take?</summary>
-              <p>
-                About {SPRINT_ESTIMATE_MINUTES} minutes for the three-round sprint, plus a one-minute rewrite to fix the
-                weakness it names.
-              </p>
-            </details>
-            <details className="surface-card schools-faq-item">
-              <summary>Can I see what my students wrote?</summary>
-              <p>
-                Not yet — there is no teacher dashboard. Each student sees their own history and progress, and can
-                share a spoiler-free result card that never includes their writing.
-              </p>
-            </details>
-            <details className="surface-card schools-faq-item">
-              <summary>Is the judging accurate?</summary>
-              <p>
-                Not proven yet. The AI judge is benchmarked against published quality gates and does not pass them, so
-                results are labelled practice feedback, never a measurement of ability.
-              </p>
-            </details>
+            {SCHOOLS_FAQ.map((item) => (
+              <details key={item.question} className="surface-card schools-faq-item">
+                <summary>{item.question}</summary>
+                <p>{item.answer}</p>
+              </details>
+            ))}
           </div>
         </section>
 
@@ -283,6 +344,13 @@ export default async function SchoolsPage() {
         <Link href="/login?mode=signup" className="underline underline-offset-2 hover:text-ink2">
           Create a free account
         </Link>
+        <span aria-hidden="true"> · </span>
+        <a
+          href={`mailto:?subject=${encodeURIComponent(shareSubject)}&body=${encodeURIComponent(shareBody)}`}
+          className="underline underline-offset-2 hover:text-ink2"
+        >
+          Share with a colleague
+        </a>
         <span aria-hidden="true"> · </span>
         <LegalLinks className="text-xs text-ink3" />
       </footer>

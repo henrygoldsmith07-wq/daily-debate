@@ -1201,6 +1201,18 @@
   font-size: 0.78rem;
 }
 .schools-footer p { margin: 0; }
+.app-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem 0.5rem;
+  padding: 1.25rem;
+  border-top: 1px solid var(--line);
+  color: var(--ink-3);
+  font-size: 0.78rem;
+}
+.app-footer p { margin: 0; }
 
 @media (max-width: 640px) {
   .schools-main { gap: 2.25rem; padding: 0.25rem 1rem 2.5rem; }
