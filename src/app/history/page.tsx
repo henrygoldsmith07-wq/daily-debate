@@ -123,11 +123,13 @@ export default async function HistoryPage() {
     );
   }
 
-  const loopChain = await loadLoopChain(user.id).catch(() => []);
-  const reminderPrefs = await loadReminderPrefs(user.id).catch(() => null);
-  const loopStreak = await loadLoopStreak(user.id, timeZone).catch(() => null);
-
-  const calendar = await loadPracticeCalendar(user.id, timeZone);
+  // Four independent reads: one round-trip instead of four sequential ones.
+  const [loopChain, reminderPrefs, loopStreak, calendar] = await Promise.all([
+    loadLoopChain(user.id).catch(() => []),
+    loadReminderPrefs(user.id).catch(() => null),
+    loadLoopStreak(user.id, timeZone).catch(() => null),
+    loadPracticeCalendar(user.id, timeZone),
+  ]);
 
   return (
     <AppShell width="narrow">
