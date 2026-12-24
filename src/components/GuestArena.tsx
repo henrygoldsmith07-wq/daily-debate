@@ -193,7 +193,6 @@ function GuestHome({
               <p className="guest-welcome-copy">Try a short debate, find one gap in your reasoning, and rewrite it with a clear next move.</p>
             </section>
           ) : <PageHeader
-            eyebrow="Guest practice"
             title="Today"
             description="One short debate. One clear next move. Try the full learning loop before creating an account."
             actions={<span className="pill">Guest mode</span>}
@@ -728,7 +727,6 @@ function GuestResult({
         </header>
         <main tabIndex={-1} id="main" className="app-content max-w-2xl">
           <PageHeader
-            eyebrow="Rep complete"
             title="Your practice result"
             description="One thing you did well, one thing to fix, then a quick rewrite to fix it."
             actions={<span className="pill">Guest preview</span>}
@@ -972,7 +970,6 @@ function GuestRetest({
         </header>
         <main tabIndex={-1} id="main" className="app-content max-w-2xl">
           <PageHeader
-            eyebrow="Deliberate retest"
             title="Now argue it again"
             description={`You repaired your ${weaknessLabel.toLowerCase()} move. Try it against a different objection.`}
             actions={<span className="pill">Guest retest</span>}
@@ -1109,7 +1106,6 @@ function GuestDone({
         </header>
         <main tabIndex={-1} id="main" className="app-content max-w-2xl">
           <PageHeader
-            eyebrow="Practice complete"
             title="One rep, fully closed"
             description="Debate, repair, retest — your practice was saved on this device."
             actions={<span className="pill">Guest mode</span>}

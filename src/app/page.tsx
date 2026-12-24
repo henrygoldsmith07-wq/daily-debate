@@ -534,7 +534,6 @@ export default async function DashboardPage() {
     <AppShell>
       <PageViewEvent name="daily_viewed" />
       <PageHeader
-        eyebrow="Daily practice"
         title="Today"
         description={today}
         actions={
