@@ -22,9 +22,14 @@ export default async function LoginPage({
   const initialMode = authModeFromParam(params.mode);
 
   return (
-    <FrontDoor>
+    <FrontDoor caption="That is the whole job. Sign in or create a free account to keep your own repairs.">
       {isDatabaseConfigured() ? (
-        <AuthForm nextPath={nextPath} initialMode={initialMode} />
+        <>
+          <AuthForm nextPath={nextPath} initialMode={initialMode} />
+          <Link href="/" className="login-secondary">
+            Try a guest debate first — no account needed
+          </Link>
+        </>
       ) : (
         <div className="login-unavailable surface-card">
           <h2 className="font-semibold">Sign-in is temporarily unavailable</h2>

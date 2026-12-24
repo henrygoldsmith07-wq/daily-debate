@@ -12,7 +12,7 @@ const SAMPLE_MOTION = "A four-day work week should become the standard full-time
  * arrives from a reset email still recognises the product. The child is the
  * single job of that screen and stays the primary action in the right column.
  */
-export default function FrontDoor({ children }: { children: ReactNode }) {
+export default function FrontDoor({ children, caption }: { children: ReactNode; caption?: string }) {
   return (
     <main className="login-door">
       <div className="login-margin">
@@ -39,7 +39,9 @@ export default function FrontDoor({ children }: { children: ReactNode }) {
               &ldquo;A four-day week should be standard <mark>because a 32-hour schedule held output steady while sick days fell in the Iceland trials</mark>.&rdquo;
             </blockquote>
           </div>
-          <p className="login-repair-caption">That is the whole job. Sign in to keep your own repairs.</p>
+          <p className="login-repair-caption">
+            {caption ?? "That is the whole job. Sign in to keep your own repairs."}
+          </p>
         </section>
       </div>
 
