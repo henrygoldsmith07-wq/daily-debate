@@ -7,6 +7,8 @@ import AcceptChallengeButton from "@/components/AcceptChallengeButton";
 
 export const dynamic = "force-dynamic";
 
+export const metadata = { title: "Debate challenge" };
+
 interface InviteRow {
   id: string;
   code: string;

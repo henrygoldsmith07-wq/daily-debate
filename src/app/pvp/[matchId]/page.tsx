@@ -5,6 +5,8 @@ import PvpRoom from "@/components/PvpRoom";
 import { loadJudgeValidation } from "@/lib/judgeValidationServer";
 import type { PvpMatch, PvpTurn } from "@/lib/types";
 
+export const metadata = { title: "Player vs Player" };
+
 export default async function PvpMatchPage({ params }: { params: Promise<{ matchId: string }> }) {
   const { matchId } = await params;
   const db = await createClient();

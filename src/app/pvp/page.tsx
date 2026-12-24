@@ -7,6 +7,8 @@ import PvpLobby from "@/components/PvpLobby";
 // not something that can be prerendered at build time.
 export const dynamic = "force-dynamic";
 
+export const metadata = { title: "Player vs Player" };
+
 export default async function PvpLobbyPage() {
   // getTodayTopic never throws — always serves from store or curated fallback.
   const topic = await getTodayTopic();
