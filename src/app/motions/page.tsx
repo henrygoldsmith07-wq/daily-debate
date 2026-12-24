@@ -39,7 +39,6 @@ export default async function PastMotionsPage({ searchParams }: { searchParams: 
   return (
     <AppShell width="narrow">
       <PageHeader
-        eyebrow="Practice"
         title="Past motions"
         description={`The last ${PAST_MOTION_DAYS} daily motions. Today's is on Today.`}
       />

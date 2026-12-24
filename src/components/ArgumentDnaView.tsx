@@ -217,7 +217,6 @@ export default function ArgumentDnaView({ model, focus }: { model: ArgumentDnaMo
   return (
     <div className="dna-page">
       <PageHeader
-        eyebrow="Persistent reasoning profile"
         title="Argument DNA"
         description="Every debate adds another layer to the map — what holds, what gets dropped, and how your moves change when the pressure is on."
         actions={

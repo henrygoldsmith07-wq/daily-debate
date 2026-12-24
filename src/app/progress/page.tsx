@@ -139,7 +139,6 @@ export default async function ProgressPage() {
     return (
       <AppShell width="narrow">
         <PageHeader
-          eyebrow="Your argument skills"
           title="Progress temporarily unavailable"
           description="Your saved debates are safe, but the coaching ledger could not be read right now. No zero or reset progress is being inferred."
         />
@@ -282,7 +281,6 @@ export default async function ProgressPage() {
     <AppShell width="narrow">
       <PageViewEvent name="progress_viewed" />
       <PageHeader
-        eyebrow="Your argument skills"
         title="Progress"
         description={progressDescription}
       />
