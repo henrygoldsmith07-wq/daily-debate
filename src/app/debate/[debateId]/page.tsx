@@ -14,6 +14,8 @@ import { detectRecurrence, type RecurrenceAlert } from "@/lib/recurrenceAlert";
 import type { ChainKind } from "@/lib/loopChain";
 import { performanceScoreForTurns } from "@/lib/gamification";
 
+export const metadata = { title: "Your debate" };
+
 export default async function DebatePage({ params }: { params: Promise<{ debateId: string }> }) {
   const { debateId } = await params;
   const db = await createClient();

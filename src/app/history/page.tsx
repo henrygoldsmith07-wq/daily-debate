@@ -22,6 +22,8 @@ import { historyLoopMap, type HistoryLoopState } from "@/lib/historyLoop";
 
 export const dynamic = "force-dynamic";
 
+export const metadata = { title: "History" };
+
 const HISTORY_LIMIT = 50;
 
 function formatDate(iso: string | null, timeZone: string): string {
