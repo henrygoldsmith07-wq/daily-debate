@@ -262,6 +262,17 @@ export default async function SchoolsPage() {
                 The AI judge has not passed its quality gates yet, so results are labelled practice feedback, not
                 scores or ratings of ability. Skill trends are early and unvalidated.
               </p>
+              <p>
+                The evidence is public:{" "}
+                <Link href="/benchmark" className="underline underline-offset-2 hover:text-ink2">
+                  the judge benchmark
+                </Link>{" "}
+                and{" "}
+                <Link href="/research" className="underline underline-offset-2 hover:text-ink2">
+                  how the judges are validated
+                </Link>
+                .
+              </p>
             </article>
           </div>
         </section>
