@@ -4,12 +4,16 @@ import PageHeader from "@/components/PageHeader";
 import { loadPublicCorpusMetrics } from "@/lib/publicCorpusMetrics";
 import { loadJudgeValidation } from "@/lib/judgeValidationServer";
 import { allowsCompetitiveClaims, type SurfaceId, type SurfaceValidation } from "@/lib/judgeValidation";
+import { sharePreview } from "@/lib/sharePreview";
 
 export const dynamic = "force-dynamic";
 
+const METRICS_DESCRIPTION = "Published evaluation metrics for Daily Debate's human-rated debate corpus.";
+
 export const metadata = {
   title: "Corpus metrics",
-  description: "Published evaluation metrics for Daily Debate's human-rated debate corpus.",
+  description: METRICS_DESCRIPTION,
+  ...sharePreview("Corpus metrics · Daily Debate", METRICS_DESCRIPTION, "/metrics"),
 };
 
 function fmt(g: { estimate: number | null; ciLower: number | null; ciUpper: number | null; n: number; state: string }): string {

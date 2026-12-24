@@ -3,11 +3,15 @@ import AppShell from "@/components/AppShell";
 import PageHeader from "@/components/PageHeader";
 import { EVIDENCE_CLASS_LABELS } from "@/lib/argGraph";
 import { experimentalSurfacesEnabled } from "@/lib/featureFlags";
+import { sharePreview } from "@/lib/sharePreview";
+
+const RESEARCH_DESCRIPTION =
+  "How Daily Debate validates its judges: the human-rated corpus, published metrics, and how to rate debates yourself.";
 
 export const metadata = {
   title: "Trust & research",
-  description:
-    "How Daily Debate validates its judges: the human-rated corpus, published metrics, and how to rate debates yourself.",
+  description: RESEARCH_DESCRIPTION,
+  ...sharePreview("Trust & research · Daily Debate", RESEARCH_DESCRIPTION, "/research"),
 };
 
 const DESTINATIONS = [
