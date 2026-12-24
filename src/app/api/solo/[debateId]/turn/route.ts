@@ -221,19 +221,29 @@ async function streamTurn(request: Request, context: RouteContext): Promise<Resp
 }
 
 async function handleTurn(request: Request, { params }: RouteContext, stream: TurnStreamHooks | null) {
-  // Secondary network-abuse ceiling. Authenticated users get their own tighter
-  // bucket below so people sharing school/home/work NATs do not throttle each other.
-  const ipLimited = await checkRateLimit(request, { name: "solo-turn-ip", limit: 120, windowMs: 60_000, failClosed: true });
-  if (ipLimited) return ipLimited;
-
   const { debateId } = await params;
   const db = await createClient();
-  const {
-    data: { user },
-  } = await db.auth.getUser();
+  // The IP ceiling and the session read are independent: one round-trip
+  // instead of two before the opponent can start. Authenticated users get
+  // their own tighter bucket below so people sharing school/home/work NATs
+  // do not throttle each other.
+  const [ipLimited, { data: { user } }] = await Promise.all([
+    checkRateLimit(request, { name: "solo-turn-ip", limit: 120, windowMs: 60_000, failClosed: true }),
+    db.auth.getUser(),
+  ]);
+  if (ipLimited) return ipLimited;
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  const userLimit = await checkRateLimitKey(user.id, { name: "solo-turn-user", limit: 30, windowMs: 60_000, failClosed: true });
+  // The per-user ceiling and the debate read are independent: one round-trip.
+  const [userLimit, { data: debate, error: debateError }] = await Promise.all([
+    checkRateLimitKey(user.id, { name: "solo-turn-user", limit: 30, windowMs: 60_000, failClosed: true }),
+    db
+      .from("solo_debates")
+      .select("*")
+      .eq("id", debateId)
+      .eq("user_id", user.id)
+      .single(),
+  ]);
   if (!userLimit.ok) {
     return NextResponse.json(
       { error: "Too many turn submissions. Please wait a moment and try again." },
@@ -273,27 +283,23 @@ async function handleTurn(request: Request, { params }: RouteContext, stream: Tu
     );
   }
 
-  const { data: debate, error: debateError } = await db
-    .from("solo_debates")
-    .select("*")
-    .eq("id", debateId)
-    .eq("user_id", user.id)
-    .single();
   if (debateError || !debate) return NextResponse.json({ error: "Debate not found." }, { status: 404 });
   if (debate.status !== "active") return NextResponse.json({ error: "Debate already completed." }, { status: 409 });
 
-  const { data: topic, error: topicError } = await db
-    .from("daily_topics")
-    .select("*")
-    .eq("id", debate.topic_id)
-    .single();
+  // Topic and turns are independent reads: one round-trip instead of two.
+  const [{ data: topic, error: topicError }, { data: turns, error: turnsError }] = await Promise.all([
+    db
+      .from("daily_topics")
+      .select("*")
+      .eq("id", debate.topic_id)
+      .single(),
+    db
+      .from("solo_debate_turns")
+      .select("*")
+      .eq("debate_id", debateId)
+      .order("round_number", { ascending: true }),
+  ]);
   if (topicError || !topic) return NextResponse.json({ error: "Topic not found." }, { status: 404 });
-
-  const { data: turns, error: turnsError } = await db
-    .from("solo_debate_turns")
-    .select("*")
-    .eq("debate_id", debateId)
-    .order("round_number", { ascending: true });
   if (turnsError || !turns || turns.length === 0) {
     return NextResponse.json({ error: "Debate has no turns." }, { status: 500 });
   }
