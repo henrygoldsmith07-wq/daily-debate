@@ -198,6 +198,37 @@ export default async function SchoolsPage() {
           </ol>
         </section>
 
+        <section className="schools-section" aria-labelledby="schools-lesson">
+          <h2 id="schools-lesson">Run it in your next lesson</h2>
+          <ol className="schools-steps">
+            <li>
+              <h3>0–2 min · Put the motion in front of the class</h3>
+              <p>
+                Project Today&apos;s board above, or read the motion aloud. Students pick a side or let the app pick
+                for them.
+              </p>
+            </li>
+            <li>
+              <h3>2–6 min · Three rounds on their own device</h3>
+              <p>
+                Students open this site on a phone, tablet or laptop and answer in a few sentences. No accounts, no
+                setup.
+              </p>
+            </li>
+            <li>
+              <h3>6–8 min · Pairs compare the one move to fix</h3>
+              <p>
+                Each result names one thing the student did well and one weakness to repair. Pairs read each
+                other&apos;s and say what they would change.
+              </p>
+            </li>
+            <li>
+              <h3>8–10 min · Two volunteers read their repaired move</h3>
+              <p>The class hears what changed in the rewrite — the same move, with the reasoning made visible.</p>
+            </li>
+          </ol>
+        </section>
+
         <section className="schools-section" aria-labelledby="schools-get">
           <h2 id="schools-get">What students get</h2>
           <div className="schools-grid">
