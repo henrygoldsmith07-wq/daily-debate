@@ -1,9 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { sharePreview } from "@/lib/sharePreview";
+
+const TERMS_DESCRIPTION = "Terms of use for Daily Debate.";
 
 export const metadata: Metadata = {
   title: "Terms",
-  description: "Terms of use for Daily Debate.",
+  description: TERMS_DESCRIPTION,
+  ...sharePreview("Terms · Daily Debate", TERMS_DESCRIPTION, "/terms"),
 };
 
 export default function TermsPage() {

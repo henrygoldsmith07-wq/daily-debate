@@ -6,6 +6,7 @@ import { isDatabaseConfigured } from "@/lib/backend/env";
 import { SPRINT_ESTIMATE_MINUTES, SPRINT_ROUNDS } from "@/lib/sprint";
 import { SKILL_DIMENSIONS, SKILL_ORDER } from "@/lib/skillTaxonomy";
 import { siteOrigin } from "@/lib/siteOrigin";
+import { sharePreview } from "@/lib/sharePreview";
 import SchoolEnquiryForm from "@/components/SchoolEnquiryForm";
 import CopyMotionButton from "@/components/CopyMotionButton";
 import LegalLinks from "@/components/LegalLinks";
@@ -19,10 +20,14 @@ import LegalLinks from "@/components/LegalLinks";
 
 export const dynamic = "force-dynamic";
 
+const SCHOOLS_TITLE = "For schools and debate clubs";
+const SCHOOLS_DESCRIPTION = `A ${SPRINT_ESTIMATE_MINUTES}-minute daily reasoning starter for a class or debate club: one motion, ${SPRINT_ROUNDS} rounds against an AI opponent, one weakness to fix, and a later debate that checks the fix stuck. Free to try, no account needed.`;
+
 export const metadata: Metadata = {
-  title: "For schools and debate clubs",
-  description: `A ${SPRINT_ESTIMATE_MINUTES}-minute daily reasoning starter for a class or debate club: one motion, ${SPRINT_ROUNDS} rounds against an AI opponent, one weakness to fix, and a later debate that checks the fix stuck. Free to try, no account needed.`,
+  title: SCHOOLS_TITLE,
+  description: SCHOOLS_DESCRIPTION,
   alternates: { canonical: "/schools" },
+  ...sharePreview(`${SCHOOLS_TITLE} · Daily Debate`, SCHOOLS_DESCRIPTION, "/schools"),
 };
 
 // The FAQ is rendered on the page and reused verbatim in the FAQPage
@@ -75,7 +80,7 @@ export default async function SchoolsPage() {
       applicationCategory: "EducationalApplication",
       operatingSystem: "Web browser",
       url: `${origin}/schools`,
-      description: `A ${SPRINT_ESTIMATE_MINUTES}-minute daily reasoning starter for a class or debate club: one motion, ${SPRINT_ROUNDS} rounds against an AI opponent, one weakness to fix, and a later debate that checks the fix stuck.`,
+      description: SCHOOLS_DESCRIPTION,
       offers: { "@type": "Offer", price: "0", priceCurrency: "GBP" },
     },
   ];

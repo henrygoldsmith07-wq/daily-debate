@@ -4,13 +4,17 @@ import PageHeader from "@/components/PageHeader";
 import ExploreCard from "@/components/ExploreCard";
 import { getCurrentUser } from "@/lib/currentViewer";
 import { listExplore } from "@/lib/explore";
+import { sharePreview } from "@/lib/sharePreview";
 
 export const dynamic = "force-dynamic";
 
+const EXPLORE_DESCRIPTION =
+  "Finished debates their debaters chose to share. Read both sides, then vote on who argued better.";
+
 export const metadata = {
   title: "Explore",
-  description:
-    "Finished debates their debaters chose to share. Read both sides, then vote on who argued better.",
+  description: EXPLORE_DESCRIPTION,
+  ...sharePreview("Explore debates · Daily Debate", EXPLORE_DESCRIPTION, "/explore"),
 };
 
 export default async function ExplorePage() {
