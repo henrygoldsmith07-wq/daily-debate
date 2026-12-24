@@ -6,13 +6,17 @@ import { runAllProbesOffline } from "@/lib/judgeInvariance";
 import { dailyDebateEvaluation } from "@/lib/debateEvaluation";
 import { syntheticEvalCorpus, systemVerdictsTrackingHumans } from "@/lib/evalFixtures";
 import { TRANSCRIPTS } from "@/lib/benchmark.fixtures";
+import { sharePreview } from "@/lib/sharePreview";
 
 export const dynamic = "force-dynamic";
 
+const BENCHMARK_DESCRIPTION =
+  "How Daily Debate's AI judges score against the human-rated corpus and offline probes, with provenance labels on every number.";
+
 export const metadata = {
   title: "Judge benchmark",
-  description:
-    "How Daily Debate's AI judges score against the human-rated corpus and offline probes, with provenance labels on every number.",
+  description: BENCHMARK_DESCRIPTION,
+  ...sharePreview("Judge benchmark · Daily Debate", BENCHMARK_DESCRIPTION, "/benchmark"),
 };
 
 function meanPearson(report: ReturnType<typeof dailyDebateEvaluation>): string {

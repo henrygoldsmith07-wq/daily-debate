@@ -19,7 +19,7 @@ vi.mock("@/lib/explore", () => ({
   listExplore: async () => state.items,
 }));
 
-import ExplorePage from "./page";
+import ExplorePage, { metadata as exploreMetadata } from "./page";
 
 function item(id: string) {
   return {
@@ -61,5 +61,11 @@ describe("explore page", () => {
     const html = renderToStaticMarkup(await ExplorePage());
     expect(html).toContain('data-testid="explore-feed"');
     expect(html).not.toContain('data-testid="explore-your-turn"');
+  });
+
+  it("gives the Explore feed its own link preview", () => {
+    expect(exploreMetadata.openGraph.title).toBe("Explore debates · Daily Debate");
+    expect(exploreMetadata.openGraph.description).toContain("Finished debates their debaters chose to share");
+    expect(exploreMetadata.openGraph.url).toBe("/explore");
   });
 });

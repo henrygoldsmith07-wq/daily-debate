@@ -2,10 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { createClient } from "@/lib/backend/server";
 import AccountDataControls from "@/components/AccountDataControls";
+import { sharePreview } from "@/lib/sharePreview";
+
+const PRIVACY_DESCRIPTION =
+  "What Daily Debate stores, who processes it, and how to export or delete your data (UK GDPR).";
 
 export const metadata: Metadata = {
   title: "Privacy",
-  description: "What Daily Debate stores, who processes it, and how to export or delete your data (UK GDPR).",
+  description: PRIVACY_DESCRIPTION,
+  ...sharePreview("Privacy · Daily Debate", PRIVACY_DESCRIPTION, "/privacy"),
 };
 
 export const dynamic = "force-dynamic";

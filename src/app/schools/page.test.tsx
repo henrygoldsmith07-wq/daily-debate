@@ -19,7 +19,7 @@ vi.mock("@/lib/dailyTopic", () => ({
   }),
 }));
 
-import SchoolsPage from "./page";
+import SchoolsPage, { metadata } from "./page";
 
 async function render(): Promise<string> {
   return renderToStaticMarkup(await SchoolsPage());
@@ -98,5 +98,12 @@ describe("schools and clubs page", () => {
   it("offers a colleague-share mailto link that opens a draft and sends nothing itself", async () => {
     const html = await render();
     expect(html).toContain('href="mailto:?subject=Daily%20Debate%20for%20schools%20and%20debate%20clubs');
+  });
+
+  it("gives a shared schools link its own preview instead of the home tagline", () => {
+    expect(metadata.openGraph?.title).toBe("For schools and debate clubs · Daily Debate");
+    expect(String(metadata.openGraph?.description)).toContain("daily reasoning starter for a class or debate club");
+    expect(metadata.openGraph?.url).toBe("/schools");
+    expect(metadata.twitter?.title).toBe("For schools and debate clubs · Daily Debate");
   });
 });
