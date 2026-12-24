@@ -32,7 +32,13 @@ export default async function ArgumentDnaPage() {
     );
   }
 
-  const model = await buildArgumentDnaForUser(user.id);
+  // The DNA model and the coaching context are independent reads: one
+  // round-trip instead of two. A failed coaching read still renders the page
+  // with no focus, exactly as the try/catch did before.
+  const [model, context] = await Promise.all([
+    buildArgumentDnaForUser(user.id),
+    loadCoachingContext(user.id).catch(() => null),
+  ]);
   // The current deliberate-practice focus, from the shared coaching loop —
   // one source of truth for "what am I training", never a second selector.
   //
@@ -41,19 +47,20 @@ export default async function ArgumentDnaPage() {
   // focus, so naming the skill under silent test would cue the very behaviour
   // the retest is meant to measure (retestDisclosure.ts).
   let focus: string | null = null;
-  try {
-    const context = await loadCoachingContext(user.id);
-    const goal = buildCoachingGoal(
-      context.ledger?.points ?? [],
-      null,
-      context.drillOutcomes,
-      skillsUnderTest(context.pendingRetests),
-      context.reRepairDimensions,
-      context.repairedDimensions,
-    );
-    focus = goal?.dimension ? (DIMENSION_LABELS[goal.dimension] ?? goal.dimension) : null;
-  } catch {
-    focus = null;
+  if (context) {
+    try {
+      const goal = buildCoachingGoal(
+        context.ledger?.points ?? [],
+        null,
+        context.drillOutcomes,
+        skillsUnderTest(context.pendingRetests),
+        context.reRepairDimensions,
+        context.repairedDimensions,
+      );
+      focus = goal?.dimension ? (DIMENSION_LABELS[goal.dimension] ?? goal.dimension) : null;
+    } catch {
+      focus = null;
+    }
   }
   return (
     <AppShell width="wide">

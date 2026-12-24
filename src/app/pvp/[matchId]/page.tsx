@@ -16,20 +16,20 @@ export default async function PvpMatchPage({ params }: { params: Promise<{ match
   const { data: match } = await db.from("pvp_matches").select("*").eq("id", matchId).single();
   if (!match || (match.player_a !== user.id && match.player_b !== user.id)) notFound();
 
-  const { data: topic } = await db.from("daily_topics").select("*").eq("id", match.topic_id).single();
-  if (!topic) notFound();
-
-  const { data: turns } = await db
-    .from("pvp_turns")
-    .select("*")
-    .eq("match_id", matchId)
-    .order("round_number", { ascending: true })
-    .order("created_at", { ascending: true });
-
-  const [{ data: playerAProfile }, { data: playerBProfile }] = await Promise.all([
+  // Topic, turns and both player names are independent reads: one round-trip
+  // instead of three sequential ones.
+  const [{ data: topic }, { data: turns }, { data: playerAProfile }, { data: playerBProfile }] = await Promise.all([
+    db.from("daily_topics").select("*").eq("id", match.topic_id).single(),
+    db
+      .from("pvp_turns")
+      .select("*")
+      .eq("match_id", matchId)
+      .order("round_number", { ascending: true })
+      .order("created_at", { ascending: true }),
     db.from("profiles").select("id, username").eq("id", match.player_a).single(),
     db.from("profiles").select("id, username").eq("id", match.player_b).single(),
   ]);
+  if (!topic) notFound();
 
   // Judge-validation state for the verdict surface, so the result screen can
   // label this match's outcome as what it actually is. The verdict judge has

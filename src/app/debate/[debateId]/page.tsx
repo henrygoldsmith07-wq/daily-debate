@@ -35,14 +35,16 @@ export default async function DebatePage({ params }: { params: Promise<{ debateI
     .single();
   if (!debate) notFound();
 
-  const { data: topic } = await db.from("daily_topics").select("*").eq("id", debate.topic_id).single();
+  // Topic and turns are independent reads: one round-trip instead of two.
+  const [{ data: topic }, { data: turns }] = await Promise.all([
+    db.from("daily_topics").select("*").eq("id", debate.topic_id).single(),
+    db
+      .from("solo_debate_turns")
+      .select("*")
+      .eq("debate_id", debateId)
+      .order("round_number", { ascending: true }),
+  ]);
   if (!topic) notFound();
-
-  const { data: turns } = await db
-    .from("solo_debate_turns")
-    .select("*")
-    .eq("debate_id", debateId)
-    .order("round_number", { ascending: true });
 
   // Replay: a finished debate is revisited often, so rebuild the same
   // result story server-side (one strength, one weakness, repair status)

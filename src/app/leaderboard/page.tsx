@@ -16,21 +16,28 @@ export default async function LeaderboardPage() {
   const db = await createClient();
   const user = await getCurrentUser();
 
-  const { data: profiles } = await db
-    .from("profiles")
-    .select("id, username, total_points, level, current_streak")
-    .order("total_points", { ascending: false })
-    .limit(50);
-
-  const ratings = user ? await getFactorRatings(db, user.id) : null;
+  // The table, the signed-in player's ratings and their own summary are
+  // independent reads: one round-trip instead of three sequential ones.
+  const [{ data: profiles }, ratings, mine] = await Promise.all([
+    db
+      .from("profiles")
+      .select("id, username, total_points, level, current_streak")
+      .order("total_points", { ascending: false })
+      .limit(50),
+    user ? getFactorRatings(db, user.id) : Promise.resolve(null),
+    user ? getProfileSummary(user.id) : Promise.resolve(null),
+  ]);
   const list = profiles ?? [];
 
   // Absolute rank for the signed-in player, even when they sit outside the
-  // top 50 shown in the table.
+  // top 50 shown in the table. Inside the table the row's own position is
+  // the rank; outside it, one count query gives the absolute position.
   let yourRank: number | null = null;
-  if (user) {
-    const mine = await getProfileSummary(user.id);
-    if (mine) {
+  if (user && mine) {
+    const tableIndex = list.findIndex((profile) => profile.id === user.id);
+    if (tableIndex >= 0) {
+      yourRank = tableIndex + 1;
+    } else {
       const { count } = await db
         .from("profiles")
         .select("id", { count: "exact", head: true })
