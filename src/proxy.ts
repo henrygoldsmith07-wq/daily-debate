@@ -8,6 +8,7 @@ export function proxy(request: NextRequest) {
     pathname.startsWith("/login") ||
     pathname.startsWith("/challenge/") ||
     pathname === "/research" ||
+    pathname === "/schools" ||
     pathname === "/metrics" ||
     pathname === "/benchmark" ||
     pathname === "/s" ||
