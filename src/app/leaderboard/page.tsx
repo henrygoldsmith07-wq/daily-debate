@@ -39,13 +39,18 @@ export default async function LeaderboardPage() {
     }
   }
 
+  const inTable = user ? list.some((profile) => profile.id === user.id) : false;
+
   return (
     <AppShell width="narrow">
       <PageHeader
-        eyebrow="Practice activity"
         title="Points leaderboard"
-        description="Ordered by total training points earned across solo debates and PvP matches. Points reflect participation and practice activity, not validated debating ability."
-        actions={yourRank !== null && <span className="pill tabular">Points position #{yourRank}</span>}
+        description="Points reflect practice activity, not validated debating ability."
+        actions={
+          yourRank !== null && !inTable ? (
+            <span className="tabular text-sm text-ink3">You are #{yourRank}</span>
+          ) : undefined
+        }
       />
       {ratings && <RatingBreakdown ratings={ratings} />}
       {/* Every other table in the app wraps in overflow-x-auto: a wide table

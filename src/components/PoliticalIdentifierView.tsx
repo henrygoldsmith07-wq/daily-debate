@@ -20,7 +20,6 @@ export default function PoliticalIdentifierView({ model }: { model: PoliticalIde
   return (
     <div className="pid-page" data-testid="political-identifier">
       <PageHeader
-        eyebrow="Your stance"
         title="Political identifier"
         description="Where you've stood across daily motions. A pattern of choices, not a measure of your beliefs."
       />

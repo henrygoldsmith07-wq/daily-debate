@@ -109,7 +109,7 @@ export default async function HistoryPage() {
   if (loadError) {
     return (
       <AppShell width="narrow">
-        <PageHeader eyebrow="Your practice" title="History" description="Your solo and PvP debate records" />
+        <PageHeader title="History" />
         <div className="surface-card p-5" role="alert">
           <p className="text-sm font-semibold text-[var(--bad)]">History could not be loaded</p>
           <p className="mt-1 text-sm text-ink3">
@@ -131,17 +131,7 @@ export default async function HistoryPage() {
 
   return (
     <AppShell width="narrow">
-      <PageHeader
-        eyebrow="Your record"
-        title="Your debates"
-        description={`Latest debates, newest first. Up to ${HISTORY_LIMIT} solo and ${HISTORY_LIMIT} PvP records are shown.`}
-        actions={
-          <>
-            <span className="pill tabular">{soloDebates.length} solo shown</span>
-            <span className="pill tabular">{pvpMatches.length} PvP shown</span>
-          </>
-        }
-      />
+      <PageHeader title="Your debates" />
 
       <PracticeCalendar grid={calendar} />
       <LoopChainPanel chain={loopChain} />

@@ -19,7 +19,6 @@ function Unavailable() {
   return (
     <AppShell width="narrow">
       <PageHeader
-        eyebrow="Your stance"
         title="Political identifier"
         description="Where you've stood across daily motions."
       />
