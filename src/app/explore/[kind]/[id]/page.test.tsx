@@ -33,7 +33,7 @@ vi.mock("@/lib/explore", () => ({
   }),
 }));
 
-import ExploreDebatePage from "./page";
+import ExploreDebatePage, { generateMetadata } from "./page";
 
 const params = Promise.resolve({ kind: "solo", id: "2f1c6f4e-8d2a-4b8e-9c1a-0d6c3f8e5b21" });
 
@@ -52,5 +52,10 @@ describe("explore debate page", () => {
     const html = renderToStaticMarkup(await ExploreDebatePage({ params }));
     expect(html).toContain('data-testid="explore-transcript"');
     expect(html).not.toContain('data-testid="explore-your-turn"');
+  });
+
+  it("names the motion once in the tab title, leaving the app suffix to the layout", async () => {
+    const meta = await generateMetadata({ params });
+    expect(meta.title).toBe("Should the voting age be lowered to sixteen?");
   });
 });

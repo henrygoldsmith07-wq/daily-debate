@@ -22,7 +22,9 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
     : "One motion a day, one weakness to fix. About four minutes.";
   const image = card ? `/api/share-image?${shareQuery(card)}` : "/api/share-image";
   return {
-    title,
+    // The layout template appends " · Daily Debate"; an absolute title keeps
+    // the tab from reading "Daily Debate #12 · Daily Debate".
+    title: { absolute: title },
     description,
     openGraph: { title, description, images: [{ url: image, width: 1200, height: 630 }] },
     twitter: { card: "summary_large_image", title, description, images: [image] },

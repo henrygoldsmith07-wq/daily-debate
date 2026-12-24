@@ -8,7 +8,7 @@ import { loadPoliticalIdentifier } from "@/lib/politicalIdentifierServer";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Political identifier · Daily Debate",
+  title: "Political identifier",
   description: "Where you've stood on daily motions, as a pattern of choices — not a measure of belief.",
   // The signed-out view is an auth wall; keep the URL out of indexes.
   robots: { index: false, follow: false },
