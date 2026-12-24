@@ -37,6 +37,7 @@ import { experimentalSurfacesEnabled } from "@/lib/featureFlags";
 import { guestAccountBenefits } from "@/lib/guestAccountBenefits";
 import { SIGN_UP_PATH } from "@/lib/authRedirect";
 import ThinkingIndicator from "./ThinkingIndicator";
+import PublicFooter from "./PublicFooter";
 import { OPPONENT_PERSONA_LIST, type OpponentPersonaId } from "@/lib/opponentPersona";
 import {
   buildLiveGuestMotion,
@@ -376,6 +377,7 @@ function GuestHome({
               </p>
             </details>
         </main>
+        <PublicFooter />
       </div>
     </div>
   );

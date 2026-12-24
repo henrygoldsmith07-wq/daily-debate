@@ -54,6 +54,15 @@ describe("GuestArena first visit", () => {
     expect(html).toContain("No account needed. No timer");
   });
 
+  it("gives the guest home a public footer with the legal routes and the schools link", () => {
+    const html = renderAtStage(null);
+    expect(html).toContain('data-testid="public-footer"');
+    expect(html).toContain('href="/schools"');
+    expect(html).toContain("For schools and clubs");
+    expect(html).toContain('href="/privacy"');
+    expect(html).toContain('href="/terms"');
+  });
+
   it("does not advertise parked PvP on the guest home when the flag is off", () => {
     delete process.env[FLAG];
     const html = renderAtStage(null);

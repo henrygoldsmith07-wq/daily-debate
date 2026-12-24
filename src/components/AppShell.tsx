@@ -5,6 +5,7 @@ import SideNav from "./SideNav";
 import MobileNav from "./MobileNav";
 import ReaderPreferences from "./ReaderPreferences";
 import LegalLinks from "./LegalLinks";
+import PublicFooter from "./PublicFooter";
 import { getCurrentUser, getProfileSummary } from "@/lib/currentViewer";
 import UiIcon from "@/components/UiIcon";
 
@@ -109,6 +110,7 @@ export default async function AppShell({
           <main tabIndex={-1} id="main" className={contentClass}>
             {children}
           </main>
+          <PublicFooter />
         </div>
       </div>
     );
