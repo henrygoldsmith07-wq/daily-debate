@@ -40,13 +40,32 @@ export default async function ExplorePage() {
             Finish a debate and choose &ldquo;Publish to Explore&rdquo; on its result, or play someone in{" "}
             <Link href="/pvp" className="underline">Player vs Player</Link> and both agree to share it.
           </p>
+          <Link href="/" className="btn btn-primary mt-4 inline-block px-4 py-3 text-sm">
+            Try today&apos;s motion <span aria-hidden="true">→</span>
+          </Link>
+          <p className="mt-2 text-xs text-ink3">
+            Three rounds against an AI opponent, about four minutes. No account needed to try it.
+          </p>
         </section>
       ) : (
-        <div className="explore-feed" data-testid="explore-feed">
-          {items.map((item) => (
-            <ExploreCard key={`${item.kind}-${item.id}`} item={item} signedIn={Boolean(user)} />
-          ))}
-        </div>
+        <>
+          <div className="explore-feed" data-testid="explore-feed">
+            {items.map((item) => (
+              <ExploreCard key={`${item.kind}-${item.id}`} item={item} signedIn={Boolean(user)} />
+            ))}
+          </div>
+          {!user ? (
+            <section className="surface-card mt-5 p-5" aria-labelledby="explore-your-turn" data-testid="explore-your-turn">
+              <h2 id="explore-your-turn" className="text-lg font-semibold">Your turn</h2>
+              <p className="mt-2 text-sm text-ink2">
+                Three rounds against an AI opponent, about four minutes. No account needed to try it.
+              </p>
+              <Link href="/" className="btn btn-primary mt-4 inline-block px-4 py-3 text-sm">
+                Try today&apos;s motion <span aria-hidden="true">→</span>
+              </Link>
+            </section>
+          ) : null}
+        </>
       )}
     </AppShell>
   );
