@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: { params: Promise<{ kind: str
   if (!debate) return {};
   const description = `${debate.for.name} for, ${debate.against.name} against. Read both sides and vote on who argued better.`;
   return {
-    title: `${debate.topicTitle} · Daily Debate`,
+    title: debate.topicTitle,
     description,
     openGraph: { title: debate.topicTitle, description },
   };
