@@ -265,14 +265,25 @@ export const GUEST_MOTIONS: readonly GuestMotion[] = [
   },
 ] as const;
 
+function isRealDayKey(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const time = Date.parse(`${value}T00:00:00Z`);
+  // Date.parse rolls non-existent days forward (2026-02-30 -> 2026-03-02) and
+  // returns NaN for impossible months, which would index the array to
+  // undefined. Round-trip so a malformed key falls back instead of guessing.
+  return Number.isFinite(time) && new Date(time).toISOString().slice(0, 10) === value;
+}
+
 /**
  * The motion shown on `dayIso` (any `YYYY-MM-DD` string).
  *
  * Deterministic by UTC day so every visitor sees the same motion on the same
  * day - no random rotation, no server state, nothing to cache or pay for.
+ * A malformed or non-existent day falls back to today's UTC day, so the
+ * function always returns a real motion.
  */
 export function guestMotionForDay(dayIso: string): GuestMotion {
-  const day = /^\d{4}-\d{2}-\d{2}$/.test(dayIso) ? dayIso : new Date().toISOString().slice(0, 10);
+  const day = isRealDayKey(dayIso) ? dayIso : new Date().toISOString().slice(0, 10);
   const offset = Math.floor(Date.parse(`${day}T00:00:00Z`) / 86_400_000);
   const index = ((offset % GUEST_MOTIONS.length) + GUEST_MOTIONS.length) % GUEST_MOTIONS.length;
   return GUEST_MOTIONS[index];
