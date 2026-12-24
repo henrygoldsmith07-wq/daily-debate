@@ -7,6 +7,7 @@ import { SPRINT_ESTIMATE_MINUTES, SPRINT_ROUNDS } from "@/lib/sprint";
 import { SKILL_DIMENSIONS, SKILL_ORDER } from "@/lib/skillTaxonomy";
 import { siteOrigin } from "@/lib/siteOrigin";
 import SchoolEnquiryForm from "@/components/SchoolEnquiryForm";
+import CopyMotionButton from "@/components/CopyMotionButton";
 import LegalLinks from "@/components/LegalLinks";
 
 // The buyer-facing page for schools and debate clubs. Every claim here is
@@ -166,9 +167,12 @@ export default async function SchoolsPage() {
               </span>
             </li>
           </ol>
-          <Link href="/" className="schools-board-cta">
-            Start today&apos;s debate <span aria-hidden="true">→</span>
-          </Link>
+          <div className="schools-board-actions">
+            <Link href="/" className="schools-board-cta">
+              Start today&apos;s debate <span aria-hidden="true">→</span>
+            </Link>
+            <CopyMotionButton motion={topic.title} />
+          </div>
         </section>
 
         <section className="schools-section" aria-labelledby="schools-how">
