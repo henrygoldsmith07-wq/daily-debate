@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { authModeFromParam, safeReturnPath, SIGN_UP_PATH } from "./authRedirect";
+import { authModeFromParam, loginHref, safeReturnPath, SIGN_UP_PATH } from "./authRedirect";
 
 describe("safeReturnPath", () => {
   it.each([
@@ -18,6 +18,24 @@ describe("safeReturnPath", () => {
     "/login?next=/history",
   ])("rejects unsafe return target %s", (value) => {
     expect(safeReturnPath(value)).toBe("/");
+  });
+});
+
+describe("loginHref", () => {
+  it("carries the page to return to and the reason the login page explains", () => {
+    expect(loginHref("/challenge/abc234", { reason: "sign-in-required" })).toBe(
+      "/login?reason=sign-in-required&next=%2Fchallenge%2Fabc234",
+    );
+  });
+
+  it("keeps a query string in the return path", () => {
+    expect(loginHref("/progress?view=skills", { reason: "sign-in-required" })).toBe(
+      "/login?reason=sign-in-required&next=%2Fprogress%3Fview%3Dskills",
+    );
+  });
+
+  it("omits the reason when none is given", () => {
+    expect(loginHref("/history")).toBe("/login?next=%2Fhistory");
   });
 });
 

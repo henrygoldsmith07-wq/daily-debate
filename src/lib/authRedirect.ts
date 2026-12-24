@@ -26,6 +26,18 @@ export function safeReturnPath(value: unknown, fallback = "/"): string {
  */
 export const SIGN_UP_PATH = "/login?mode=signup";
 
+/**
+ * The login URL for a signed-out visitor who was trying to do something on a
+ * page: carries the page to return to and, when the login page should say why
+ * they were sent there, `reason=sign-in-required`.
+ */
+export function loginHref(nextPath: string, options: { reason?: "sign-in-required" } = {}): string {
+  const params = new URLSearchParams();
+  if (options.reason) params.set("reason", options.reason);
+  params.set("next", nextPath);
+  return `/login?${params.toString()}`;
+}
+
 export type AuthMode = "sign-in" | "sign-up";
 
 /** Read the `?mode=` query value; anything but "signup" opens sign-in. */

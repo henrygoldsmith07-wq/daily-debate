@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import type { ExploreKind, ExploreVotes } from "@/lib/explore";
+import { loginHref } from "@/lib/authRedirect";
 import type { DebateSide } from "@/lib/types";
 
 /**
@@ -85,7 +86,7 @@ export default function ExploreVote({
           </button>
         </div>
       ) : (
-        <Link href={`/login?next=${encodeURIComponent(`/explore/${kind}/${id}`)}`} className="explore-vote-signin">
+        <Link href={loginHref(`/explore/${kind}/${id}`, { reason: "sign-in-required" })} className="explore-vote-signin">
           Sign in to vote and see the split →
         </Link>
       )}
