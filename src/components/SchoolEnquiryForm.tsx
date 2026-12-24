@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, type FormEvent } from "react";
+import Link from "next/link";
 import {
   parseSchoolEnquiry,
   SCHOOL_ENQUIRY_LIMITS,
@@ -11,6 +12,32 @@ import {
 type Status = "idle" | "sending" | "sent" | "error";
 
 const FIELD_ORDER: SchoolEnquiryField[] = ["name", "role", "organisation", "email", "groupSize", "message"];
+
+/**
+ * The confirmation a teacher sees after sending an enquiry. It repeats who
+ * will be replied to, says nothing else was sent, and gives the warmest lead
+ * the next step: trying today's motion while they wait for a reply.
+ */
+export function SchoolEnquirySent({ name, email }: { name: string; email: string }) {
+  return (
+    <div className="surface-card schools-form-card p-5 sm:p-6" role="status" data-testid="school-enquiry-sent">
+      <h3 className="text-base font-semibold">Thanks, {name}.</h3>
+      <p className="mt-2 text-sm leading-6 text-ink2">
+        Your enquiry is saved. We will reply to <strong>{email}</strong>.
+      </p>
+      <p className="mt-2 text-xs leading-5 text-ink3">
+        Nothing else was sent, and we do not use your details for marketing.
+      </p>
+      <p className="mt-3 text-sm leading-6 text-ink2">
+        While you wait,{" "}
+        <Link href="/" className="underline underline-offset-2 hover:text-ink2">
+          try today&apos;s motion
+        </Link>{" "}
+        — no account needed.
+      </p>
+    </div>
+  );
+}
 
 /**
  * School and club enquiry form (migration 055). Validated with the same pure
@@ -88,17 +115,7 @@ export default function SchoolEnquiryForm() {
   }
 
   if (status === "sent" && sent) {
-    return (
-      <div className="surface-card schools-form-card p-5 sm:p-6" role="status" data-testid="school-enquiry-sent">
-        <h3 className="text-base font-semibold">Thanks, {sent.name}.</h3>
-        <p className="mt-2 text-sm leading-6 text-ink2">
-          Your enquiry is saved. We will reply to <strong>{sent.email}</strong>.
-        </p>
-        <p className="mt-2 text-xs leading-5 text-ink3">
-          Nothing else was sent, and we do not use your details for marketing.
-        </p>
-      </div>
-    );
+    return <SchoolEnquirySent name={sent.name} email={sent.email} />;
   }
 
   const sending = status === "sending";

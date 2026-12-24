@@ -1125,6 +1125,22 @@
 }
 .schools-board-cta:hover { opacity: 0.85; }
 .schools-board-cta:focus-visible { outline: 2px solid var(--board-marker); outline-offset: 3px; }
+.schools-board-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 0.9rem; }
+.schools-board-actions .schools-board-cta { margin-top: 0; }
+.schools-copy { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.6rem; }
+.schools-copy-button {
+  padding: 0.55rem 0.9rem;
+  border: 1px solid var(--board-line);
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--board-ink);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.schools-copy-button:hover { border-color: var(--board-ink); }
+.schools-copy-button:focus-visible { outline: 2px solid var(--board-marker); outline-offset: 3px; }
+.schools-copy-status { color: var(--board-ink-2); font-size: 0.78rem; }
 
 .schools-section { display: flex; flex-direction: column; gap: 1rem; }
 .schools-section > h2 { margin: 0; font-size: 1.35rem; font-weight: 700; letter-spacing: -0.02em; }
@@ -1185,6 +1201,18 @@
   font-size: 0.78rem;
 }
 .schools-footer p { margin: 0; }
+.app-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem 0.5rem;
+  padding: 1.25rem;
+  border-top: 1px solid var(--line);
+  color: var(--ink-3);
+  font-size: 0.78rem;
+}
+.app-footer p { margin: 0; }
 
 @media (max-width: 640px) {
   .schools-main { gap: 2.25rem; padding: 0.25rem 1rem 2.5rem; }

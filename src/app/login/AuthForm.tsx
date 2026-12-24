@@ -124,6 +124,11 @@ export default function AuthForm({
         <input ref={timeZoneRef} type="hidden" name="timeZone" defaultValue="UTC" />
         <input type="hidden" name="guestContext" value={guestLoopJson} />
         {mode === "sign-up" && (
+          <p className="login-form-copy">
+            Free. Your progress, skill scores and history carry over from one day to the next.
+          </p>
+        )}
+        {mode === "sign-up" && (
           <label className="flex flex-col gap-1 text-sm">
             Display name
             <input
@@ -172,18 +177,26 @@ export default function AuthForm({
             maxLength={128}
             enterKeyHint="go"
             autoComplete={mode === "sign-in" ? "current-password" : "new-password"}
+            aria-describedby={mode === "sign-up" ? "password-hint" : undefined}
             value={password}
             onChange={(event) => setPassword(event.target.value)}
             className="rounded border border-[var(--rule)] bg-transparent px-3 py-2 text-sm"
           />
         </label>
+        {mode === "sign-up" && (
+          <p id="password-hint" className="-mt-2 text-xs text-ink3">
+            At least 8 characters.
+          </p>
+        )}
 
-        <Link
-          href="/login/forgot-password"
-          className="text-xs text-ink3 underline-offset-4 hover:underline"
-        >
-          Forgot password?
-        </Link>
+        {mode === "sign-in" && (
+          <Link
+            href="/login/forgot-password"
+            className="text-xs text-ink3 underline-offset-4 hover:underline"
+          >
+            Forgot password?
+          </Link>
+        )}
 
         {state.error && (
           <p role="alert" className="text-sm text-[var(--bad)]">
