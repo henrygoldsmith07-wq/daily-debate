@@ -97,12 +97,23 @@ async function prepare(request: Request): Promise<{ response: Response } | { ctx
 
   // Two bounds, both shared across instances through Postgres and failing
   // CLOSED (a limiter outage means guided practice, never unbounded calls).
-  const perIp = await checkRateLimit(request, {
-    name: "guest-ai-ip",
-    limit: guestLiveIpCallCap(),
-    windowMs: DAY_MS,
-    failClosed: true,
-  });
+  // Both ceilings and today's topic are independent reads: one round-trip
+  // instead of three before the opponent can start.
+  const [perIp, global, topic] = await Promise.all([
+    checkRateLimit(request, {
+      name: "guest-ai-ip",
+      limit: guestLiveIpCallCap(),
+      windowMs: DAY_MS,
+      failClosed: true,
+    }),
+    checkRateLimitKey("all", {
+      name: "guest-ai-global",
+      limit: guestLiveDailyCallCap(),
+      windowMs: DAY_MS,
+      failClosed: true,
+    }),
+    getTodayTopic(),
+  ]);
   if (perIp) {
     return {
       response: fallback(429, "rate_limited", "You've used today's live debates. A guided case is ready instead.", {
@@ -110,17 +121,10 @@ async function prepare(request: Request): Promise<{ response: Response } | { ctx
       }),
     };
   }
-  const global = await checkRateLimitKey("all", {
-    name: "guest-ai-global",
-    limit: guestLiveDailyCallCap(),
-    windowMs: DAY_MS,
-    failClosed: true,
-  });
   if (!global.ok) {
     return { response: fallback(503, "busy", "The live opponent is busy. A guided case is ready instead.") };
   }
 
-  const topic = await getTodayTopic();
   return {
     ctx: {
       side,

@@ -275,8 +275,11 @@ export default async function ProgressPage() {
     })),
   );
 
-  const weeklyLoop = await loadWeeklyLoop(user.id).catch(() => null);
-  const loopChain = await loadLoopChain(user.id).catch(() => []);
+  // Two independent reads: one round-trip instead of two.
+  const [weeklyLoop, loopChain] = await Promise.all([
+    loadWeeklyLoop(user.id).catch(() => null),
+    loadLoopChain(user.id).catch(() => []),
+  ]);
 
   return (
     <AppShell width="narrow">
