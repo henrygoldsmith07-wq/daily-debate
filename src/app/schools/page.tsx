@@ -118,7 +118,7 @@ export default async function SchoolsPage() {
               Ask about using it with a class or club
             </a>
           </div>
-          <p className="schools-hero-note">Free to use. No account needed to try. No card, no ads, no marketing email.</p>
+          <p className="schools-hero-note">Free to use. No account needed to try.</p>
         </section>
 
         <section className="schools-board" aria-labelledby="schools-board-title" data-testid="schools-board">
