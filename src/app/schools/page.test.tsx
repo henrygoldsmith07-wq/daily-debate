@@ -57,6 +57,14 @@ describe("schools and clubs page", () => {
     expect(html).toContain("No ads, no third-party analytics");
   });
 
+  it("links the honest-limits claim to the published benchmark and validation pages", async () => {
+    const html = await render();
+    expect(html).toContain('href="/benchmark"');
+    expect(html).toContain("the judge benchmark");
+    expect(html).toContain('href="/research"');
+    expect(html).toContain("how the judges are validated");
+  });
+
   it("renders the enquiry form with labelled fields when the database is configured", async () => {
     const html = await render();
     expect(html).toContain('data-testid="school-enquiry-form"');
