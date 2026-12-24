@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { createClient } from "@/lib/backend/server";
 import AccountDataControls from "@/components/AccountDataControls";
 
@@ -53,6 +54,11 @@ export default async function PrivacyPage() {
   return (
     <div className="flex flex-1 flex-col bg-[var(--background)]">
       <main tabIndex={-1} id="main" className="mx-auto w-full max-w-2xl px-6 py-12">
+        <p className="mb-4 text-xs text-ink3">
+          <Link href="/" className="underline underline-offset-4 hover:text-ink2">
+            ← Daily Debate
+          </Link>
+        </p>
         <h1 className="text-2xl font-semibold tracking-tight">Privacy</h1>
         <p className="mt-2 text-sm text-ink3">
           Last updated 2026-12-23. This is a UK-GDPR-oriented notice for a small self-hosted service operated from
@@ -78,8 +84,12 @@ export default async function PrivacyPage() {
               reminder sent, its kind (streak or waiting repair), when it was sent and whether it was opened.
             </li>
             <li>
-              <strong>School or club enquiry (optional):</strong> if you send the enquiry form on the schools page, we
-              store the name, role, school or club, email address, group size and message you enter, to reply to you.
+              <strong>School or club enquiry (optional):</strong> if you send the enquiry form on the{" "}
+              <Link href="/schools" className="underline underline-offset-4 hover:text-ink2">
+                schools page
+              </Link>
+              , we store the name, role, school or club, email address, group size and message you enter, to reply to
+              you.
               We do not use it for marketing; reply to our email to have it removed.
             </li>
             <li>
