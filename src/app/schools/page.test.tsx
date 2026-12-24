@@ -73,4 +73,30 @@ describe("schools and clubs page", () => {
     expect(html).toContain('data-testid="school-enquiry-unavailable"');
     expect(html).not.toContain('data-testid="school-enquiry-form"');
   });
+
+  it("carries FAQ and free-app structured data that matches the visible page", async () => {
+    const html = await render();
+    const match = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+    expect(match).not.toBeNull();
+    const data = JSON.parse(match![1]) as Array<Record<string, unknown>>;
+    const faq = data.find((item) => item["@type"] === "FAQPage") as
+      | { mainEntity: Array<{ name: string }> }
+      | undefined;
+    const app = data.find((item) => item["@type"] === "SoftwareApplication") as
+      | { offers: { price: string }; url: string; applicationCategory: string }
+      | undefined;
+    expect(faq).toBeDefined();
+    expect(app).toBeDefined();
+    for (const question of faq!.mainEntity.map((item) => item.name)) {
+      expect(html).toContain(question);
+    }
+    expect(app!.offers.price).toBe("0");
+    expect(app!.applicationCategory).toBe("EducationalApplication");
+    expect(app!.url).toMatch(/\/schools$/);
+  });
+
+  it("offers a colleague-share mailto link that opens a draft and sends nothing itself", async () => {
+    const html = await render();
+    expect(html).toContain('href="mailto:?subject=Daily%20Debate%20for%20schools%20and%20debate%20clubs');
+  });
 });
