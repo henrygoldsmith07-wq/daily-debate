@@ -44,7 +44,6 @@ export default function BenchmarkPage() {
   return (
     <AppShell>
       <PageHeader
-        eyebrow="Benchmark"
         title="Judge benchmark"
         description={
           <>

@@ -10,7 +10,6 @@ export default function RatePage() {
   return (
     <AppShell width="narrow">
       <PageHeader
-        eyebrow="Human evaluation"
         title="Blind-rate a debate"
         description="Your ratings build the human-labelled corpus that judge validity is measured against. Two independent ratings make an item pilot-usable; collection stays open for a third rating so calibration evidence can mature."
       />
