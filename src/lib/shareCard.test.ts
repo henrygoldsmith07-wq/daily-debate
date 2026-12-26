@@ -5,6 +5,7 @@ import {
   guestRoundMark,
   MAX_SHARE_ROUNDS,
   parseShareQuery,
+  shareImageCopy,
   shareQuery,
   shareText,
   soloRoundMarks,
@@ -114,5 +115,30 @@ describe("shareQuery / parseShareQuery", () => {
     expect(parseShareQuery({ s: "f", g: "a".repeat(MAX_SHARE_ROUNDS + 1) })).toBeNull();
     expect(parseShareQuery({ s: "a", g: "ap", n: "-3" })).toEqual({ side: "against", marks: ["answered", "partial"], repaired: false });
     expect(parseShareQuery({ s: "a", g: "", n: "123456" })?.dayNumber).toBeUndefined();
+  });
+});
+
+describe("shareImageCopy", () => {
+  it("names the day, the side and the repair state for a real card", () => {
+    const copy = shareImageCopy({ dayNumber: 12, side: "for", marks: ["answered", "dropped"], repaired: true });
+    expect(copy.heading).toBe("Daily Debate #12");
+    expect(copy.subline).toBe("Argued For");
+    expect(copy.status).toBe("Weakness repaired ✓");
+  });
+
+  it("says practice, not a numbered daily, when the day number is omitted", () => {
+    const copy = shareImageCopy({ side: "against", marks: [], repaired: false });
+    expect(copy.heading).toBe("Daily Debate");
+    expect(copy.subline).toBe("Argued Against");
+    expect(copy.status).toBe("Repair still to do");
+  });
+
+  it("gives a bare link the neutral brand card, never a result nobody argued", () => {
+    const copy = shareImageCopy(null);
+    expect(copy.heading).toBe("Daily Debate");
+    expect(copy.subline).toBe("One motion a day · about four minutes");
+    expect(copy.status).toBeNull();
+    expect(JSON.stringify(copy)).not.toContain("Argued");
+    expect(JSON.stringify(copy)).not.toContain("Repair");
   });
 });
