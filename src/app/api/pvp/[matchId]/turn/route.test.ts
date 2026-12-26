@@ -163,7 +163,8 @@ describe("POST /api/pvp/[matchId]/turn", () => {
       releaseMatch = resolve;
     });
     const pending = call({ message: "A new argument." });
-    for (let i = 0; i < 60 && !h.s.issued.includes("db.pvp_matches.select"); i++) await Promise.resolve();
+    for (let i = 0; i < 60 && !h.s.issued.includes("db.pvp_turns.select"); i++) await Promise.resolve();
+    expect(h.s.issued).toContain("db.pvp_matches.select");
     expect(h.s.issued).toContain("db.pvp_turns.select");
     releaseMatch();
     const res = await pending;
@@ -179,7 +180,8 @@ describe("POST /api/pvp/[matchId]/turn", () => {
       releaseTopic = resolve;
     });
     const pending = call({ message: "Final rebuttal." });
-    for (let i = 0; i < 80 && !h.s.issued.includes("service.daily_topics.select"); i++) await Promise.resolve();
+    for (let i = 0; i < 80 && !h.s.issued.includes("service.pvp_turns.select.transcript"); i++) await Promise.resolve();
+    expect(h.s.issued).toContain("service.daily_topics.select");
     expect(h.s.issued).toContain("service.pvp_turns.select.transcript");
     releaseTopic();
     const res = await pending;
