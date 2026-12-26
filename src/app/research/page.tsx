@@ -3,6 +3,10 @@ import AppShell from "@/components/AppShell";
 import PageHeader from "@/components/PageHeader";
 import { EVIDENCE_CLASS_LABELS } from "@/lib/argGraph";
 import { experimentalSurfacesEnabled } from "@/lib/featureFlags";
+import { loadJudgeValidation } from "@/lib/judgeValidationServer";
+import type { SurfaceId, ValidationStatus } from "@/lib/judgeValidation";
+
+export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "Trust & research",
@@ -35,11 +39,34 @@ const EVIDENCE_CLASSES = Object.entries(EVIDENCE_CLASS_LABELS) as Array<
   [keyof typeof EVIDENCE_CLASS_LABELS, { short: string; description: string }]
 >;
 
+const SURFACE_LABELS: Record<SurfaceId, string> = {
+  "solo-training": "Solo training",
+  repair: "Weak-link repair",
+  "pvp-verdict": "PvP verdicts",
+  guest: "Guest practice",
+};
+
+const STATUS_LABELS: Record<ValidationStatus, string> = {
+  validated: "validated",
+  provisional: "provisional",
+  "gated-off": "gated off",
+  unknown: "unknown",
+};
+
 export default function ResearchPage() {
   // Corpus validation tooling (benchmark, metrics, rating) is parked behind the
   // experimental-surfaces flag (default off) until the daily loop has real
   // weekly users; the pages themselves stay deployed and reachable by URL.
   const destinations = experimentalSurfacesEnabled() ? DESTINATIONS : [];
+  // The same published benchmark artifact /metrics reads, reduced to what each
+  // surface may claim today — so this page states the measured numbers itself
+  // instead of only pointing at parked pages.
+  const judge = loadJudgeValidation();
+  const surfaces = (Object.keys(SURFACE_LABELS) as SurfaceId[]).map((id) => ({
+    id,
+    label: SURFACE_LABELS[id],
+    ...judge.surfaces[id],
+  }));
   return (
     <AppShell width="narrow">
       <PageHeader
@@ -59,6 +86,30 @@ export default function ResearchPage() {
           <strong className="text-ink2">PvP judging:</strong> model judges contribute to the competitive verdict, so
           those results remain subject to the human-corpus, calibration and invariance checks linked below.
         </p>
+      </section>
+
+      <section className="surface-card p-5 flex flex-col gap-3" aria-labelledby="research-claims">
+        <h2 id="research-claims" className="text-sm font-semibold">What each surface may claim today</h2>
+        <p className="text-xs leading-5 text-ink3">
+          Read from the published judge benchmark artifact
+          {judge.runAt ? ` (run ${judge.runAt.slice(0, 10)})` : ""}
+          {judge.stale
+            ? ", which is stale — older than 14 days — so it is kept as evidence but cannot certify the current judge"
+            : ""}
+          . {judge.note}
+        </p>
+        <ul className="flex flex-col gap-3">
+          {surfaces.map((surface) => (
+            <li key={surface.id} className="rounded-xl border border-[var(--rule)] bg-[var(--surface-2)] p-3">
+              <p className="text-sm font-medium">
+                {surface.label}
+                <span className="ml-2 text-xs font-normal text-ink3">{STATUS_LABELS[surface.status]}</span>
+              </p>
+              <p className="mt-1 text-xs leading-5 text-ink2">{surface.claim}</p>
+              <p className="mt-1 text-xs leading-5 text-ink3">{surface.reason}</p>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section className="surface-card p-5 flex flex-col gap-4">
