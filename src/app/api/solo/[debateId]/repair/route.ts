@@ -144,16 +144,20 @@ async function getRepair(request: Request, { params }: RouteContext) {
 
   const target = await repairTargetFor(db, debate);
   if (!target) return NextResponse.json({ target: null }, { headers: { "Cache-Control": "no-store" } });
-  const failedAttempts = await failedAttemptsFor(db, user.id, debateId, target.kind);
-  const { data: latest, error: latestError } = await db
-    .from("repair_results")
-    .select("rewrite_text, score, succeeded, signals")
-    .eq("user_id", user.id)
-    .eq("debate_id", debateId)
-    .eq("target_kind", target.kind)
-    .order("created_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
+  // Both reads depend only on the target kind, so they go out together.
+  const [failedAttempts, latestResult] = await Promise.all([
+    failedAttemptsFor(db, user.id, debateId, target.kind),
+    db
+      .from("repair_results")
+      .select("rewrite_text, score, succeeded, signals")
+      .eq("user_id", user.id)
+      .eq("debate_id", debateId)
+      .eq("target_kind", target.kind)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+  ]);
+  const { data: latest, error: latestError } = latestResult;
   requireRepairRead(latestError);
   const signals = Array.isArray(latest?.signals)
     ? latest.signals.filter((signal): signal is string => typeof signal === "string")
@@ -222,35 +226,40 @@ async function submitRepair(request: Request, { params }: RouteContext) {
   const target = await repairTargetFor(db, debate);
   if (!target) return NextResponse.json({ error: "No repair target found for this debate." }, { status: 404 });
 
-  const priorFailed = await failedAttemptsFor(db, user.id, debateId, target.kind);
-  // A double-click, a network retry or a re-sent request carries the same
-  // rewrite. Persisting it again would inflate repair counts and the repair
-  // funnel, so an identical stored rewrite for this debate and target is
-  // answered from the stored row: nothing new is written or emitted.
-  const { data: duplicate, error: duplicateError } = await db
-    .from("repair_results")
-    .select("id, score, succeeded, signals")
-    .eq("user_id", user.id)
-    .eq("debate_id", debateId)
-    .eq("target_kind", target.kind)
-    .eq("rewrite_text", rewrite)
-    .order("created_at", { ascending: true })
-    .limit(1)
-    .maybeSingle();
+  // All three reads depend only on the target kind, so they go out together:
+  // the repair submission is the moment the learner is waiting on the score.
+  const [priorFailed, duplicateResult, priorSuccessResult] = await Promise.all([
+    failedAttemptsFor(db, user.id, debateId, target.kind),
+    // A double-click, a network retry or a re-sent request carries the same
+    // rewrite. Persisting it again would inflate repair counts and the repair
+    // funnel, so an identical stored rewrite for this debate and target is
+    // answered from the stored row: nothing new is written or emitted.
+    db
+      .from("repair_results")
+      .select("id, score, succeeded, signals")
+      .eq("user_id", user.id)
+      .eq("debate_id", debateId)
+      .eq("target_kind", target.kind)
+      .eq("rewrite_text", rewrite)
+      .order("created_at", { ascending: true })
+      .limit(1)
+      .maybeSingle(),
+    db
+      .from("repair_results")
+      .select("id")
+      .eq("user_id", user.id)
+      .eq("debate_id", debateId)
+      .eq("target_kind", target.kind)
+      .eq("succeeded", true)
+      .limit(1)
+      .maybeSingle(),
+  ]);
+  const { data: duplicate, error: duplicateError } = duplicateResult;
 
   requireRepairRead(duplicateError);
   if (duplicate) return repairReplayResponse(target, duplicate, priorFailed);
 
-  const { data: priorSuccess, error: priorSuccessError } = await db
-    .from("repair_results")
-    .select("id")
-    .eq("user_id", user.id)
-    .eq("debate_id", debateId)
-    .eq("target_kind", target.kind)
-    .eq("succeeded", true)
-    .limit(1)
-    .maybeSingle();
-
+  const { data: priorSuccess, error: priorSuccessError } = priorSuccessResult;
   requireRepairRead(priorSuccessError);
 
   const helpLevel = clampHelpLevel(body?.helpLevel, priorFailed);
