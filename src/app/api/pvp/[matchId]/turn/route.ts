@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient, createServiceClient } from "@/lib/backend/server";
 import { checkRateLimit, checkRateLimitKey } from "@/lib/rateLimit";
 import { levelForPoints, updateStreak, POINTS_PER_LEVEL } from "@/lib/gamification";
-import { isSuspiciousLength, repeatScore } from "@/lib/moderation";
+import { isSuspiciousLength, moderateContent, repeatScore } from "@/lib/moderation";
 import { stampVerdict } from "@/lib/evaluationEnvelope";
 import { renderTranscriptFromRows } from "@/lib/untrustedContent";
 import { ensureSpendWithinCap, isSpendCapError, retryAfterSecondsToReset } from "@/lib/spendCap";
@@ -85,17 +85,16 @@ export async function POST(request: Request, { params }: { params: Promise<{ mat
   }
 
   // Moderation: flag but do not distort scoring — block only high-severity (harassment/malicious/unsafe)
-  const { moderateContent } = await import("@/lib/moderation");
   const moderation = moderateContent(message);
   if (moderation.blocked) {
     return NextResponse.json({ error: `Message blocked: ${moderation.flags.map((f) => f.note).join(" ")}`, moderation: moderation.flags }, { status: 400 });
   }
 
-  const { data: match, error: matchError } = await db
-    .from("pvp_matches")
-    .select("*")
-    .eq("id", matchId)
-    .single();
+  // The match and its existing turns are independent reads: one round-trip.
+  const [{ data: match, error: matchError }, { data: existingTurns }] = await Promise.all([
+    db.from("pvp_matches").select("*").eq("id", matchId).single(),
+    db.from("pvp_turns").select("*").eq("match_id", matchId).order("created_at", { ascending: true }),
+  ]);
   if (matchError || !match) return NextResponse.json({ error: "Match not found." }, { status: 404 });
   if (match.status !== "active") return NextResponse.json({ error: "Match already completed." }, { status: 409 });
   if (match.player_a !== user.id && match.player_b !== user.id) {
@@ -120,7 +119,6 @@ export async function POST(request: Request, { params }: { params: Promise<{ mat
   }
 
   // Idempotency / duplicate event: if same round+player already has this exact message, return existing without re-scoring
-  const { data: existingTurns } = await db.from("pvp_turns").select("*").eq("match_id", matchId).order("created_at", { ascending: true });
   const isDuplicate = existingTurns?.some((t) => t.player_id === user.id && t.round_number === match.current_round && t.message === message);
   if (idempotencyKey && isDuplicate) {
     const dup = existingTurns!.find((t) => t.player_id === user.id && t.round_number === match.current_round && t.message === message);
@@ -188,13 +186,16 @@ export async function POST(request: Request, { params }: { params: Promise<{ mat
   }
 
   const service = createServiceClient();
-  const { data: topic } = await service.from("daily_topics").select("*").eq("id", match.topic_id).single();
-  const { data: allTurns } = await service
-    .from("pvp_turns")
-    .select("*")
-    .eq("match_id", matchId)
-    .order("round_number", { ascending: true })
-    .order("created_at", { ascending: true });
+  // Topic and full transcript are independent reads: one round-trip.
+  const [{ data: topic }, { data: allTurns }] = await Promise.all([
+    service.from("daily_topics").select("*").eq("id", match.topic_id).single(),
+    service
+      .from("pvp_turns")
+      .select("*")
+      .eq("match_id", matchId)
+      .order("round_number", { ascending: true })
+      .order("created_at", { ascending: true }),
+  ]);
 
   // One line per turn, always. A debater whose message contains a newline plus a
   // forged "Player B (round 3):" header would otherwise add a line that
