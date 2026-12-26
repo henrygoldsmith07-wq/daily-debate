@@ -112,6 +112,37 @@ export function parseShareQuery(params: Record<string, string | string[] | undef
   };
 }
 
+export interface ShareImageCopy {
+  heading: string;
+  /** The line under the heading: the side for a real card, the pitch for a bare link. */
+  subline: string;
+  /** The repair state line for a real card; null for the neutral brand card. */
+  status: string | null;
+  footer: string;
+}
+
+/**
+ * Copy for the share image. A real card names the side and the repair state; a
+ * bare link (no valid share params) gets the neutral brand card — never a
+ * result nobody argued.
+ */
+export function shareImageCopy(card: ShareCardInput | null): ShareImageCopy {
+  if (!card) {
+    return {
+      heading: "Daily Debate",
+      subline: "One motion a day · about four minutes",
+      status: null,
+      footer: "Argue it · fix one weakness · prove it later",
+    };
+  }
+  return {
+    heading: card.dayNumber ? `Daily Debate #${card.dayNumber}` : "Daily Debate",
+    subline: card.side === "for" ? "Argued For" : "Argued Against",
+    status: card.repaired ? "Weakness repaired ✓" : "Repair still to do",
+    footer: "One motion a day · fix one weakness · prove it later",
+  };
+}
+
 export const MARK_LEGEND: readonly { mark: RoundMark; label: string }[] = [
   { mark: "answered", label: "answered the opponent's move" },
   { mark: "partial", label: "made a reasoned point without answering it" },
