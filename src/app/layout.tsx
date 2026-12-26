@@ -26,7 +26,13 @@ export const metadata: Metadata = {
   },
   description: HOME_DESCRIPTION,
   keywords: HOME_KEYWORDS,
-  icons: { icon: "/logo.svg", apple: "/logo.svg" },
+  // iOS ignores an SVG apple-touch-icon and falls back to a screenshot of the
+  // page, so the Home Screen icon (which iOS push reminders require) points at
+  // the shipped 192px PNG instead. The browser tab icon stays the SVG logo.
+  icons: {
+    icon: "/logo.svg",
+    apple: [{ url: "/icon-192.png", sizes: "192x192", type: "image/png" }],
+  },
   openGraph: {
     type: "website",
     siteName: "Daily Debate",
