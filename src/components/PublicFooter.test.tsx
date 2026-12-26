@@ -13,11 +13,13 @@ import AppShell from "./AppShell";
 import PublicFooter from "./PublicFooter";
 
 describe("public footer", () => {
-  it("carries the legal routes and the schools and clubs link", () => {
+  it("carries the legal routes, the schools and clubs link and the trust page", () => {
     const html = renderToStaticMarkup(<PublicFooter />);
     expect(html).toContain('data-testid="public-footer"');
     expect(html).toContain('href="/schools"');
     expect(html).toContain("For schools and clubs");
+    expect(html).toContain('href="/research"');
+    expect(html).toContain("How judging is checked");
     expect(html).toContain('href="/privacy"');
     expect(html).toContain('href="/terms"');
   });
@@ -26,6 +28,7 @@ describe("public footer", () => {
     const html = renderToStaticMarkup(await AppShell({ children: <p>Public page</p> }));
     expect(html).toContain("Public page");
     expect(html).toContain('data-testid="public-footer"');
+    expect(html).toContain('href="/research"');
     expect(html).toContain('href="/privacy"');
     expect(html).toContain('href="/terms"');
   });
