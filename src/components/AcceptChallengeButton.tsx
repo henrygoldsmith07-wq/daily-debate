@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { loginHref } from "@/lib/authRedirect";
 
 export default function AcceptChallengeButton({ code, signedIn }: { code: string; signedIn: boolean }) {
   const router = useRouter();
@@ -17,7 +18,7 @@ export default function AcceptChallengeButton({ code, signedIn }: { code: string
       const res = await fetch(`/api/challenges/${code}`, { method: "POST" });
       const data = await res.json();
       if (res.status === 401) {
-        router.push(`/login?next=${encodeURIComponent(returnPath)}`);
+        router.push(loginHref(returnPath, { reason: "sign-in-required" }));
         return;
       }
       if (!res.ok) throw new Error(data.error || "Failed to accept the challenge.");
@@ -32,7 +33,7 @@ export default function AcceptChallengeButton({ code, signedIn }: { code: string
     return (
       <div className="flex flex-col items-center gap-2">
         <Link
-          href={`/login?next=${encodeURIComponent(returnPath)}`}
+          href={loginHref(returnPath, { reason: "sign-in-required" })}
           className="btn btn-primary px-6 py-2.5 text-sm uppercase tracking-wide"
           data-testid="accept-challenge"
         >

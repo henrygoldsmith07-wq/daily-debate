@@ -182,7 +182,7 @@ test.describe("solo full-flow", () => {
     await expect(anon.getByTestId("explore-transcript")).toBeVisible();
     await expect(anon.getByRole("link", { name: /sign in to vote/i })).toHaveAttribute(
       "href",
-      `/login?next=${encodeURIComponent(`/explore/solo/${debateId}`)}`,
+      `/login?reason=sign-in-required&next=${encodeURIComponent(`/explore/solo/${debateId}`)}`,
     );
     await expect(anon.getByTestId("explore-report")).toHaveCount(0);
     await anonContext.close();
