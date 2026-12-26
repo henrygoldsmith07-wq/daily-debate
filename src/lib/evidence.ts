@@ -2,6 +2,8 @@
 // Stored alongside turns (solo) or match turns (pvp) and surfaced to the judge.
 // Offline-validated; live URL reachability is a future async check.
 
+import { isPrivateHost } from "./privateHost";
+
 export interface UserEvidence {
   url: string; // must be https, root or article; we verify shape not reachability offline
   title?: string;
@@ -24,7 +26,10 @@ export interface SubmittedEvidenceInspection {
   hasEvidenceCue: boolean;
 }
 
-const URL_RE = /https:\/\/[^\s<>"')\]]+/gi;
+// Bracketed IPv6 literals contain `]`, which must stay part of the URL rather
+// than ending the match early (https://[::1]/admin is one URL, not a broken
+// prefix that skips the host guard).
+const URL_RE = /https:\/\/(?:\[[0-9a-f:.]+\]|[^\s<>"')\]]+)[^\s<>"')\]]*/gi;
 const EVIDENCE_CUE_RE = /\b(?:according to|study|studies|data|report(?:ed)?|survey|research|analysis|estimate[ds]?|source[ds]?|\d{2,}(?:\.\d+)?%|\$\d[\d,.]*)\b/i;
 
 /** Extract https URLs without fetching them or treating the URL as proof. */
@@ -96,26 +101,20 @@ export function inferSourceFromUrl(url: string): string | null {
 export function isPublicEvidenceHost(url: string): boolean {
   const host = hostnameFor(url);
   if (!host) return false;
-  const h = host.toLowerCase();
-  if (h === "localhost" || h.endsWith(".localhost")) return false;
-  if (h.endsWith(".local") || h.endsWith(".internal") || h.endsWith(".lan") || h.endsWith(".home")) return false;
-  if (h === "0.0.0.0") return false;
-  // IPv6 literals arrive bracketed, e.g. [::1] or [fe80::1].
-  if (h.startsWith("[")) {
-    const inner = h.slice(1, -1);
-    if (inner === "::1" || inner.startsWith("fe80:") || inner.startsWith("fc") || inner.startsWith("fd")) return false;
-    return true;
-  }
+  // Trailing-dot FQDNs (localhost., foo.local.) resolve to the same local host
+  // as their dotless forms, so normalise before the suffix checks.
+  const h = host.toLowerCase().replace(/\.$/, "");
+  // One shared private-host rule (privateHost.ts) so evidence validation and
+  // the fetch guard cannot drift apart: loopback, RFC1918, link-local, CGNAT,
+  // multicast/reserved, IPv6 unique-local/link-local, IPv4-mapped and
+  // IPv4-compatible IPv6 forms are all refused.
+  if (isPrivateHost(h)) return false;
+  if (h.endsWith(".lan") || h.endsWith(".home")) return false;
+  // IPv6 literals arrive bracketed, e.g. [::1] or [fe80::1]. isPrivateHost
+  // already rejected the private ranges; any remaining literal is public.
+  if (h.startsWith("[")) return true;
   const v4 = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(h);
-  if (v4) {
-    const a = Number(v4[1]);
-    const b = Number(v4[2]);
-    if (a === 127 || a === 10 || a === 0) return false; // loopback, private, "this host"
-    if (a === 192 && b === 168) return false; // private
-    if (a === 172 && b >= 16 && b <= 31) return false; // private
-    if (a === 169 && b === 254) return false; // link-local
-    return true;
-  }
+  if (v4) return true;
   // A registrable public domain always has at least one dot.
   return h.includes(".");
 }

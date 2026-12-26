@@ -33,6 +33,17 @@ describe("shapePastMotions", () => {
     expect(out.map((m) => m.id)).toEqual(["t-2026-11-06"]);
   });
 
+  it("drops regex-shaped impossible days instead of rolling them into a real day", () => {
+    // 2026-02-30 would parse as 2026-03-02 and land inside the window.
+    const out = shapePastMotions([row("2026-02-30"), row("2026-03-01")], "2026-03-05");
+    expect(out.map((m) => m.day)).toEqual(["2026-03-01"]);
+  });
+
+  it("returns nothing for an impossible today key", () => {
+    expect(shapePastMotions([row("2026-03-01")], "2026-02-30")).toEqual([]);
+    expect(shapePastMotions([row("2026-03-01")], "2026-13-01")).toEqual([]);
+  });
+
   it("passes an unfinished debate through so it can be continued", () => {
     expect(shapePastMotions([row("2026-11-06", { active_id: "d1" })], "2026-11-07")[0].activeDebateId).toBe("d1");
   });

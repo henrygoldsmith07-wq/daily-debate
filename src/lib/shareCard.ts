@@ -6,6 +6,7 @@
 // the result screen uses, labelled as such on the landing page.
 
 import type { ArgGraph, Owner } from "./argGraph";
+import { dayKeyToTime } from "./dayKey";
 import { engagementAnsweredIds, engagementOpportunitiesFor } from "./opportunity";
 
 /** answered = met the opponent's move · partial = argued without answering it · dropped = left it unanswered · none = nothing to answer. */
@@ -25,9 +26,9 @@ export const MAX_SHARE_ROUNDS = 12;
 const DAY_MS = 86_400_000;
 
 export function dailyNumber(dateIso: string): number {
-  const day = Date.parse(`${dateIso.slice(0, 10)}T00:00:00Z`);
+  const day = dayKeyToTime(dateIso.slice(0, 10));
   const epoch = Date.parse(`${SHARE_EPOCH}T00:00:00Z`);
-  if (!Number.isFinite(day)) return 1;
+  if (day === null) return 1;
   return Math.max(1, Math.floor((day - epoch) / DAY_MS) + 1);
 }
 
@@ -108,6 +109,37 @@ export function parseShareQuery(params: Record<string, string | string[] | undef
     side: side === "f" ? "for" : "against",
     marks: [...grid].map((code) => FROM_CODE[code]),
     repaired: one("r") === "1",
+  };
+}
+
+export interface ShareImageCopy {
+  heading: string;
+  /** The line under the heading: the side for a real card, the pitch for a bare link. */
+  subline: string;
+  /** The repair state line for a real card; null for the neutral brand card. */
+  status: string | null;
+  footer: string;
+}
+
+/**
+ * Copy for the share image. A real card names the side and the repair state; a
+ * bare link (no valid share params) gets the neutral brand card — never a
+ * result nobody argued.
+ */
+export function shareImageCopy(card: ShareCardInput | null): ShareImageCopy {
+  if (!card) {
+    return {
+      heading: "Daily Debate",
+      subline: "One motion a day · about four minutes",
+      status: null,
+      footer: "Argue it · fix one weakness · prove it later",
+    };
+  }
+  return {
+    heading: card.dayNumber ? `Daily Debate #${card.dayNumber}` : "Daily Debate",
+    subline: card.side === "for" ? "Argued For" : "Argued Against",
+    status: card.repaired ? "Weakness repaired ✓" : "Repair still to do",
+    footer: "One motion a day · fix one weakness · prove it later",
   };
 }
 

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { NextRequest } from "next/server";
 import { proxy } from "./proxy";
 import { SESSION_COOKIE } from "./lib/backend/session";
+import sitemap from "./app/sitemap";
 
 describe("routing proxy", () => {
   it.each([
@@ -10,6 +11,7 @@ describe("routing proxy", () => {
     "/api/daily-topic",
     "/challenge/abc234",
     "/research",
+    "/schools",
     "/metrics",
     "/benchmark",
     "/s?n=71&s=a&g=apd&r=1",
@@ -20,6 +22,20 @@ describe("routing proxy", () => {
 
     expect(response.status).toBe(200);
     expect(response.headers.get("x-middleware-next")).toBe("1");
+  });
+
+  it("opens every sitemap path to a signed-out visitor", () => {
+    // The sitemap promises crawlers and guests that each listed page returns
+    // 200 without an account. /schools shipped in the sitemap while the proxy
+    // still sent it to the sign-in wall, so the page was unreachable to the
+    // schools and clubs it was written for.
+    for (const entry of sitemap()) {
+      const path = new URL(entry.url).pathname;
+      const response = proxy(new NextRequest(`https://daily-debate.test${path}`));
+
+      expect(response.status, path).toBe(200);
+      expect(response.headers.get("x-middleware-next"), path).toBe("1");
+    }
   });
 
   it("does not open look-alike paths when it opens Explore", () => {

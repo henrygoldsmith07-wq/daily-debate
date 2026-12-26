@@ -5,6 +5,7 @@ import SideNav from "./SideNav";
 import MobileNav from "./MobileNav";
 import ReaderPreferences from "./ReaderPreferences";
 import LegalLinks from "./LegalLinks";
+import PublicFooter from "./PublicFooter";
 import { getCurrentUser, getProfileSummary } from "@/lib/currentViewer";
 import UiIcon from "@/components/UiIcon";
 
@@ -109,6 +110,7 @@ export default async function AppShell({
           <main tabIndex={-1} id="main" className={contentClass}>
             {children}
           </main>
+          <PublicFooter />
         </div>
       </div>
     );
@@ -144,6 +146,12 @@ export default async function AppShell({
           {signOutButton}
           <ReaderPreferences />
           <LegalLinks className="px-3 pb-1 text-xs text-ink3" />
+          <Link
+            href="/schools"
+            className="px-3 pb-1 text-xs text-ink3 underline underline-offset-4 hover:text-ink2"
+          >
+            For schools and clubs
+          </Link>
         </div>
       </aside>
 
@@ -176,6 +184,12 @@ export default async function AppShell({
               )}
               {signOutButton}
               <LegalLinks />
+              <Link
+                href="/schools"
+                className="text-xs text-ink3 underline underline-offset-4 hover:text-ink2"
+              >
+                For schools and clubs
+              </Link>
               <ReaderPreferences />
             </>
           }

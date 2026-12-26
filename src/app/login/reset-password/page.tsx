@@ -5,6 +5,12 @@ import ResetPasswordForm from "./ResetPasswordForm";
 
 export const dynamic = "force-dynamic";
 
+export const metadata = {
+  title: "Choose a new password",
+  // An auth wall: crawlable so the directive is seen, never indexed.
+  robots: { index: false, follow: false },
+};
+
 // The form reads the token from searchParams under a Suspense boundary. A null
 // fallback was a blank wait; this skeleton holds the final layout while it
 // resolves and is hidden from assistive tech, with a polite status line.

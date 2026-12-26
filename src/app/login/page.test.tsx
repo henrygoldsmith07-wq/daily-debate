@@ -48,6 +48,25 @@ describe("login front door", () => {
     expect(html).toContain('name="displayName"');
   });
 
+  it("makes the Create account tab a sign-up screen, not a sign-in screen", async () => {
+    const html = await render("signup");
+    // What a new account keeps, the 8-character minimum the input enforces,
+    // and no "Forgot password?" link for an account that does not exist yet.
+    expect(html).toContain("Free. Your progress, skill scores and history carry over from one day to the next.");
+    expect(html).toContain("At least 8 characters.");
+    expect(html).toContain('aria-describedby="password-hint"');
+    expect(html).not.toContain("Forgot password?");
+    expect(html).toContain("Sign in or create a free account to keep your own repairs.");
+  });
+
+  it("keeps Forgot password? on the sign-in tab and offers a guest path", async () => {
+    const html = await render();
+    expect(html).toContain("Forgot password?");
+    expect(html).not.toContain("At least 8 characters.");
+    expect(html).toContain("Try a guest debate first — no account needed");
+    expect(html).toContain('href="/"');
+  });
+
   it("keeps the repair proof in the guest fallback when accounts are down", async () => {
     flags.configured = false;
     const html = await render();

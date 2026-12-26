@@ -31,4 +31,16 @@ describe("FrontDoor shell", () => {
     expect(html.match(/<h1/g)).toHaveLength(1);
     expect(html).toContain("<h1 class=\"login-wordmark\">Daily Debate</h1>");
   });
+
+  it("keeps the sign-in caption by default and lets a screen name its own", () => {
+    expect(html).toContain("That is the whole job. Sign in to keep your own repairs.");
+
+    const signup = renderToStaticMarkup(
+      <FrontDoor caption="That is the whole job. Sign in or create a free account to keep your own repairs.">
+        <button type="button">Do the one job</button>
+      </FrontDoor>,
+    );
+    expect(signup).toContain("Sign in or create a free account to keep your own repairs.");
+    expect(signup).not.toContain("That is the whole job. Sign in to keep your own repairs.");
+  });
 });

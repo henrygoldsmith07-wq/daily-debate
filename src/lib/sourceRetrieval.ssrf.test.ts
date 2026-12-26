@@ -55,6 +55,7 @@ describe("isPrivateAddress", () => {
 describe("isPrivateHost", () => {
   it.each([
     ["localhost", true],
+    ["foo.localhost", true],
     ["foo.local", true],
     ["svc.internal", true],
     ["metadata.google.internal", true],

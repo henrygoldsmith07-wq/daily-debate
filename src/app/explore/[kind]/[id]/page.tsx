@@ -83,6 +83,18 @@ export default async function ExploreDebatePage({ params }: { params: Promise<{ 
       </section>
 
       <ClaimsPanel sources={debate.turns.map((turn) => ({ speaker: turn.speaker, side: turn.side, round: turn.round, text: turn.text }))} />
+
+      {!user ? (
+        <section className="surface-card p-5" aria-labelledby="explore-your-turn" data-testid="explore-your-turn">
+          <h2 id="explore-your-turn" className="text-lg font-semibold">Your turn</h2>
+          <p className="mt-2 text-sm text-ink2">
+            Three rounds against an AI opponent, about four minutes. No account needed to try it.
+          </p>
+          <Link href="/" className="btn btn-primary mt-4 inline-block px-4 py-3 text-sm">
+            Try today&apos;s motion <span aria-hidden="true">→</span>
+          </Link>
+        </section>
+      ) : null}
     </AppShell>
   );
 }

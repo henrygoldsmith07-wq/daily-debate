@@ -5,6 +5,7 @@
  * well: each cell is a count of finished debates on that local day.
  */
 
+import { dayKeyToTime as keyToTime, dayNumberToKey } from "./dayKey";
 import { dateKeyInTimeZone } from "./timeZone";
 
 export const CALENDAR_WEEKS = 12;
@@ -16,14 +17,6 @@ export interface CalendarDay {
   /** 0 none, 1 one debate, 2 two, 3 three or more. */
   level: 0 | 1 | 2 | 3;
   isFuture: boolean;
-}
-
-function keyToTime(key: string): number | null {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(key)) return null;
-  const t = Date.parse(`${key}T00:00:00Z`);
-  // Date.parse silently rolls non-existent days (2026-02-30 -> 2026-03-02).
-  if (Number.isNaN(t) || new Date(t).toISOString().slice(0, 10) !== key) return null;
-  return t;
 }
 
 /**
@@ -51,7 +44,7 @@ export function practiceCalendar(
   return Array.from({ length: weeks }, (_, w) =>
     Array.from({ length: 7 }, (_, d) => {
       const time = firstMonday + (w * 7 + d) * DAY_MS;
-      const key = new Date(time).toISOString().slice(0, 10);
+      const key = dayNumberToKey(Math.round(time / DAY_MS));
       const count = counts.get(key) ?? 0;
       const level = (count >= 3 ? 3 : count) as CalendarDay["level"];
       return { key, count, level, isFuture: time > today };

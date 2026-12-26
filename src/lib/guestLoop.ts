@@ -7,6 +7,7 @@
 // profiles.guest_context after signup). Never free text beyond bounded fields,
 // never a trust boundary: the server re-validates everything.
 
+import { isRealDayKey } from "./dayKey";
 import { parseGuestLiveState, type GuestLiveState } from "./guestLive";
 
 export interface GuestLoopSummary {
@@ -204,7 +205,7 @@ export function parseGuestArenaProgress(raw: unknown): GuestArenaProgress | null
   if (!value || typeof value !== "object") return null;
   const v = value as Record<string, unknown>;
   if (v.version !== 1) return null;
-  if (typeof v.motionDate !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(v.motionDate)) return null;
+  if (!isRealDayKey(v.motionDate)) return null;
   if (typeof v.stage !== "string" || !ARENA_STAGES.includes(v.stage)) return null;
   if (typeof v.side !== "string" || !ARENA_SIDES.includes(v.side)) return null;
   if (!Array.isArray(v.responses) || v.responses.length > ARENA_MAX_RESPONSES) return null;

@@ -78,11 +78,15 @@ export default function ResetPasswordForm() {
             maxLength={128}
             autoComplete="new-password"
             enterKeyHint="go"
+            aria-describedby="reset-password-hint"
             value={newPassword}
             onChange={(event) => setNewPassword(event.target.value)}
             className="rounded border border-[var(--rule)] bg-transparent px-3 py-2 text-sm"
           />
         </label>
+        <p id="reset-password-hint" className="-mt-2 text-xs text-ink3">
+          At least 8 characters.
+        </p>
 
         {state.error && (
           <p role="alert" className="text-sm text-[var(--bad)]">

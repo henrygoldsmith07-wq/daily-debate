@@ -35,5 +35,6 @@ describe("transcriptFilename", () => {
   it("is dated and never carries free text", () => {
     expect(transcriptFilename("2026-11-06")).toBe("daily-debate-2026-11-06.txt");
     expect(transcriptFilename("../etc")).toBe("daily-debate-transcript.txt");
+    expect(transcriptFilename("2026-02-30")).toBe("daily-debate-transcript.txt");
   });
 });

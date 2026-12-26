@@ -11,6 +11,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const origin = siteOrigin();
   const paths = [
     "/",
+    "/schools",
     "/metrics",
     "/research",
     "/benchmark",
