@@ -75,29 +75,33 @@ export async function loadCoachingContext(
   const repairAnchors = repairResult.status === "fulfilled" ? repairResult.value : [];
   if (repairResult.status === "rejected") degradationReasons.push("repair-retest-unavailable");
 
+  // Drill outcomes, retest verdicts and the loop chain are independent reads:
+  // they go out together instead of one after another.
+  const [drillResult, verdictsResult, chainResult] = await Promise.allSettled([
+    latestDrillOutcomes(userId, ledger.points),
+    failedRetestVerdictsForUser(userId),
+    loadLoopChain(userId),
+  ]);
+
   let drillOutcomes: Partial<Record<CoachDimension, number>> = {};
-  try {
-    drillOutcomes = await latestDrillOutcomes(userId, ledger.points);
-  } catch {
+  if (drillResult.status === "fulfilled") {
+    drillOutcomes = drillResult.value;
+  } else {
     degradationReasons.push("drill-outcomes-unavailable");
   }
 
   let reRepairDimensions: CoachDimension[] = [];
   let repairedDimensions: CoachDimension[] = [];
-  try {
-    const verdicts = await failedRetestVerdictsForUser(userId);
-    reRepairDimensions = failedRetestDimensions(verdicts, { repairAnchors });
-    repairedDimensions = repairedRetestDimensions(verdicts);
-  } catch {
+  if (verdictsResult.status === "fulfilled") {
     // Steering is advisory; ledger ordering still works without it.
+    reRepairDimensions = failedRetestDimensions(verdictsResult.value, { repairAnchors });
+    repairedDimensions = repairedRetestDimensions(verdictsResult.value);
   }
 
   // M15: a skill repaired 3+ times keeps coming back; steer focus to it (unvalidated).
-  try {
-    const recurring = recurringKinds(await loadLoopChain(userId)) as CoachDimension[];
+  if (chainResult.status === "fulfilled") {
+    const recurring = recurringKinds(chainResult.value) as CoachDimension[];
     reRepairDimensions = [...new Set([...reRepairDimensions, ...recurring])];
-  } catch {
-    // advisory only
   }
 
   const pendingRetests = repairResult.status === "fulfilled"
