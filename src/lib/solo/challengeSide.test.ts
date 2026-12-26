@@ -5,16 +5,25 @@ import type { BackendClient } from "@/lib/backend/client";
 // These tests pin the promise that reveal makes: the side previewed by
 // `loadChallengeAssignment` is the side `startSoloDebate` opens the debate on.
 
+const h = vi.hoisted(() => ({
+  coachingGate: null as Promise<void> | null,
+  coachingStarted: null as (() => void) | null,
+}));
+
 vi.mock("@/lib/coachingContextServer", () => ({
-  loadCoachingContext: vi.fn(async () => ({
-    ledger: null,
-    drillOutcomes: [],
-    pendingRetests: [],
-    selectedRetest: null,
-    repairAnchors: [],
-    degradationReasons: [],
-    status: "ok",
-  })),
+  loadCoachingContext: vi.fn(async () => {
+    h.coachingStarted?.();
+    if (h.coachingGate) await h.coachingGate;
+    return {
+      ledger: null,
+      drillOutcomes: [],
+      pendingRetests: [],
+      selectedRetest: null,
+      repairAnchors: [],
+      degradationReasons: [],
+      status: "ok",
+    };
+  }),
 }));
 vi.mock("@/lib/openrouter", () => ({
   debateOpening: vi.fn(async () => "Opening argument."),
@@ -29,6 +38,7 @@ interface FakeOptions {
   history?: HistoryRow[];
   historyError?: boolean;
   legacyTurns?: Array<{ debate_id: string; id: string }>;
+  onAnswer?: (table: string, filters: Record<string, unknown>) => void;
 }
 
 /** Minimal chainable query fake: every builder method returns the builder; awaiting it resolves the table's canned answer. */
@@ -37,6 +47,7 @@ function fakeDb(options: FakeOptions) {
   function builder(table: string) {
     const filters: Record<string, unknown> = {};
     const answer = () => {
+      options.onAnswer?.(table, filters);
       if (table === "daily_topics") {
         return { data: { id: "topic-1", title: "Motion", prompt: "Prompt" }, error: null };
       }
@@ -95,7 +106,34 @@ async function startWithChallenge(db: BackendClient, userId: string, topicId: st
 }
 
 describe("Challenge me: pre-start reveal matches the started debate", () => {
-  beforeEach(() => vi.spyOn(console, "warn").mockImplementation(() => {}));
+  beforeEach(() => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    h.coachingGate = null;
+    h.coachingStarted = null;
+  });
+
+  it("resolves the challenge side while the coaching context is still loading", async () => {
+    let releaseCoaching!: () => void;
+    h.coachingGate = new Promise<void>((resolve) => {
+      releaseCoaching = resolve;
+    });
+    const coachingStarted = new Promise<void>((resolve) => {
+      h.coachingStarted = resolve;
+    });
+    const completedHistoryReads: string[] = [];
+    const { db } = fakeDb({
+      history: [],
+      onAnswer: (table, filters) => {
+        if (table === "solo_debates" && filters.status === "completed") completedHistoryReads.push(table);
+      },
+    });
+    const pending = startWithChallenge(db, "u", "t");
+    await coachingStarted;
+    expect(completedHistoryReads).toHaveLength(1);
+    releaseCoaching();
+    const started = await pending;
+    expect(started.ok).toBe(true);
+  });
 
   it("cold start: the previewed random side is the side the debate opens on, every time", async () => {
     const sides = new Set<string>();

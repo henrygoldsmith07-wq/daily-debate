@@ -243,13 +243,18 @@ export async function startSoloDebate(params: {
     let sideReason: string | null = null;
     let sideRule: ChallengeRule | null = null;
 
+    // The side assignment and the coaching context are independent reads, so
+    // they go out together: this is the start of the first judge turn.
+    const [assignment, context] = await Promise.all([
+      sideChoice === "challenge" ? loadChallengeAssignment({ db, userId, topicId }) : null,
+      loadCoachingContext(userId, { currentTopicId: topicId, reconcileLegacyRetests: true }),
+    ]);
     if (sideChoice === "challenge") {
       // Same resolver as the home screen's pre-start reveal, so the side the
       // learner was shown is the side this debate opens on.
-      const assignment = await loadChallengeAssignment({ db, userId, topicId });
-      side = assignment.side;
-      sideReason = assignment.reason;
-      sideRule = assignment.rule;
+      side = assignment?.side ?? "for";
+      sideReason = assignment?.reason ?? null;
+      sideRule = assignment?.rule ?? null;
     } else {
       side = sideChoice;
     }
@@ -261,10 +266,6 @@ export async function startSoloDebate(params: {
       | { repairResultId: string; repairDebateId: string; targetKind: RepairKind; attemptedAt: string }
       | null = null;
 
-    const context = await loadCoachingContext(userId, {
-      currentTopicId: topicId,
-      reconcileLegacyRetests: true,
-    });
     degradationReasons.push(...context.degradationReasons);
 
     if (context.ledger) {
