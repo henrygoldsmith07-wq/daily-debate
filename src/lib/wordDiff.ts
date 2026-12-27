@@ -31,13 +31,19 @@ function alignmentKey(token: string): string {
 function lcsMatchedRewriteIndices(originalWords: string[], rewriteWords: string[]): Set<number> {
   const rows = originalWords.length;
   const cols = rewriteWords.length;
-  const table: number[][] = Array.from({ length: rows + 1 }, () => new Array<number>(cols + 1).fill(0));
+  // One flat typed table instead of rows + 1 arrays of boxed numbers: same
+  // values, a fraction of the allocation on long rewrites (an 800-word pair
+  // was ~641k array slots), and the fill stays cache-friendly.
+  const stride = cols + 1;
+  const table = new Uint16Array((rows + 1) * stride);
   for (let i = 1; i <= rows; i++) {
+    const row = i * stride;
+    const prev = row - stride;
     for (let j = 1; j <= cols; j++) {
-      table[i][j] =
+      table[row + j] =
         originalWords[i - 1] === rewriteWords[j - 1]
-          ? table[i - 1][j - 1] + 1
-          : Math.max(table[i - 1][j], table[i][j - 1]);
+          ? table[prev + j - 1] + 1
+          : Math.max(table[prev + j], table[row + j - 1]);
     }
   }
   const matched = new Set<number>();
@@ -48,7 +54,7 @@ function lcsMatchedRewriteIndices(originalWords: string[], rewriteWords: string[
       matched.add(j - 1);
       i--;
       j--;
-    } else if (table[i - 1][j] >= table[i][j - 1]) {
+    } else if (table[(i - 1) * stride + j] >= table[i * stride + j - 1]) {
       i--;
     } else {
       j--;

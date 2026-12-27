@@ -46,6 +46,16 @@ describe("changedWordsInRewrite", () => {
     expect(changedWordsInRewrite("Some original.", "")).toEqual([]);
   });
 
+  it("keeps a long shared sequence intact (typed-array width)", () => {
+    const shared = Array.from({ length: 300 }, (_, i) => `w${i}`);
+    const original = shared.join(" ");
+    const rewrite = `${shared.slice(0, 150).join(" ")} extra ${shared.slice(150).join(" ")}`;
+    const marked = changedWordsInRewrite(original, rewrite)
+      .filter((s) => s.changed)
+      .map((s) => s.text.trim());
+    expect(marked).toEqual(["extra"]);
+  });
+
   it("preserves internal whitespace exactly", () => {
     const segments = changedWordsInRewrite("One two.", "One  two.");
     expect(segments.map((s) => s.text).join("")).toBe("One  two.");
