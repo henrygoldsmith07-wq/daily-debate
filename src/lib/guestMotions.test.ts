@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { GUEST_MOTIONS, guestMotionForDay } from "./guestMotions";
 
 describe("guest motions", () => {
@@ -55,6 +55,27 @@ describe("guest motions", () => {
 
   it("returns a real motion for a malformed day instead of throwing", () => {
     expect(GUEST_MOTIONS).toContain(guestMotionForDay("not-a-date"));
+  });
+
+  it("returns a real motion for a regex-shaped but impossible day instead of undefined", () => {
+    // "2026-13-01" passes the YYYY-MM-DD shape check but Date.parse yields NaN,
+    // which used to index GUEST_MOTIONS[NaN] and return undefined.
+    expect(GUEST_MOTIONS).toContain(guestMotionForDay("2026-13-01"));
+    expect(GUEST_MOTIONS).toContain(guestMotionForDay("2026-00-10"));
+    expect(GUEST_MOTIONS).toContain(guestMotionForDay("2026-01-00"));
+  });
+
+  it("falls back to today's UTC motion for a non-existent day instead of rolling it forward", () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      vi.setSystemTime(new Date("2026-10-08T12:00:00Z"));
+      const today = guestMotionForDay("2026-10-08");
+      // 2026-02-30 would roll to 2026-03-02 if parsed leniently.
+      expect(guestMotionForDay("2026-02-30")).toBe(today);
+      expect(guestMotionForDay("2026-02-30")).not.toBe(guestMotionForDay("2026-03-02"));
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("cycles back to the first motion after a full period", () => {
