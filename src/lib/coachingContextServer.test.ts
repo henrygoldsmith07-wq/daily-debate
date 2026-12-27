@@ -6,6 +6,9 @@ const h = vi.hoisted(() => ({
   drillsFail: false,
   observedLegacyRetest: false,
   completeRetest: vi.fn(async () => ({ ok: true as const })),
+  started: [] as string[],
+  drillsGate: null as Promise<void> | null,
+  onAllStarted: null as (() => void) | null,
 }));
 
 const emptyLedger = {
@@ -65,12 +68,28 @@ vi.mock("./repairRetestServer", () => ({
     ];
   },
   completeRepairRetestAssignment: h.completeRetest,
+  failedRetestVerdictsForUser: async () => {
+    h.started.push("verdicts");
+    if (h.started.length === 3) h.onAllStarted?.();
+    return [];
+  },
 }));
 
 vi.mock("./adaptiveCoachServer", () => ({
   latestDrillOutcomes: async () => {
+    h.started.push("drills");
+    if (h.started.length === 3) h.onAllStarted?.();
+    if (h.drillsGate) await h.drillsGate;
     if (h.drillsFail) throw new Error("drills down");
     return { evidence: 0.1 };
+  },
+}));
+
+vi.mock("./loopChainServer", () => ({
+  loadLoopChain: async () => {
+    h.started.push("chain");
+    if (h.started.length === 3) h.onAllStarted?.();
+    return [];
   },
 }));
 
@@ -89,6 +108,9 @@ describe("loadCoachingContext", () => {
     h.drillsFail = false;
     h.observedLegacyRetest = false;
     h.completeRetest.mockClear();
+    h.started = [];
+    h.drillsGate = null;
+    h.onAllStarted = null;
   });
 
   it("selects the oldest repair that is eligible on the current topic", async () => {
@@ -131,6 +153,23 @@ describe("loadCoachingContext", () => {
     expect(result.status).toBe("partial");
     expect(result.degradationReasons).toContain("repair-retest-unavailable");
     expect(result.selectedRetest).toBeNull();
+  });
+
+  it("starts the drill, verdict and loop-chain reads together", async () => {
+    let releaseDrills!: () => void;
+    h.drillsGate = new Promise<void>((resolve) => {
+      releaseDrills = resolve;
+    });
+    const allStarted = new Promise<void>((resolve) => {
+      h.onAllStarted = resolve;
+    });
+    const pending = loadCoachingContext("u1");
+    await allStarted;
+    expect(h.started).toEqual(["drills", "verdicts", "chain"]);
+    releaseDrills();
+    const result = await pending;
+    expect(result.status).toBe("ok");
+    expect(result.drillOutcomes).toEqual({ evidence: 0.1 });
   });
 
   it("reports drill-outcome failure as partial", async () => {
