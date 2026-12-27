@@ -50,6 +50,19 @@ describe("buildWeeklyLoop", () => {
     expect(w.rateState).toBe("insufficient_evidence");
   });
 
+  it("excludes observable retests with an unparseable completion time from the rate", () => {
+    const valid = Array.from({ length: MIN_RETESTS_FOR_RATE - 1 }, (_, i) => ({
+      completedAt: ago((i + 1) * DAY),
+      observable: true,
+      demonstrated: true,
+    }));
+    const bad = { completedAt: "not-a-date", observable: true, demonstrated: true };
+    const w = buildWeeklyLoop({ debates: [], repairs: [], retests: [...valid, bad] }, now);
+    expect(w.observableTotal).toBe(MIN_RETESTS_FOR_RATE - 1);
+    expect(w.rateState).toBe("insufficient_evidence");
+    expect(w.demonstratedRate).toBeNull();
+  });
+
   it("picks the next action from what is missing", () => {
     expect(buildWeeklyLoop({ debates: [], repairs: [], retests: [] }, now).next.kind).toBe("debate");
     expect(buildWeeklyLoop({ debates: [{ completedAt: ago(DAY) }], repairs: [], retests: [] }, now).next.kind).toBe("repair");
