@@ -45,6 +45,8 @@ describe("moderateMessage", () => {
   it("flags suspicious links and link spam", () => {
     expect(kinds("see http://example.com/x")).toContain("malicious_link");
     expect(kinds("see https://1.2.3.4/x")).toContain("malicious_link");
+    expect(kinds("see https://evil.tk./x")).toContain("malicious_link");
+    expect(kinds("see https://[::1]/admin")).toContain("malicious_link");
     const spam = kinds("https://a.org https://b.org https://c.org");
     expect(spam).toContain("link_spam");
     expect(spam).not.toContain("malicious_link");
@@ -64,6 +66,28 @@ describe("isLikelyMaliciousUrl", () => {
     expect(isLikelyMaliciousUrl("javascript:alert(1)")).toBe(true);
     expect(isLikelyMaliciousUrl("not a url")).toBe(true);
     expect(isLikelyMaliciousUrl(`https://${"a".repeat(61)}.com`)).toBe(true);
+  });
+
+  it("treats a trailing-dot FQDN as the same host", () => {
+    expect(isLikelyMaliciousUrl("https://evil.tk./a")).toBe(true);
+    expect(isLikelyMaliciousUrl("https://evil.zip./a")).toBe(true);
+    expect(isLikelyMaliciousUrl("https://www.example.org./a")).toBe(false);
+  });
+
+  it("flags IPv6 literals as bare IPs like IPv4", () => {
+    expect(isLikelyMaliciousUrl("https://[::1]/admin")).toBe(true);
+    expect(isLikelyMaliciousUrl("https://[::ffff:169.254.169.254]/latest/meta-data")).toBe(true);
+    expect(isLikelyMaliciousUrl("https://[2001:db8::1]/report")).toBe(true);
+  });
+
+  it("exempts only the exact shortener hosts, never a long host that contains one", () => {
+    expect(isLikelyMaliciousUrl("https://bit.ly/abc")).toBe(false);
+    expect(isLikelyMaliciousUrl("https://www.bit.ly/abc")).toBe(false);
+    expect(isLikelyMaliciousUrl("https://tinyurl.com/abc")).toBe(false);
+    expect(isLikelyMaliciousUrl("https://www.tinyurl.com/abc")).toBe(false);
+    expect(isLikelyMaliciousUrl("https://orbit.ly/x")).toBe(false);
+    expect(isLikelyMaliciousUrl(`https://bit.ly.${"a".repeat(60)}.com/x`)).toBe(true);
+    expect(isLikelyMaliciousUrl(`https://tinyurl.${"a".repeat(60)}.com/x`)).toBe(true);
   });
 });
 
