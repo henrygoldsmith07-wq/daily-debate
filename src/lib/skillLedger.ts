@@ -268,6 +268,8 @@ export interface MetricTrajectory {
 }
 
 const WINDOW = 5;
+/** Goodness change below this is noise: neither an improvement nor a regression. */
+const IMPROVEMENT_NOISE_FLOOR = 0.02;
 
 export function trajectoryFor(points: SkillMetricPoint[], metric: MetricKey): MetricTrajectory {
   const series = points.map((p) => ({ at: p.completedAt, value: p.metrics[metric] }));
@@ -297,7 +299,7 @@ export function trajectoryFor(points: SkillMetricPoint[], metric: MetricKey): Me
     delta,
     slopePerDebate: slope,
     goodnessDelta: good,
-    improved: good === null ? null : good > 0.02,
+    improved: good === null ? null : good > IMPROVEMENT_NOISE_FLOOR,
     series,
   };
 }
@@ -347,7 +349,14 @@ export function buildSkillLedger(
     MetricTrajectory
   >;
   const improvements = METRIC_KEYS.filter((k) => trajectories[k].improved === true);
-  const regressions = METRIC_KEYS.filter((k) => trajectories[k].improved === false);
+  // `improved === false` also covers flat metrics (goodness delta 0) and tiny
+  // positive deltas below the noise floor; only a negative delta past the
+  // floor is a regression. Otherwise unchanged skills get reported as
+  // weaknesses in the DNA headline and the post-debate coach prompt.
+  const regressions = METRIC_KEYS.filter((k) => {
+    const good = trajectories[k].goodnessDelta;
+    return good !== null && good < -IMPROVEMENT_NOISE_FLOOR;
+  });
 
   let benchmarkBaseline: SkillMetricPoint["metrics"] | null = null;
   let versusBaseline: Partial<Record<MetricKey, number | null>> = {};
