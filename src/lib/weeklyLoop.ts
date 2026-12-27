@@ -60,7 +60,12 @@ export function buildWeeklyLoop(
   const retests = input.retests.filter((r) => inWindow(r.completedAt, now));
   const retestsObservable = retests.filter((r) => r.observable === true);
   const retestsDemonstrated = retestsObservable.filter((r) => r.demonstrated === true).length;
-  const allObservable = input.retests.filter((r) => r.completedAt && r.observable === true);
+  // A row whose completion time cannot be parsed is not evidence of a
+  // completed retest: `inWindow` already rejects it for the weekly counts, and
+  // counting it here would inflate the published rate's denominator.
+  const allObservable = input.retests.filter(
+    (r) => r.observable === true && !!r.completedAt && Number.isFinite(Date.parse(r.completedAt)),
+  );
   const enough = allObservable.length >= MIN_RETESTS_FOR_RATE;
   const demonstratedRate = enough
     ? allObservable.filter((r) => r.demonstrated === true).length / allObservable.length
