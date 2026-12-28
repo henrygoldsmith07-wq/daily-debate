@@ -559,13 +559,24 @@ async function finishSoloDebate(
 
   // v4 may atomically add the unfamiliar-topic reward. Return the persisted
   // payload rather than the pre-transaction draft so the first response and
-  // every replay expose exactly the same XP/reward state.
-  const { data: durableDebate, error: durableResultError } = await db
-    .from("solo_debates")
-    .select("result_payload")
-    .eq("id", debateId)
-    .eq("user_id", user.id)
-    .single();
+  // every replay expose exactly the same XP/reward state. The streak read is
+  // independent of it, so both go out together.
+  const [{ data: durableDebate, error: durableResultError }, streakResult] = await Promise.all([
+    db
+      .from("solo_debates")
+      .select("result_payload")
+      .eq("id", debateId)
+      .eq("user_id", user.id)
+      .single(),
+    (async () => {
+      try {
+        return await db.from("profiles").select("current_streak").eq("id", user.id).single();
+      } catch {
+        // Best effort: the result stands without it.
+        return { data: null, error: null };
+      }
+    })(),
+  ]);
   if (durableResultError || !durableDebate?.result_payload || typeof durableDebate.result_payload !== "object") {
     console.error("Debate finalized but durable result reload failed:", durableResultError);
     return NextResponse.json(
@@ -577,12 +588,8 @@ async function finishSoloDebate(
   // The streak as finalization left it, for the result's streak milestone and
   // share line. Not persisted: a replay is not the moment the streak grew.
   let streak: number | undefined;
-  try {
-    const { data: streakRow } = await db.from("profiles").select("current_streak").eq("id", user.id).single();
-    if (typeof streakRow?.current_streak === "number") streak = streakRow.current_streak;
-  } catch {
-    // Best effort: the result stands without it.
-  }
+  const streakRow = streakResult?.data as { current_streak?: unknown } | null | undefined;
+  if (typeof streakRow?.current_streak === "number") streak = streakRow.current_streak;
 
   return NextResponse.json({ ...(durableDebate.result_payload as PersistedSoloResult), ...(streak !== undefined ? { streak } : {}) });
 }

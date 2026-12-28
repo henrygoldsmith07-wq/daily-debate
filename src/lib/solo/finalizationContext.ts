@@ -32,11 +32,24 @@ export async function loadSoloFinalizationContext(params: {
 }): Promise<SoloFinalizationContextResult> {
   const { db, userId, debateId, topicId } = params;
 
-  const { data: topic, error: topicError } = await db
-    .from("daily_topics")
-    .select("title, category")
-    .eq("id", topicId)
-    .single();
+  // The topic row and the learner's prior debates do not depend on each other,
+  // so both reads go out together: the finish path is the result moment and
+  // every sequential round-trip there is latency the learner waits through.
+  const [{ data: topic, error: topicError }, { data: priorDebates, error: priorDebatesError }] = await Promise.all([
+    db
+      .from("daily_topics")
+      .select("title, category")
+      .eq("id", topicId)
+      .single(),
+    db
+      .from("solo_debates")
+      .select("id, completed_at")
+      .eq("user_id", userId)
+      .eq("status", "completed")
+      .neq("id", debateId)
+      .order("completed_at", { ascending: false })
+      .limit(5),
+  ]);
   if (topicError || !topic) {
     return {
       ok: false,
@@ -44,15 +57,6 @@ export async function loadSoloFinalizationContext(params: {
       message: topicError?.message ?? "Topic row unavailable.",
     };
   }
-
-  const { data: priorDebates, error: priorDebatesError } = await db
-    .from("solo_debates")
-    .select("id, completed_at")
-    .eq("user_id", userId)
-    .eq("status", "completed")
-    .neq("id", debateId)
-    .order("completed_at", { ascending: false })
-    .limit(5);
   if (priorDebatesError) {
     return {
       ok: false,
