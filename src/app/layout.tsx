@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { siteOrigin } from "@/lib/siteOrigin";
 import { HOME_DESCRIPTION, HOME_KEYWORDS, HOME_TITLE } from "@/lib/homeMetadata";
+import { siteStructuredData } from "@/lib/structuredData";
 import "./globals.css";
 import "./today.css";
 import { THEME_BOOTSTRAP } from "@/lib/themeBootstrap";
@@ -26,7 +27,13 @@ export const metadata: Metadata = {
   },
   description: HOME_DESCRIPTION,
   keywords: HOME_KEYWORDS,
-  icons: { icon: "/logo.svg", apple: "/logo.svg" },
+  // iOS ignores an SVG apple-touch-icon and falls back to a screenshot of the
+  // page, so the Home Screen icon (which iOS push reminders require) points at
+  // the shipped 192px PNG instead. The browser tab icon stays the SVG logo.
+  icons: {
+    icon: "/logo.svg",
+    apple: [{ url: "/icon-192.png", sizes: "192x192", type: "image/png" }],
+  },
   openGraph: {
     type: "website",
     siteName: "Daily Debate",
@@ -63,6 +70,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             __html: `(function(){try{var raw=localStorage.getItem("daily-debate:reader-preferences");if(!raw)return;var k=["large-text","dyslexia","high-contrast","reduce-motion"];var v=JSON.parse(raw);if(!Array.isArray(v))return;var h=document.documentElement;for(var i=0;i<k.length;i++){if(v.indexOf(k[i])!==-1)h.classList.add(k[i]);}}catch(e){}})();`,
           }}
         />
+        {/* Site entity for search engines: the name and publisher every page
+            belongs to. The /schools page carries its own FAQPage and
+            SoftwareApplication; this is the WebSite + Organization pair. */}
+        <script type="application/ld+json">{JSON.stringify(siteStructuredData())}</script>
       </head>
       <body className="min-h-full flex flex-col">{children}</body>
     </html>

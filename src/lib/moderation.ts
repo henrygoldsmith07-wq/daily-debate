@@ -33,15 +33,21 @@ export interface ModerationResult {
   distortsScoring: false;
 }
 
+// Shorteners are spam, not malicious per se — flagged as link_spam. Exact hosts
+// only: a substring match exempted any long host that merely contained "bit.ly".
+const SHORTENER_HOSTS = new Set(["bit.ly", "www.bit.ly", "tinyurl.com", "www.tinyurl.com"]);
+
 export function isLikelyMaliciousUrl(url: string): boolean {
   try {
     const u = new URL(url);
     // block non-https, javascript:, data:, or known bad TLDs/IPs without needing network
     if (u.protocol !== "https:") return true;
-    const host = u.hostname.toLowerCase();
-    if (/^\d+\.\d+\.\d+\.\d+$/.test(host)) return true; // bare IP
+    // A trailing dot is the DNS root, not a different host: evil.tk. is evil.tk.
+    const host = u.hostname.toLowerCase().replace(/\.$/, "");
+    // Bare IP literal: dotted-quad IPv4, or a bracketed IPv6 literal (URL keeps the brackets).
+    if (/^\d+\.\d+\.\d+\.\d+$/.test(host) || host.startsWith("[")) return true;
     if (/\.(tk|ml|ga|cf|gq|zip|mov)$/.test(host)) return true; // cheap abused TLDs
-    if (host.includes("bit.ly") || host.includes("tinyurl")) return false; // shorteners are spam, not malicious per se — flagged as link_spam
+    if (SHORTENER_HOSTS.has(host)) return false;
     if (host.length > 60) return true;
     return false;
   } catch { return true; }
