@@ -9,6 +9,8 @@
 // the repair step later asks the learner to rewrite a move from this specific
 // argument - the repair prompt is only meaningful against a real opponent.
 
+import { isRealDayKey } from "./dayKey";
+
 export interface GuestMotionRound {
   label: string;
   opponent: string;
@@ -264,15 +266,6 @@ export const GUEST_MOTIONS: readonly GuestMotion[] = [
     },
   },
 ] as const;
-
-function isRealDayKey(value: string): boolean {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-  const time = Date.parse(`${value}T00:00:00Z`);
-  // Date.parse rolls non-existent days forward (2026-02-30 -> 2026-03-02) and
-  // returns NaN for impossible months, which would index the array to
-  // undefined. Round-trip so a malformed key falls back instead of guessing.
-  return Number.isFinite(time) && new Date(time).toISOString().slice(0, 10) === value;
-}
 
 /**
  * The motion shown on `dayIso` (any `YYYY-MM-DD` string).
