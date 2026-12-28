@@ -122,7 +122,10 @@ async function dbRateLimit(key: string, limit: number, windowMs: number): Promis
   const count = Number(row.new_count);
   const resetMs = new Date(row.new_reset_at).getTime();
   if (count > limit) {
-    return { ok: false, remaining: 0, retryAfterSeconds: Math.max(1, Math.ceil((resetMs - now) / 1000)) };
+    const retryAfterSeconds = Number.isFinite(resetMs)
+      ? Math.max(1, Math.ceil((resetMs - now) / 1000))
+      : Math.max(1, Math.ceil(windowMs / 1000));
+    return { ok: false, remaining: 0, retryAfterSeconds };
   }
   return { ok: true, remaining: limit - count, retryAfterSeconds: 0 };
 }
