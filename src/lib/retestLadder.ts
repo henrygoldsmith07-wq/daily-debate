@@ -65,7 +65,7 @@ export function ladderState(outcomes: readonly LadderOutcome[]): LadderState {
   const justStepped = observed > 0 && streak === 0 && !steppedBack && level > 0 && !atTop && outcomes.at(-1) === "passed";
   return {
     level: LADDER_LEVELS[level],
-    offerLevel: justStepped && !atTop ? LADDER_LEVELS[level + 1] : null,
+    offerLevel: justStepped && !atTop ? LADDER_LEVELS[level] : null,
     consecutivePasses: streak,
     observed,
     status: steppedBack ? "stepped-back" : justStepped ? "offer" : "steady",
