@@ -121,6 +121,23 @@ describe("trajectory + improvement detection", () => {
     const t = trajectoryFor(single, "rebuttalCoverage");
     expect(t.improved).toBeNull();
   });
+
+  it("does not call flat or below-noise metrics regressions", () => {
+    const g = graph([{ id: "c1", kind: "claim", owner: "a", text: "Same claim.", round: 1 }]);
+    const flat = Array.from({ length: 6 }, (_, i) => point(i, g));
+    const flatLedger = buildSkillLedger(flat);
+    expect(flatLedger.regressions).toEqual([]);
+    expect(flatLedger.improvements).toEqual([]);
+
+    // A tiny positive change under the 0.02 noise floor is neither an
+    // improvement nor a regression.
+    const base = flat.map((p) => ({ ...p, metrics: { ...p.metrics, rebuttalCoverage: 0.5 } }));
+    const nudged = base.map((p, i) => (i >= 3 ? { ...p, metrics: { ...p.metrics, rebuttalCoverage: 0.51 } } : p));
+    const t = trajectoryFor(nudged, "rebuttalCoverage");
+    expect(t.goodnessDelta).toBeCloseTo(0.01, 3);
+    expect(t.improved).toBe(false);
+    expect(buildSkillLedger(nudged).regressions).not.toContain("rebuttalCoverage");
+  });
 });
 
 
