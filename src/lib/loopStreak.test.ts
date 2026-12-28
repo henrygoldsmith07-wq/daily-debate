@@ -22,6 +22,10 @@ describe("buildLoopStreak", () => {
     expect(s.status).toBe("insufficient_evidence");
     expect(streakCopy(s)).toContain("1 active day so far");
   });
+  it("falls back to UTC for an invalid timezone instead of throwing", () => {
+    const timestamps = ["2026-10-30T08:00:00Z", "2026-10-29T08:00:00Z", "2026-10-28T23:00:00Z"];
+    expect(buildLoopStreak(timestamps, "Not/AZone", now)).toEqual(buildLoopStreak(timestamps, "UTC", now));
+  });
 });
 
 describe("loop streak at risk", () => {

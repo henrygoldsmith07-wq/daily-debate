@@ -1,4 +1,6 @@
 /** M16: consecutive-day loop completion (a repair or a completed retest). Counts only; observational, unvalidated. */
+import { normalizeIanaTimeZone } from "./timeZone";
+
 export const MIN_ACTIVE_DAYS_FOR_STREAK = 3;
 
 export interface LoopStreak {
@@ -14,7 +16,14 @@ export interface LoopStreak {
 function dayKey(iso: string, timeZone: string): string | null {
   const t = new Date(iso);
   if (Number.isNaN(t.getTime())) return null;
-  return new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(t);
+  // Match dateKeyInTimeZone/localHour: an invalid IANA zone falls back to UTC
+  // instead of throwing RangeError out of a pure streak calculation.
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: normalizeIanaTimeZone(timeZone),
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(t);
 }
 
 function dayNumber(key: string): number {
