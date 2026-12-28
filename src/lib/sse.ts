@@ -107,6 +107,7 @@ export async function readSseStream(
   };
   opts.signal?.addEventListener("abort", abort, { once: true });
   try {
+    if (opts.signal?.aborted) throw new DOMException("Aborted", "AbortError");
     for (;;) {
       let timer: ReturnType<typeof setTimeout> | undefined;
       const next = reader.read();

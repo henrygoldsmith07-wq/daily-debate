@@ -73,4 +73,13 @@ describe("readSseStream", () => {
     const stalled = new ReadableStream<Uint8Array>({ start() {} });
     await expect(readSseStream(stalled, () => {}, { idleTimeoutMs: 20 })).rejects.toBeInstanceOf(SseIdleTimeoutError);
   });
+
+  it("rejects with an AbortError when the signal is already aborted, without waiting for the stream", async () => {
+    const stalled = new ReadableStream<Uint8Array>({ start() {} });
+    const controller = new AbortController();
+    controller.abort();
+    await expect(
+      readSseStream(stalled, () => {}, { signal: controller.signal, idleTimeoutMs: 50 }),
+    ).rejects.toMatchObject({ name: "AbortError" });
+  });
 });
