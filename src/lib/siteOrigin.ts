@@ -24,7 +24,15 @@ export function siteOrigin(env: SiteOriginEnv = process.env): string {
   }
 
   const vercelHost = env.VERCEL_PROJECT_PRODUCTION_URL?.trim() || env.VERCEL_URL?.trim();
-  if (vercelHost) return `https://${vercelHost.replace(/^https?:\/\//, "").replace(/\/$/, "")}`;
+  if (vercelHost) {
+    try {
+      const url = new URL(/^https?:\/\//i.test(vercelHost) ? vercelHost : `https://${vercelHost}`);
+      if (url.protocol === "https:" || url.protocol === "http:") return url.origin;
+    } catch {
+      // Fall through to the next source; a malformed Vercel value must not
+      // take the metadata down with it.
+    }
+  }
 
   if (env.NODE_ENV !== "production") return "http://localhost:3000";
   return DEFAULT_SITE_ORIGIN;
