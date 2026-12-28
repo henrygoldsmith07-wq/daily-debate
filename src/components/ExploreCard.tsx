@@ -25,9 +25,6 @@ export default function ExploreCard({ item, signedIn }: { item: ExploreItem; sig
     <article className="explore-card surface-card" data-testid="explore-card" aria-labelledby={`explore-${item.id}`}>
       <header className="explore-card-head">
         <span className="explore-card-kind">{item.kind === "pvp" ? "Player vs player" : "Versus the AI"}</span>
-        <Link href={href} className="explore-card-expand" aria-label={`Open "${item.topicTitle}" at full length`}>
-          ↗
-        </Link>
       </header>
       <h2 id={`explore-${item.id}`} className="explore-card-title">
         <Link href={href}>{item.topicTitle}</Link>

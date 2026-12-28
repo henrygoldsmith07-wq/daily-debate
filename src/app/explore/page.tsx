@@ -27,9 +27,8 @@ export default async function ExplorePage() {
   return (
     <AppShell width="narrow">
       <PageHeader
-        eyebrow="Explore"
         title="Debates people published"
-        description="Finished debates their debaters chose to share. Read both sides, then vote on who argued better."
+        description="Read both sides, then vote on who argued better."
       />
       {failed ? (
         <p className="surface-card p-5 text-sm text-ink2" role="alert">Explore could not load right now. Try again in a moment.</p>
