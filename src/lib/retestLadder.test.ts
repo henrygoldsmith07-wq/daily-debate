@@ -11,7 +11,9 @@ describe("retestLadder", () => {
   it("steps up after two consecutive passes and offers it", () => {
     const s = ladderState(["passed", "passed"]);
     expect(s.level).toBe("tougher");
+    expect(s.offerLevel).toBe("tougher");
     expect(s.status).toBe("offer");
+    expect(ladderCopy(s)).toContain("tougher");
   });
   it("a failure steps back and resets the streak", () => {
     const s = ladderState(["passed", "passed", "failed"]);
