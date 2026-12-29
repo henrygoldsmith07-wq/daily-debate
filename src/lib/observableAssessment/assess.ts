@@ -67,12 +67,18 @@ export function assessArgumentGraph(
     directClashCount,
     impactCount,
   });
-  const globallyInsufficient = !enoughStructure || adjustedExtractionConfidence < 0.4;
+  const missingClaims = [
+    ...(features.a.claimsMade.value === 0 ? [labelFor("a", options)] : []),
+    ...(features.b.claimsMade.value === 0 ? [labelFor("b", options)] : []),
+  ];
+  const globallyInsufficient = !enoughStructure || adjustedExtractionConfidence < 0.4 || missingClaims.length > 0;
   if (globallyInsufficient) {
     uncertainty.push(
       claimCount < 2
         ? "Fewer than two observable claims were extracted."
-        : "The graph has no independently checkable evidence or argument clash to compare.",
+        : missingClaims.length
+          ? `${missingClaims.join(" and ")} ${missingClaims.length > 1 ? "have" : "has"} no observable claims to score.`
+          : "The graph has no independently checkable evidence or argument clash to compare.",
     );
   }
   const status: AssessmentStatus = globallyInsufficient ? "insufficient_evidence" : "scored";
