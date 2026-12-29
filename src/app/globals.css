@@ -341,8 +341,11 @@
 .guest-preview-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.35rem 0.75rem; margin-bottom: 0.8rem; }
 .guest-preview-heading h2 { margin: 0; font-size: 0.95rem; font-weight: 650; letter-spacing: -0.02em; }
 .guest-preview-heading > span { color: var(--ink-3); font-size: 0.78rem; }
-.guest-preview-original, .guest-preview-rewrite { padding: 0.75rem 0.9rem; border-left: 2px solid var(--line); }
-.guest-preview-rewrite { border-left-color: var(--speak); background: var(--surface-2); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+/* Unslop 1: no coloured bar on the left. The rewrite is a plate — neutral
+   frame on the darker surface — so the mark inside carries the one accent. */
+.guest-preview-original, .guest-preview-rewrite { padding: 0.75rem 0.9rem; border-radius: var(--radius-sm); }
+.guest-preview-original { border: 1px solid var(--line); }
+.guest-preview-rewrite { border: 1px solid var(--line); background: var(--surface-2); }
 .guest-preview-label { margin: 0 0 0.4rem; color: var(--ink-3); font-size: 0.78rem; font-weight: 650; }
 /* The draft sentences are set in a serif the way an essay on a page is: the
    learner's own words, corrected in the margin. UI text stays in the sans. */
@@ -385,8 +388,8 @@
   border-radius: var(--radius-sm);
 }
 .room-quote-ai-latest {
-  border-left-color: var(--accent);
   color: var(--ink);
+  font-weight: 500;
 }
 /* Compact quoted material inside ledgers and lists: the same house serif
    as .room-quote, at the small-body step, without the hairline or plate.
@@ -564,7 +567,27 @@
   position: relative;
   overflow: hidden;
   padding: 0;
+  /* Real material: a soft shadow lifts the screen's anchor card off the
+     canvas; in dark mode a thin light top edge makes it read as lit from
+     above (dark-mode rule 8). */
+  box-shadow: var(--shadow-md);
 }
+.dark .home-motion-card,
+:root[data-theme="dark"] .home-motion-card {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), var(--shadow-md);
+}
+/* The day number is the screen's one big numeral and its one accent. */
+.home-motion-daynum {
+  margin: 0;
+  color: var(--speak);
+  font-size: clamp(1.75rem, 6vw, 2.4rem);
+  font-weight: 750;
+  letter-spacing: -0.05em;
+  line-height: 0.95;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.home-motion-heading-copy { flex: 1 1 auto; min-width: 0; }
 .home-motion-heading {
   display: flex;
   align-items: center;
@@ -741,7 +764,7 @@
 
 /* A carried-over guest repair is shown as the artifact it is, not described
    in a paragraph. Serif for the learner's own words, one blue cue. */
-.home-carryover-repair { margin-top: 0.6rem; padding-left: 0.85rem; border-left: 2px solid var(--speak); }
+.home-carryover-repair { margin-top: 0.6rem; padding: 0.7rem 0.85rem; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface-2); }
 .home-carryover-cue { margin: 0 0 0.35rem; color: var(--ink-3); font-size: 0.72rem; font-weight: 650; }
 .home-carryover-cue span { margin-right: 0.35rem; color: var(--speak); }
 .home-carryover-repair blockquote {
@@ -779,7 +802,7 @@
 /* Post-debate repair loop — the product's practice-after-the-score USP. */
 .repair-panel { border: 1px solid color-mix(in srgb, var(--speak) 26%, var(--line)); background: linear-gradient(145deg, var(--surface), color-mix(in srgb, var(--speak-soft) 34%, var(--surface))); }
 .repair-overline { margin: 0; color: var(--speak); font-size: 0.72rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; }
-.repair-target { padding: 0.8rem 0.9rem; border-left: 3px solid var(--review); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; background: var(--surface-2); }
+.repair-target { padding: 0.8rem 0.9rem; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface-2); }
 .repair-target-label { margin: 0; color: var(--ink-3); font-size: 0.65rem; font-weight: 750; letter-spacing: 0.08em; text-transform: uppercase; }
 /* The quoted move and the learner's rewrite are the artifacts this screen
    works on: both set in the house serif as quoted material, the way the guest
@@ -907,9 +930,9 @@
 .login-preview-original,
 .login-preview-rewrite { padding: 0.7rem 0.9rem; border-left: 2px solid var(--line); }
 .login-preview-rewrite {
-  border-left-color: var(--speak);
-  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
 }
 .login-preview-label {
   margin: 0 0 0.35rem;
