@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import PageHeader from "./PageHeader";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { dnaRangeFromSearch, dnaRangeSearch, type DnaRange } from "@/lib/dnaRange";
 import SkillProfileBars from "./SkillProfileBars";
 import { buildDnaHeadline } from "@/lib/dnaHeadline";
 import type {
@@ -13,7 +14,7 @@ import type {
   InsightTone,
 } from "@/lib/argumentDna";
 
-type Range = "all" | "6" | "3";
+type Range = DnaRange;
 
 const KIND_META = [
   { key: "claim", stat: "claims", label: "Claim", color: "dna-node-claim" },
@@ -200,8 +201,19 @@ function periodCountLabel(period: DnaPeriodSummary): string {
 }
 
 export default function ArgumentDnaView({ model, focus }: { model: ArgumentDnaModel; focus?: string | null }) {
-  const [range, setRange] = useState<Range>("all");
+  const [range, setRangeState] = useState<Range>("all");
   const [showDeeper, setShowDeeper] = useState(false);
+  // The range is a filter, so it lives in the URL (unslop part 5, rule 3):
+  // read it once on mount and keep the address bar in step on change.
+  useEffect(() => {
+    const fromUrl = dnaRangeFromSearch(window.location.search);
+    if (fromUrl) setRangeState(fromUrl);
+  }, []);
+  const setRange = (next: Range) => {
+    setRangeState(next);
+    const search = dnaRangeSearch(window.location.search, next);
+    window.history.replaceState(null, "", `${window.location.pathname}${search}${window.location.hash}`);
+  };
   const headline = buildDnaHeadline(model, focus ?? null);
   const [selectedSnapshotId, setSelectedSnapshotId] = useState<string | null>(model.comparison.latest?.id ?? null);
   const latest = model.comparison.latest;
