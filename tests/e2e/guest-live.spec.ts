@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { skipGuestOnboarding } from "./helpers";
 
 // Live guest sprint: a signed-out visitor debates today's motion against the
 // AI opponent. Needs the server's live offer (database + AI), which CI's e2e
@@ -6,6 +7,10 @@ import { test, expect } from "@playwright/test";
 
 test.describe("live guest sprint", () => {
   test.skip(!process.env.E2E_DATABASE_URL || !process.env.E2E_MOCK_AI, "needs the e2e database and mock AI");
+
+  test.beforeEach(async ({ page }) => {
+    await skipGuestOnboarding(page);
+  });
 
   const answers = [
     "Cities should do this because cleaner air protects children's health, and that benefit outweighs the inconvenience.",

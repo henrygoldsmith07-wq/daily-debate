@@ -37,6 +37,7 @@ import { experimentalSurfacesEnabled } from "@/lib/featureFlags";
 import { guestAccountBenefits } from "@/lib/guestAccountBenefits";
 import { SIGN_UP_PATH } from "@/lib/authRedirect";
 import ThinkingIndicator from "./ThinkingIndicator";
+import GuestOnboarding, { GUEST_ONBOARDING_KEY } from "./GuestOnboarding";
 import PublicFooter from "./PublicFooter";
 import { OPPONENT_PERSONA_LIST, type OpponentPersonaId } from "@/lib/opponentPersona";
 import {
@@ -189,7 +190,7 @@ function GuestHome({
           <div className={`guest-entry${hasPractised ? " guest-entry-returning" : ""}`}>
           {!hasPractised ? (
             <section className="guest-welcome" aria-labelledby="guest-welcome-title">
-              <h1 id="guest-welcome-title">Make your case.<br /><span>Then make it stronger.</span></h1>
+              <h1 id="guest-welcome-title">Make your case.<br /><span>Then make it <em>stronger</em>.</span></h1>
               <p className="guest-welcome-copy">Try a short debate, find one gap in your reasoning, and rewrite it with a clear next move.</p>
             </section>
           ) : <PageHeader
@@ -225,14 +226,20 @@ function GuestHome({
           >
             <div className="home-motion-heading">
               <div>
-                <p className="home-motion-kicker">Today&apos;s motion · {hasPractised ? "your next practice" : "your first practice"}</p>
+                <p className="home-motion-kicker">Today&apos;s motion</p>
                 <p className="home-motion-meta">
-                  {shownTopic} · {GUEST_LIVE_ROUNDS} rounds
+                  {hasPractised ? "Your next practice" : "Your first practice"} · {shownTopic} · {GUEST_LIVE_ROUNDS} rounds
                 </p>
               </div>
-              <span className="pill border-[var(--speak)]/30 bg-[var(--speak-soft)] text-[var(--speak)]" data-testid="guest-mode-pill">
-                {isLive ? "Live AI opponent" : "Guided case"}
-              </span>
+              <div className="home-motion-head-side">
+                <span className="home-motion-stat" aria-hidden="true">
+                  <span className="home-motion-stat-num numeral">{SPRINT_ESTIMATE_MINUTES}</span>
+                  <span className="home-motion-stat-unit">min</span>
+                </span>
+                <span className="pill border-[var(--speak)]/30 bg-[var(--speak-soft)] text-[var(--speak)]" data-testid="guest-mode-pill">
+                  {isLive ? "Live AI opponent" : "Guided case"}
+                </span>
+              </div>
             </div>
 
             <div className="home-motion-body">
@@ -295,11 +302,6 @@ function GuestHome({
               )}
 
               <div className="home-start-block">
-                <p className="home-start-note" id="guest-practice-privacy">
-                  {isLive
-                    ? "An AI provider receives your answers for replies and may log them. Practice is saved only in this browser tab."
-                    : "Guided practice stays on this device. Nothing you write is sent to an AI provider."}
-                </p>
                 <button
                   type="button"
                   onClick={() => onStart(resolveSide())}
@@ -308,17 +310,22 @@ function GuestHome({
                 >
                   Start a free practice <span aria-hidden="true">→</span>
                 </button>
-                <ol className="guest-practice-path" aria-label="Your practice includes">
-                  <li><span>1</span> Debate</li>
-                  <li><span>2</span> Repair one move</li>
-                  <li><span>3</span> Try it again</li>
-                </ol>
                 {/* The e2e guest-honesty spec asserts the exact "Guest mode"
                     label here: a first-time visitor must be able to tell,
                     next to the action, that this rep is device-local. */}
                 <p className="guest-start-reassurance">
                   <span>Guest mode</span> · About {SPRINT_ESTIMATE_MINUTES} minutes. No account needed. No timer — start with what you think.
                 </p>
+                <p className="home-start-note" id="guest-practice-privacy">
+                  {isLive
+                    ? "An AI provider receives your answers for replies and may log them. Practice is saved only in this browser tab."
+                    : "Guided practice stays on this device. Nothing you write is sent to an AI provider."}
+                </p>
+                <ol className="guest-practice-path" aria-label="Your practice includes">
+                  <li><span>1</span> Debate</li>
+                  <li><span>2</span> Repair one move</li>
+                  <li><span>3</span> Try it again</li>
+                </ol>
                 {live.motion ? (
                   <button
                     type="button"
@@ -479,46 +486,51 @@ function GuestDebate({
         </header>
         <main tabIndex={-1} id="main" className="app-content max-w-5xl lg:grid lg:grid-cols-[1fr_280px] lg:items-start lg:gap-6">
           <section className="min-w-0">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--speak)]">Today&apos;s motion</p>
-                <h1 className="page-title mt-2">{motion.motion}</h1>
+            <div className="room-head">
+              <div className="room-round-head">
+                <div className="room-round-anchor" aria-hidden="true" key={round}>
+                  <span className="room-round-num numeral">{String(round + 1).padStart(2, "0")}</span>
+                  <span className="room-round-cap">/ {String(rounds.length).padStart(2, "0")}</span>
+                </div>
+                <div className="room-round-meta">
+                  <p className="room-round-label">
+                    Round {round + 1} of {rounds.length} · {activeRound.label}
+                  </p>
+                  <div className="room-dots" role="img" aria-label={`Round ${round + 1} of ${rounds.length}`}>
+                    {rounds.map((item, index) => (
+                      <span
+                        key={item.label}
+                        className={`room-dot${index < round ? " is-done" : index === round ? " is-current" : ""}`}
+                      />
+                    ))}
+                  </div>
+                  {/* No fabricated countdown: guest practice is untimed and free.
+                      Showing "~2 min left" next to a round that never expires
+                      invents urgency the flow does not have. */}
+                  <span className="room-round-label">{round + 1 === rounds.length ? "Final round" : "Take your time"}</span>
+                </div>
               </div>
-              <span className="pill">{side === "for" ? "You: make the case" : "You: push back"}</span>
-            </div>
-            <div role="img" className="mt-6 flex items-center gap-2" aria-label={`Round ${round + 1} of ${rounds.length}`}>
-              {rounds.map((item, index) => (
-                <div
-                  key={item.label}
-                  className={`h-1.5 flex-1 rounded-full ${index <= round ? "bg-[var(--speak)]" : "bg-[var(--line)]"}`}
-                />
-              ))}
-            </div>
-            <div className="mt-2 flex items-center justify-between text-xs text-ink3">
-              <span>Round {round + 1} of {rounds.length} · {activeRound.label}</span>
-              {/* No fabricated countdown: guest practice is untimed and free.
-                  Showing "~2 min left" next to a round that never expires
-                  invents urgency the flow does not have. */}
-              <span>{round + 1 === rounds.length ? "Final round" : "Take your time"}</span>
+              <h1 className="room-title">{motion.motion}</h1>
+              <div className="room-roles">
+                <span className="room-role room-role-you">{side === "for" ? "You argue For" : "You argue Against"}</span>
+                <span className="room-role">AI opponent · {live ? live.personaLabel : "Guided case"}</span>
+              </div>
             </div>
             {notice ? (
-              <p className="mt-3 text-xs leading-5 text-ink3" role="status" data-testid="guest-live-notice">
+              <p className="room-note mt-3" role="status" data-testid="guest-live-notice">
                 {notice}
               </p>
             ) : null}
 
-            <div className="mt-6 space-y-4">
-              <div className="flex gap-3">
-                <div className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[var(--surface-2)] text-xs font-semibold text-ink3">AI</div>
+            <div className="room-transcript mt-5 flex flex-col gap-4">
+              <div className="room-turn">
+                <p className="room-speaker">{live ? `Opponent · ${live.personaLabel}` : "Opponent · guided case"}</p>
                 <div
-                  className="max-w-2xl rounded-2xl rounded-tl-sm border border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-sm leading-6 text-ink2"
+                  className="room-quote room-quote-ai room-quote-ai-latest max-w-[92%]"
                   data-testid="guest-opponent"
                   aria-live="polite"
                   aria-busy={!opponentReady}
                 >
-                  <p className="mb-1 text-xs font-semibold uppercase tracking-[0.14em] text-ink3">
-                    {live ? `Opponent · ${live.personaLabel}` : "Opponent"}
-                  </p>
                   {opponentText}
                   {!opponentReady && !opponentFailed ? <ThinkingIndicator label={opponentText ? "Still writing" : "Opponent is thinking"} /> : null}
                 </div>
@@ -538,17 +550,15 @@ function GuestDebate({
                 </div>
               ) : null}
               {submitted && (
-                <div className="ml-auto flex max-w-2xl justify-end gap-3">
-                  <div className="rounded-2xl rounded-tr-sm bg-[var(--speak)] px-4 py-3 text-sm leading-6 text-[var(--on-speak)]">
-                    {response}
-                  </div>
-                  <div className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[var(--speak-soft)] text-xs font-semibold text-[var(--speak)]">YOU</div>
+                <div className="room-turn ml-auto flex max-w-[92%] flex-col items-end">
+                  <p className="room-speaker room-speaker-you">You</p>
+                  <div className="room-quote room-quote-learner">{response}</div>
                 </div>
               )}
             </div>
 
             {!submitted ? (
-              <div className="surface-card mt-6 p-4 sm:p-5">
+              <div className="surface-card room-composer mt-5 p-4 sm:p-5">
                 <label htmlFor="guest-response" className="text-xs font-semibold uppercase tracking-[0.14em] text-ink3">Your response</label>
                 <p className="mt-2 text-sm text-ink2">{activeRound.prompt}</p>
                 <textarea
@@ -570,7 +580,7 @@ function GuestDebate({
                   <span id="guest-response-count" className="text-xs text-ink3">{response.trim().length}/12 minimum characters</span>
                   {/* Announce only the threshold crossing, not every keystroke. */}
                   <span className="sr-only" role="status">{response.trim().length >= 12 ? "Ready to submit." : ""}</span>
-                  <button type="button" onClick={submit} disabled={!opponentReady || response.trim().length < 12} className="btn btn-primary px-4 py-2 text-sm">
+                  <button type="button" onClick={submit} disabled={!opponentReady || response.trim().length < 12} className="btn btn-primary room-send px-4 py-3 text-sm">
                     Send response <span aria-hidden="true">→</span>
                   </button>
                 </div>
@@ -609,7 +619,7 @@ function GuestDebate({
             )}
           </section>
 
-          <aside className="mt-6 space-y-4 lg:mt-0">
+          <aside className="mt-6 hidden space-y-4 lg:mt-0 lg:block">
             <div className="surface-card p-4">
               <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink3">Round goal</p>
               <p className="mt-2 text-sm font-semibold">{activeRound.label}</p>
@@ -727,14 +737,12 @@ function GuestResult({
           </Link>
         </header>
         <main tabIndex={-1} id="main" className="app-content max-w-2xl">
-          <PageHeader
-            eyebrow="Rep complete"
-            title="Your practice result"
-            description="One thing you did well, one thing to fix, then a quick rewrite to fix it."
-            actions={<span className="pill">Guest preview</span>}
-          />
+          <div className="verdict-head">
+            <p className="verdict-kicker">Rep complete · Guest preview</p>
+            <h1 className="verdict-title">Your practice result</h1>
+          </div>
 
-          <section className="surface-card result-headline p-5 sm:p-6" aria-labelledby="guest-headline-caption" data-testid="guest-headline">
+          <section className="surface-card verdict-card result-headline p-5 sm:p-6" aria-labelledby="guest-headline-caption" data-testid="guest-headline">
             <p id="guest-headline" className="result-headline-number">
               {movesFound}<span>/{observations.length}</span>
             </p>
@@ -757,28 +765,25 @@ function GuestResult({
             </div>
           </section>
 
-          <section className="surface-card p-5 sm:p-6" data-testid="guest-result">
-            {/* Counts live in the headline pills; this card keeps only the
-                honest-methods line the learner needs to trust the reading. */}
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink3">How this was read</p>
-            <ValidationStatusLine validation={validation} testId="guest-validation-state" />
-            <p className="mt-3 text-xs leading-5 text-ink3">{assessment.note}</p>
-          </section>
-
-          <section className="surface-card p-5 sm:p-6" aria-labelledby="guest-strength-heading">
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--success)]">You did well</p>
+          <section className="surface-card verdict-strength p-5 sm:p-6" aria-labelledby="guest-strength-heading">
+            <p className="verdict-label">You did well</p>
             {/* The strength is the finding itself, stated in the heading, not
                 behind a generic label that adds a line without adding meaning. */}
-            <h2 id="guest-strength-heading" className="mt-1 text-lg font-semibold leading-6">{assessment.strength}</h2>
+            <h2 id="guest-strength-heading" className="verdict-strength-headline">{assessment.strength}</h2>
           </section>
 
-          <section className="surface-card p-5 sm:p-6" aria-labelledby="guest-weakness-heading" data-testid="guest-main-weakness">
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--review)]">Main weakness</p>
-            <h2 id="guest-weakness-heading" className="mt-1 text-lg font-semibold">{assessment.weakness.label}</h2>
-            <p className="mt-2 text-sm leading-6 text-ink2">{assessment.weakness.why}</p>
+          <section className="surface-card verdict-weakness p-5 sm:p-6" aria-labelledby="guest-weakness-heading" data-testid="guest-main-weakness">
+            <div className="verdict-weakness-head">
+              <span className="verdict-weakness-index" aria-hidden="true">01</span>
+              <div>
+                <p className="verdict-weakness-label">Main weakness</p>
+                <h2 id="guest-weakness-heading" className="verdict-weakness-headline">{assessment.weakness.label}</h2>
+              </div>
+            </div>
+            <p className="verdict-weakness-why">{assessment.weakness.why}</p>
           </section>
 
-          <section className="surface-raised p-5 sm:p-6" aria-labelledby="guest-repair-heading" data-testid="guest-repair">
+          <section className="repair-panel surface-raised p-5 sm:p-6" aria-labelledby="guest-repair-heading" data-testid="guest-repair">
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--speak)]">Fix this now</p>
             <h2 id="guest-repair-heading" className="mt-1 text-lg font-semibold">Repair the missing move</h2>
             <p className="mt-2 text-sm leading-6 text-ink2">{assessment.weakness.repairPrompt}</p>
@@ -905,6 +910,14 @@ function GuestResult({
               </p>
             </section>
           )}
+
+          <section className="surface-card p-5 sm:p-6" data-testid="guest-result">
+            {/* Counts live in the headline pills; this card keeps only the
+                honest-methods line the learner needs to trust the reading. */}
+            <p className="verdict-label">How this was read</p>
+            <ValidationStatusLine validation={validation} testId="guest-validation-state" />
+            <p className="mt-3 text-xs leading-5 text-ink3">{assessment.note}</p>
+          </section>
 
           <div className="grid gap-3 sm:grid-cols-2">
             <button type="button" onClick={onRestart} className="btn btn-secondary px-4 py-3 text-sm">
@@ -1202,6 +1215,22 @@ export function GuestArenaSession({ canRestore, validation, liveMotion }: {
   const today = new Date().toISOString().slice(0, 10);
   const guidedMotion = guestMotionForDay(today);
   const [restored] = useState(() => restoreArena(today, canRestore));
+  // First-run onboarding: the two questions and the routed payoff preview
+  // appear once, after hydration, for a visitor with no saved practice and
+  // no completed onboarding. The server render keeps the home card so the
+  // static-render tests and no-JS visitors still see the motion.
+  const [onboarding, setOnboarding] = useState<"show" | "home">(() => {
+    if (!canRestore) return "home";
+    if (typeof window === "undefined") return "home";
+    try {
+      if (restored.stage !== "home" || restored.responses.length > 0) return "home";
+      if (window.sessionStorage.getItem(GUEST_ARENA_STORAGE_KEY)) return "home";
+      if (window.localStorage.getItem(GUEST_ONBOARDING_KEY)) return "home";
+      return "show";
+    } catch {
+      return "home";
+    }
+  });
 
   // Older snapshots can hold a failed repair attempt. Return that learner to
   // the result editor, preserving the draft, rather than unlocking a retest.
@@ -1456,6 +1485,15 @@ export function GuestArenaSession({ canRestore, validation, liveMotion }: {
   const assessment = stage === "result" || stage === "retest"
     ? assessGuestPractice(responses, motion.rounds.map((round) => round.opponent))
     : null;
+
+  if (onboarding === "show") {
+    return (
+      <GuestOnboarding
+        motionTitle={liveMotion?.title ?? guidedMotion.motion}
+        onDone={() => setOnboarding("home")}
+      />
+    );
+  }
 
   if (stage === "debate") {
     return (

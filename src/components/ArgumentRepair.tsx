@@ -389,7 +389,7 @@ export function FixThisNowButton({ onClick, debateId }: { onClick: () => void; d
         trackEvent("repair_started", { debateId });
         onClick();
       }}
-      className="btn btn-primary px-6 py-3 text-sm uppercase tracking-wide"
+      className="btn btn-primary fix-now px-6 py-3 text-sm"
       data-testid="fix-this-now"
     >
       Fix this now <span aria-hidden="true">→</span>

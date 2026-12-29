@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { skipGuestOnboarding } from "./helpers";
 
 // The guest motion rotates by UTC day: `guestMotionForDay` indexes
 // `GUEST_MOTIONS` by `daysSinceEpoch % length`, and `GuestArena` reads the
@@ -36,6 +37,10 @@ async function useGuidedCase(page: Page) {
 }
 
 test.describe("guest practice honesty", () => {
+  test.beforeEach(async ({ page }) => {
+    await skipGuestOnboarding(page);
+  });
+
   test("feedback reacts to the writing and the result leads into one repair", async ({ page }) => {
     // This journey checks the clipboard fallback, even when the host browser offers native sharing.
     await page.addInitScript(() => Object.defineProperty(navigator, "share", { value: undefined, configurable: true }));
@@ -200,6 +205,6 @@ test.describe("guest practice honesty", () => {
     await page.getByRole("button", { name: /^against/i }).click();
     await expect(page.getByTestId("guest-challenge-side")).toHaveCount(0);
     await page.getByRole("button", { name: /start a free practice/i }).click();
-    await expect(page.getByText("You: push back")).toBeVisible();
+    await expect(page.getByText("You argue Against")).toBeVisible();
   });
 });

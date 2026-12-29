@@ -8,6 +8,21 @@ export const HAS_BACKEND = !!(
   process.env.E2E_DATABASE_URL
 );
 
+/**
+ * First-run guest onboarding appears once per browser (29 Dec 2026 UI pass).
+ * Specs that exercise the guest practice home directly mark it complete before
+ * the first paint, the same way a returning visitor's browser is marked.
+ */
+export async function skipGuestOnboarding(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    try {
+      window.localStorage.setItem("daily-debate:onboarding-v1", JSON.stringify({ done: true }));
+    } catch {
+      // Storage unavailable: the spec's own flow still exercises the home.
+    }
+  });
+}
+
 export function testEmail(suffix?: string): string {
   return suffix ? `e2e-${suffix}@test.local` : (process.env.E2E_TEST_EMAIL ?? "e2e-a@test.local");
 }

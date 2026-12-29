@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { isKnownSource } from "@/lib/citationVerifier";
-import { formatEstimateLabel, formatLabelFor, SPRINT_ESTIMATE_MINUTES, SPRINT_ROUNDS, type DebateFormat } from "@/lib/sprint";
+import { formatEstimateLabel, formatLabelFor, SPRINT_ESTIMATE_MINUTES, type DebateFormat } from "@/lib/sprint";
 import { OPPONENT_DIFFICULTY_LIST, OPPONENT_PERSONA_LIST, type OpponentDifficulty, type OpponentPersonaId } from "@/lib/opponentPersona";
 import type { DailyTopic } from "@/lib/types";
 import { NEUTRAL_GOAL_LINE } from "@/lib/retestDisclosure";
@@ -136,11 +136,16 @@ export default function TopicCard({
       <div className="home-motion-heading">
         <div>
           <p className="home-motion-kicker">Today&apos;s motion</p>
-          <p className="home-motion-meta">Sprint: {SPRINT_ROUNDS} focused rounds · about {SPRINT_ESTIMATE_MINUTES} minutes · more formats below</p>
         </div>
-        <span className="pill border-[var(--speak)]/30 bg-[var(--speak-soft)] text-[var(--speak)]">
-          {topic.category ?? "Daily debate"}
-        </span>
+        <div className="home-motion-head-side">
+          <span className="home-motion-stat" aria-hidden="true">
+            <span className="home-motion-stat-num numeral">{SPRINT_ESTIMATE_MINUTES}</span>
+            <span className="home-motion-stat-unit">min</span>
+          </span>
+          <span className="pill border-[var(--speak)]/30 bg-[var(--speak-soft)] text-[var(--speak)]">
+            {topic.category ?? "Daily debate"}
+          </span>
+        </div>
       </div>
 
       <div className="home-motion-body">
@@ -153,8 +158,6 @@ export default function TopicCard({
             </p>
           )}
         </div>
-
-        <PositionPills compact />
 
         {firstFocus && !activeDebateId ? (
           <div className="home-margin-note" data-testid="first-focus" data-focus={focusChoice}>
@@ -362,6 +365,8 @@ export default function TopicCard({
             {error && <p className="text-sm text-[var(--bad)]" role="alert">{error}</p>}
           </div>
         )}
+
+        <PositionPills compact />
       </div>
 
       <div className="home-motion-foot">

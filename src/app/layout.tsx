@@ -5,6 +5,7 @@ import { HOME_DESCRIPTION, HOME_KEYWORDS, HOME_TITLE } from "@/lib/homeMetadata"
 import { siteStructuredData } from "@/lib/structuredData";
 import "./globals.css";
 import "./today.css";
+import "./design-pass.css";
 import { THEME_BOOTSTRAP } from "@/lib/themeBootstrap";
 
 const geistSans = Geist({
@@ -46,7 +47,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0f1115",
+  themeColor: "#0a0b11",
   width: "device-width",
   initialScale: 1,
 };

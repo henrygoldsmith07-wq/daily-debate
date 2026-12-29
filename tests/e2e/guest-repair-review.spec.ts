@@ -1,6 +1,8 @@
 import { expect, test } from "@playwright/test";
+import { skipGuestOnboarding } from "./helpers";
 
 test("keeps the accepted guest rewrite visible after checking and returning from the retest", async ({ page }) => {
+  await skipGuestOnboarding(page);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.addInitScript(() => {
     sessionStorage.setItem("daily-debate-guest-arena", JSON.stringify({

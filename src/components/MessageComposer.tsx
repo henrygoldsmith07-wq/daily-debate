@@ -136,7 +136,9 @@ export default function MessageComposer({
 
   useEffect(() => {
     if (!disabled && !listening) {
-      textareaRef.current?.focus();
+      // preventScroll: focusing the composer must not jump a phone past the
+      // room's round anchor and the opponent's move on open.
+      textareaRef.current?.focus({ preventScroll: true });
     }
   }, [disabled, listening]);
 
@@ -326,7 +328,7 @@ export default function MessageComposer({
             type="button"
             onClick={submit}
             disabled={busy || !displayValue.trim() || timeExpired}
-            className="btn btn-primary px-4 py-1.5 text-sm disabled:opacity-40"
+            className="btn btn-primary room-send px-5 py-2.5 text-sm disabled:opacity-40"
           >
             Send
           </button>

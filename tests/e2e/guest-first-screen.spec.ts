@@ -1,22 +1,38 @@
 import { test, expect } from "@playwright/test";
+import { skipGuestOnboarding } from "./helpers";
 
-// First screen on a phone: the Start button is reachable in the first
-// viewport at 390x844 without scrolling, and the margin repair example is
-// the next thing on the page. Catches the old layout, where the welcome
-// block, facts row and side picker pushed Start below the fold. (On wide
-// screens the same example sits in the left column before the card; the
-// markup order is welcome, example, card at every width.)
+// First screen on a phone (29 Dec 2026 UI pass): a fresh visitor lands on the
+// two-question onboarding with its primary action in the first viewport, then
+// reaches the practice card through the routed payoff preview. Returning
+// visitors (onboarding already done) still get Start in the first viewport on
+// tall and short phones, with a long motion title.
 
 test.describe("guest first screen at phone width", () => {
-  test("keeps Start in the first viewport, with the repair example present", async ({ page }) => {
+  test("opens onboarding in the first viewport and walks to Start", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
+    // A fresh browser context has no saved practice, so the first load is the
+    // first-run state. (Clearing storage right after load races the arena's
+    // own first save and would skip the gate on the reload.)
     await page.goto("/");
-    // Fresh contexts have never practised, so the repair example is present.
-    await page.evaluate(() => {
-      window.localStorage.clear();
-      window.sessionStorage.clear();
-    });
-    await page.reload();
+
+    const onboarding = page.getByTestId("guest-onboarding");
+    await expect(onboarding).toBeVisible();
+    await expect(onboarding.getByRole("heading", { level: 1 })).toContainText(/make your case/i);
+
+    const getStarted = onboarding.getByRole("button", { name: /get started/i });
+    await expect(getStarted).toBeVisible();
+    const firstBox = await getStarted.boundingBox();
+    expect(firstBox).not.toBeNull();
+    expect(firstBox!.y + firstBox!.height).toBeLessThanOrEqual(844);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+
+    await getStarted.click();
+    await page.getByRole("button", { name: /think on my feet/i }).click();
+    await page.getByRole("button", { name: /^continue/i }).click();
+    await page.getByRole("button", { name: /claim without evidence/i }).click();
+    await page.getByRole("button", { name: /show me how/i }).click();
+    await expect(onboarding).toContainText("line of evidence");
+    await page.getByRole("button", { name: /try it on today/i }).click();
 
     const preview = page.getByTestId("guest-repair-preview");
     await expect(preview).toBeVisible();
@@ -24,7 +40,6 @@ test.describe("guest first screen at phone width", () => {
 
     const start = page.getByRole("button", { name: /start a free practice/i });
     await expect(start).toBeVisible();
-
     const previewBox = await preview.boundingBox();
     const startBox = await start.boundingBox();
     expect(previewBox).not.toBeNull();
@@ -33,47 +48,30 @@ test.describe("guest first screen at phone width", () => {
     expect(startBox!.y).toBeLessThan(previewBox!.y);
     // ... and the whole Start button fits the first phone screen.
     expect(startBox!.y + startBox!.height).toBeLessThanOrEqual(844);
-
-    const overflow = await page.evaluate(() => ({
-      scrollWidth: document.documentElement.scrollWidth,
-      innerWidth: window.innerWidth,
-    }));
-    expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.innerWidth);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });
 
   // Short phones are the common case, not the edge: at 390x667 (iPhone SE
-  // class) Start used to sit ~180px below the fold. The short-viewport
-  // compact rules must keep the whole button in the first viewport there.
+  // class) Start must stay inside the first viewport.
   test("keeps Start in the first viewport on a short phone", async ({ page }) => {
+    await skipGuestOnboarding(page);
     await page.setViewportSize({ width: 390, height: 667 });
     await page.goto("/");
-    await page.evaluate(() => {
-      window.localStorage.clear();
-      window.sessionStorage.clear();
-    });
-    await page.reload();
 
     const start = page.getByRole("button", { name: /start a free practice/i });
     await expect(start).toBeVisible();
     const box = await start.boundingBox();
     expect(box).not.toBeNull();
     expect(box!.y + box!.height).toBeLessThanOrEqual(667);
-
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
-    expect(overflow).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });
 
   // Worst-case content: a long three-line motion title must not push Start
-  // below the fold on a tall phone either (844px measured 870px before the
-  // mid-height tightening).
+  // below the fold on a tall phone.
   test("keeps Start in view with a long motion title", async ({ page }) => {
+    await skipGuestOnboarding(page);
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/");
-    await page.evaluate(() => {
-      window.localStorage.clear();
-      window.sessionStorage.clear();
-    });
-    await page.reload();
 
     await page.evaluate(() => {
       const title = document.querySelector(".home-motion-title");
@@ -81,8 +79,6 @@ test.describe("guest first screen at phone width", () => {
     });
 
     const start = page.getByRole("button", { name: /start a free practice/i });
-    // Wait for the button like the sibling test above: without this, a slow
-    // render (loaded machine, cold server) made boundingBox() return null.
     await expect(start).toBeVisible();
     const box = await start.boundingBox();
     expect(box).not.toBeNull();

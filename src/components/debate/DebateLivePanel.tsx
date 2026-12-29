@@ -101,20 +101,29 @@ export function DebateLivePanel({
   }, [turns, sending, streamingReply, pendingUserMessage]);
   return (
     <div className="flex flex-1 flex-col gap-4">
-      <div>
-        {/* The debate room is the core screen, so it carries the page's h1.
-            It was previously a <p>, which left the single most important screen
-            with no document heading at all — a WCAG 1.3.1/2.4.6 failure and the
-            reason a screen-reader user could not orient themselves here. */}
-        <h1 className="text-lg font-semibold tracking-tight text-ink">{topic.title}</h1>
-        <p className="text-sm text-ink3">{topic.prompt}</p>
-      </div>
-      <div className="flex items-center justify-between gap-3">
-        <p className="text-sm text-ink3">
-          You&apos;re arguing <span className="text-[var(--foreground)]">{debate.side}</span> · AI argues {aiSide}
-          {personaLabel && <span className="text-[var(--accent)]"> · {personaLabel}</span>}
-        </p>
-        <RoundProgress answered={answeredCount} />
+      <div className="room-head">
+        <div className="room-round-head">
+          <div className="room-round-anchor" aria-hidden="true" key={roundCount}>
+            <span className="room-round-num numeral">{String(roundCount).padStart(2, "0")}</span>
+            <span className="room-round-cap">/ {String(roundCapFor(debate.format)).padStart(2, "0")}</span>
+          </div>
+          <div className="room-round-meta">
+            <p className="room-round-label" data-testid="round-status">
+              Round {roundCount} {roundCount < minRounds && `· ${minRounds - roundCount + 1} to go`}
+            </p>
+            <RoundProgress answered={answeredCount} />
+          </div>
+        </div>
+        {/* The debate room is the core screen, so it carries the page's h1. */}
+        <h1 className="room-title">{topic.title}</h1>
+        <p className="room-prompt">{topic.prompt}</p>
+        <div className="room-roles">
+          <span className="room-role room-role-you">You argue {debate.side}</span>
+          <span className="room-role">
+            AI argues {aiSide}
+            {personaLabel ? ` · ${personaLabel}` : ""}
+          </span>
+        </div>
       </div>
       {sideReason && (
         <p className="room-note" data-testid="challenge-reason">
@@ -128,25 +137,20 @@ export function DebateLivePanel({
           result applies; see src/lib/assessmentCriteria.ts. */}
       <AssessmentCriteria format={debate.format} />
 
-      <div className="flex items-center justify-between">
-        <p className="tabular text-sm text-ink3" data-testid="round-status">
-          Round {roundCount} {roundCount < minRounds && `· ${minRounds - roundCount + 1} to go`}
-        </p>
-      </div>
-
       <div
         ref={scrollRef}
         onScroll={(e) => {
           const el = e.currentTarget;
           pinnedToBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
         }}
-        className="surface-card flex flex-1 flex-col gap-4 overflow-y-auto p-4"
+        className="surface-card room-transcript flex flex-1 flex-col gap-4 overflow-y-auto p-4"
         role="log"
         aria-live="polite"
         aria-relevant="additions"
       >
         {turns.map((turn, index) => (
-          <div key={turn.id} className="flex flex-col gap-2">
+          <div key={turn.id} className="room-turn">
+            <p className="room-speaker">{index === latestAiIndex ? "Opponent · answer this move" : "Opponent"}</p>
             <div
               className={`room-quote room-quote-ai max-w-[85%] ${index === latestAiIndex ? "room-quote-ai-latest" : ""}`}
             >
@@ -155,6 +159,7 @@ export function DebateLivePanel({
             </div>
             {turn.user_message && (
               <div className="ml-auto flex max-w-[85%] flex-col items-end gap-1">
+                <p className="room-speaker room-speaker-you">You</p>
                 <div className="room-quote room-quote-learner">
                   <span className="sr-only">You: </span>
                   {turn.user_message}
@@ -184,7 +189,7 @@ export function DebateLivePanel({
       )}
 
       {composerVisible && (
-        <div className="flex flex-col gap-2">
+        <div className="room-composer flex flex-col gap-2">
           {liveHints.length > 0 && (
             <div className="flex flex-col gap-1.5" data-testid="live-coaching">
               {liveHints.map((hint) => (
@@ -293,7 +298,7 @@ export function DebateLivePanel({
           type="button"
           onClick={() => void finishDebate(submissionSaved)}
           disabled={finishing || sending || (submissionSaved && !canFinishWithSaved)}
-          className="btn chip-elevated px-4 py-2 text-sm text-[var(--accent)] disabled:opacity-40"
+          className="btn btn-primary room-finish px-4 py-2 text-sm disabled:opacity-40"
           data-testid="finish-debate"
         >
           {finishing
