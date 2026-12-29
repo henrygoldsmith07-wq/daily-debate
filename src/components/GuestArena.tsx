@@ -224,11 +224,14 @@ function GuestHome({
             aria-label={discloseMotion ? "Today's motion" : undefined}
           >
             <div className="home-motion-heading">
-              <div>
-                <p className="home-motion-kicker">Today&apos;s motion · {hasPractised ? "your next practice" : "your first practice"}</p>
-                <p className="home-motion-meta">
-                  {shownTopic} · {GUEST_LIVE_ROUNDS} rounds
-                </p>
+              <div className="home-motion-anchor">
+                <p className="home-motion-number" aria-hidden="true"><span>No.</span>{dailyNumber(today)}</p>
+                <div className="home-motion-anchor-copy">
+                  <p className="home-motion-kicker">Today&apos;s motion</p>
+                  <p className="home-motion-meta">
+                    {shownTopic} · {GUEST_LIVE_ROUNDS} rounds
+                  </p>
+                </div>
               </div>
               <span className="pill border-[var(--speak)]/30 bg-[var(--speak-soft)] text-[var(--speak)]" data-testid="guest-mode-pill">
                 {isLive ? "Live AI opponent" : "Guided case"}
