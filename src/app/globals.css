@@ -498,6 +498,9 @@
     overflow: hidden;
   }
   .guest-onboarding .home-motion-meta { display: none; }
+  /* The short-phone heading has no spare height: it is the fold budget the
+     Start button lives in. The numeral steps out here so Start stays put. */
+  .guest-onboarding .home-motion-daynum { display: none; }
   .guest-onboarding [data-testid="guest-challenge-side"] { display: none; }
   .guest-onboarding .guest-coaching-line { display: none; }
   .guest-onboarding #guest-practice-privacy {
