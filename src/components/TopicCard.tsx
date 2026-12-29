@@ -135,7 +135,9 @@ export default function TopicCard({
   return (
     <section className="home-motion-card surface-card" aria-labelledby="today-motion">
       <div className="home-motion-heading">
-        <p className="home-motion-daynum" data-testid="home-motion-daynum">No. {dailyNumber(topic.topic_date)}</p>
+        {topic.topic_date ? (
+          <p className="home-motion-daynum" data-testid="home-motion-daynum">No. {dailyNumber(topic.topic_date)}</p>
+        ) : null}
         <div className="home-motion-heading-copy">
           <p className="home-motion-kicker">Today&apos;s motion</p>
           <p className="home-motion-meta">Sprint: {SPRINT_ROUNDS} focused rounds · about {SPRINT_ESTIMATE_MINUTES} minutes · more formats below</p>

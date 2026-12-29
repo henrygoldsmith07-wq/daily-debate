@@ -25,8 +25,8 @@ export const MAX_SHARE_ROUNDS = 12;
 
 const DAY_MS = 86_400_000;
 
-export function dailyNumber(dateIso: string): number {
-  const day = dayKeyToTime(dateIso.slice(0, 10));
+export function dailyNumber(dateIso: string | null | undefined): number {
+  const day = dayKeyToTime((dateIso ?? "").slice(0, 10));
   const epoch = Date.parse(`${SHARE_EPOCH}T00:00:00Z`);
   if (day === null) return 1;
   return Math.max(1, Math.floor((day - epoch) / DAY_MS) + 1);
