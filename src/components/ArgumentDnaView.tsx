@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import PageHeader from "./PageHeader";
-import { useEffect, useMemo, useState } from "react";
-import { dnaRangeFromSearch, dnaRangeSearch, type DnaRange } from "@/lib/dnaRange";
+import { useMemo, useState, useSyncExternalStore } from "react";
+import { DEFAULT_DNA_RANGE, dnaRangeFromSearch, dnaRangeSearch, type DnaRange } from "@/lib/dnaRange";
 import SkillProfileBars from "./SkillProfileBars";
 import { buildDnaHeadline } from "@/lib/dnaHeadline";
 import type {
@@ -15,6 +15,13 @@ import type {
 } from "@/lib/argumentDna";
 
 type Range = DnaRange;
+
+const subscribeToLocation = (onChange: () => void) => {
+  window.addEventListener("popstate", onChange);
+  return () => window.removeEventListener("popstate", onChange);
+};
+const readLocationSearch = () => window.location.search;
+const readServerSearch = () => "";
 
 const KIND_META = [
   { key: "claim", stat: "claims", label: "Claim", color: "dna-node-claim" },
@@ -201,19 +208,18 @@ function periodCountLabel(period: DnaPeriodSummary): string {
 }
 
 export default function ArgumentDnaView({ model, focus }: { model: ArgumentDnaModel; focus?: string | null }) {
-  const [range, setRangeState] = useState<Range>("all");
-  const [showDeeper, setShowDeeper] = useState(false);
-  // The range is a filter, so it lives in the URL (unslop part 5, rule 3):
-  // read it once on mount and keep the address bar in step on change.
-  useEffect(() => {
-    const fromUrl = dnaRangeFromSearch(window.location.search);
-    if (fromUrl) setRangeState(fromUrl);
-  }, []);
+  // The range is a filter, so it lives in the URL (unslop part 5, rule 3).
+  // The location is an external store: read the query during render, write it
+  // on change — no state effect and no router navigation.
+  const locationSearch = useSyncExternalStore(subscribeToLocation, readLocationSearch, readServerSearch);
+  const [rangeChoice, setRangeChoice] = useState<Range | null>(null);
+  const range: Range = rangeChoice ?? dnaRangeFromSearch(locationSearch) ?? DEFAULT_DNA_RANGE;
   const setRange = (next: Range) => {
-    setRangeState(next);
+    setRangeChoice(next);
     const search = dnaRangeSearch(window.location.search, next);
     window.history.replaceState(null, "", `${window.location.pathname}${search}${window.location.hash}`);
   };
+  const [showDeeper, setShowDeeper] = useState(false);
   const headline = buildDnaHeadline(model, focus ?? null);
   const [selectedSnapshotId, setSelectedSnapshotId] = useState<string | null>(model.comparison.latest?.id ?? null);
   const latest = model.comparison.latest;
