@@ -4,6 +4,7 @@ import {
   assessArgumentGraph,
   assessTurn,
   enrichObservableGraph,
+  finalizePvpAssessment,
   swapGraphSides,
 } from "./observableAssessment";
 
@@ -80,6 +81,36 @@ describe("observable assessment", () => {
     expect(assessment.scores.a).toBeNull();
     expect(assessment.scores.b).toBeNull();
     expect(assessment.uncertainty.some((item) => /insufficient|fewer|no independently/i.test(item))).toBe(true);
+  });
+
+  it("treats a graph with no observable claims on one side as insufficient evidence", () => {
+    const graph: ArgGraph = {
+      nodes: [
+        { id: "a-claim-1", kind: "claim", owner: "a", text: "Renewables lower household electricity costs", round: 1 },
+        { id: "a-claim-2", kind: "claim", owner: "a", text: "Storage costs are falling fast", round: 2 },
+        { id: "a-evidence", kind: "evidence", owner: "a", text: "Lazard LCOE reports solar at $24/MWh, lower than new gas", round: 1, evidenceStrength: "cited", citations: [{ sourceName: "Lazard", homepage: "https://www.lazard.com" }] },
+      ],
+      edges: [{ from: "a-evidence", to: "a-claim-1", relation: "supports" }],
+      dropped: [],
+      contradictions: [],
+      concessions: [],
+      fallacies: [],
+      evidenceStats: { total: 1, byOwner: { a: 1, b: 0, ai: 0 }, byStrength: { anecdotal: 0, general: 0, cited: 1, strong: 0 }, unsupportedClaimIds: [] },
+      impactComparison: null,
+    };
+    const assessment = assessArgumentGraph(graph, { extractionSource: "human", extractionConfidence: 1 });
+    expect(assessment.status).toBe("insufficient_evidence");
+    expect(assessment.scores.a).toBeNull();
+    expect(assessment.scores.b).toBeNull();
+    expect(assessment.winner).toBe("tie");
+    expect(assessment.rationale).not.toContain("null");
+    expect(assessment.decidingFactor).not.toMatch(/score gap is 0/);
+    expect(assessment.uncertainty.some((item) => /Player B has no observable claims to score/.test(item))).toBe(true);
+
+    const verdict = finalizePvpAssessment({ argGraph: graph }, { extractionSource: "human", extractionConfidence: 1 });
+    expect(verdict.scoreStatus).toBe("insufficient_evidence");
+    expect(verdict.playerAScore).toBe(0);
+    expect(verdict.playerBScore).toBe(0);
   });
 
   it("is invariant to swapping side ownership while preserving arguments", () => {
