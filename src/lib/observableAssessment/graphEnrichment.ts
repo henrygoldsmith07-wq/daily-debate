@@ -202,10 +202,11 @@ export function enrichObservableGraph(input: ArgGraph): ArgGraph {
   const detectedConcessions = detectConcessions(graph.nodes);
   graph.concessions = mergeUniqueBy([...graph.concessions, ...detectedConcessions], (item) => `${item.nodeId}:${item.by}`);
 
-  const detectedFallacies = graph.nodes.flatMap((node) => {
-    const hit = classifyFallacies(node.text).find((candidate) => candidate.score >= CONFIDENT_FALLACY_THRESHOLD);
-    return hit ? [{ nodeId: node.id, fallacy: hit.fallacy, note: `Deterministic high-confidence match: "${hit.matched}"` }] : [];
-  });
+  const detectedFallacies = graph.nodes.flatMap((node) =>
+    classifyFallacies(node.text)
+      .filter((candidate) => candidate.score >= CONFIDENT_FALLACY_THRESHOLD)
+      .map((hit) => ({ nodeId: node.id, fallacy: hit.fallacy, note: `Deterministic high-confidence match: "${hit.matched}"` })),
+  );
   graph.fallacies = mergeUniqueBy(
     [...graph.fallacies, ...detectedFallacies],
     (item) => `${item.nodeId}:${item.fallacy}`,

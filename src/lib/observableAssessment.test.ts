@@ -113,6 +113,27 @@ describe("observable assessment", () => {
     expect(verdict.playerBScore).toBe(0);
   });
 
+  it("records every confident deterministic fallacy in the graph, matching the feature count", () => {
+    const graph: ArgGraph = {
+      nodes: [
+        { id: "a-claim", kind: "claim", owner: "a", text: "Either we ban cars or the planet dies. But what about planes?", round: 1 },
+        { id: "b-claim", kind: "counterclaim", owner: "b", text: "Banning cars is too costly for rural households", round: 1 },
+        { id: "b-evidence", kind: "evidence", owner: "b", text: "Rural travel surveys show long commutes", round: 1, evidenceStrength: "general" },
+      ],
+      edges: [{ from: "b-evidence", to: "b-claim", relation: "supports" }],
+      dropped: [],
+      contradictions: [],
+      concessions: [],
+      fallacies: [],
+      evidenceStats: { total: 1, byOwner: { a: 0, b: 1, ai: 0 }, byStrength: { anecdotal: 0, general: 1, cited: 0, strong: 0 }, unsupportedClaimIds: [] },
+      impactComparison: null,
+    };
+    const assessment = assessArgumentGraph(graph, { extractionSource: "human", extractionConfidence: 1 });
+    const recorded = assessment.graph.fallacies.filter((item) => item.nodeId === "a-claim").map((item) => item.fallacy).sort();
+    expect(recorded).toEqual(["false_dilemma", "whataboutism"]);
+    expect(assessment.features.a.confidentlyDetectableFallacies.value).toBe(2);
+  });
+
   it("is invariant to swapping side ownership while preserving arguments", () => {
     const original = assessArgumentGraph(groundedGraph(), { extractionSource: "human", extractionConfidence: 1 });
     const swapped = assessArgumentGraph(swapGraphSides(groundedGraph()), { extractionSource: "human", extractionConfidence: 1 });
