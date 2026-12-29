@@ -1307,3 +1307,15 @@
   background: var(--surface-2);
   box-shadow: var(--shadow-plate);
 }
+/* Same rule on the signed-out front door (FrontDoor): neutral plates, the
+   rewrite carries the soft shadow and light top edge. */
+.login-preview-original {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+.login-preview-rewrite {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  box-shadow: var(--shadow-plate);
+}
