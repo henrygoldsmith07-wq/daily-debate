@@ -471,6 +471,9 @@
     overflow: hidden;
   }
   .guest-onboarding .home-motion-meta { display: none; }
+  /* The mid-height phone heading is already at its fold budget: the numeral
+     steps out here too so Start stays inside an 844px viewport. */
+  .guest-onboarding .home-motion-daynum { display: none; }
   .guest-onboarding [data-testid="guest-challenge-side"] { display: none; }
 }
 /* Short phones: fitting Start in an 844px viewport is not enough, since most
