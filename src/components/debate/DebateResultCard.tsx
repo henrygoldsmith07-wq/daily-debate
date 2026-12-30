@@ -150,28 +150,37 @@ export function DebateResultCard({
     const summary = view.summary;
     const trainingSummary = view.trainingSummary;
     const sources = sourcesForDebate(view.argGraph ?? null);
+    const roundMarks = view.argGraph ? soloRoundMarks(view.argGraph) : [];
 
     return (
       <div className="flex flex-col gap-5">
-        <div className="surface-card flex flex-col gap-4 p-6" data-testid="result-card">
-          {/* The result screen's h1. Previously this whole screen opened with a
-              <p> and used <h2> below, so the page had no h1 — same WCAG gap as
-              the live room, on the screen a learner returns to most often. */}
-          <h1 className="text-xl font-semibold tracking-tight">
-            {view.fresh ? "Debate complete" : "Debate replay"}
-            <span className="ml-2 text-sm font-normal text-ink3">{formatLabelFor(format)}</span>
-          </h1>
-          <p className="-mt-2 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--accent)]">
-            {view.fresh ? "Finished just now" : "Past debate"}
-          </p>
-          {/* A replay is a record of a specific motion. Kialo's saved
-              discussions keep their thesis visible when reopened; without
-              this, a learner returning days later had to infer the motion
-              from the transcript or open the full analysis. */}
+        <div className="surface-card verdict-card flex flex-col gap-4 p-5 sm:p-7" data-testid="result-card">
+          {/* The result screen's h1. */}
+          <div className="verdict-head">
+            <h1 className="verdict-title">
+              {view.fresh ? "Debate complete" : "Debate replay"}
+              <span>{formatLabelFor(format)}</span>
+            </h1>
+            <p className="verdict-kicker">{view.fresh ? "Finished just now" : "Past debate"}</p>
+          </div>
+          {/* A replay is a record of a specific motion. */}
           {(topicTitle || topicPrompt) && (
-            <div className="rounded-lg border border-[var(--rule)] bg-surface-2 px-3 py-2" data-testid="replay-motion">
-              {topicTitle && <p className="text-sm font-medium text-ink">{topicTitle}</p>}
-              {topicPrompt && <p className="mt-0.5 text-xs leading-5 text-ink3">{topicPrompt}</p>}
+            <div className="verdict-motion" data-testid="replay-motion">
+              {topicTitle && <p>{topicTitle}</p>}
+              {topicPrompt && <p>{topicPrompt}</p>}
+            </div>
+          )}
+          {roundMarks.length > 0 && (
+            <div className="verdict-read" data-testid="verdict-round-read">
+              <span className="verdict-read-label">Rounds</span>
+              <span className="verdict-marks" aria-hidden="true">
+                {roundMarks.map((mark, index) => (
+                  <span key={index} className={`verdict-mark is-${mark}`}>{index + 1}</span>
+                ))}
+              </span>
+              <span className="verdict-read-text">
+                {roundMarks.filter((mark) => mark === "answered").length} of {roundMarks.length} opposing moves answered
+              </span>
             </div>
           )}
 
@@ -179,11 +188,7 @@ export function DebateResultCard({
           {(() => {
             const milestone = view.fresh ? streakMilestone(freshResult?.streak) : null;
             return milestone ? (
-              <div
-                className="rounded-lg border border-[var(--speak)]/40 bg-surface-2 px-3 py-2 text-sm"
-                role="status"
-                data-testid="streak-milestone"
-              >
+              <div className="verdict-note" role="status" data-testid="streak-milestone">
                 <span className="font-semibold">{milestone.title}</span>
                 <span className="text-ink3"> · {milestone.detail}</span>
               </div>
@@ -194,10 +199,7 @@ export function DebateResultCard({
               It is NOT the retest verdict: since the disclosure policy, the
               visible goal is a different skill from the one under silent test. */}
           {snapshot?.goalOutcome?.detail && (
-            <div
-              className="rounded-lg border border-[var(--rule)] bg-surface-2 px-3 py-2 text-sm text-ink2"
-              data-testid="goal-outcome"
-            >
+            <div className="verdict-note" data-testid="goal-outcome">
               {snapshot.goalOutcome.demonstrated === true && <span className="mr-1 text-[var(--success)]">✓</span>}
               {snapshot.goalOutcome.demonstrated === false && <span className="mr-1 text-[var(--review)]">→</span>}
               {snapshot.goalOutcome.detail}
@@ -213,10 +215,7 @@ export function DebateResultCard({
               comes from the canonical behaviour detector, not from compliance
               with the goal line. */}
           {repairRetest && (
-            <div
-              className="rounded-lg border border-[var(--rule)] bg-surface-2 px-3 py-2 text-sm text-ink2"
-              data-testid="repair-retest-outcome"
-            >
+            <div className="verdict-note" data-testid="repair-retest-outcome">
               <span className="mr-1 font-semibold text-[var(--accent)]">Repair retest ·</span>
               {retestOutcome ? (
                 <>
@@ -268,25 +267,32 @@ export function DebateResultCard({
 
           {/* One strength, grounded in the debate */}
           {highlight && (
-            <div>
-              <p className="text-xs uppercase tracking-wide text-ink3">You did well</p>
-              <p className="mt-1 text-base font-semibold">{highlight.headline}</p>
-              <p className="mt-0.5 text-sm text-ink3">{highlight.evidence}</p>
+            <div className="verdict-strength">
+              <p className="verdict-label">You did well</p>
+              <p className="verdict-strength-headline">{highlight.headline}</p>
+              <p className="verdict-strength-evidence">{highlight.evidence}</p>
             </div>
           )}
 
-          {/* One main weakness + why it matters (+ repeated-weakness signal) */}
+          {/* One main weakness + why it matters (+ repeated-weakness signal).
+              The verdict's anchor: an oversized 01, the finding, and the
+              learner's exact words on paper. */}
           {weakness && (
-            <div className="rounded-lg border border-[var(--speak)]/30 bg-[var(--speak-soft)] p-4" data-testid="main-weakness">
-              <p className="text-xs uppercase tracking-wide text-[var(--speak)]">
-                {weakness.repair?.practiceOnly ? "This debate's read" : "Main weakness"}
-              </p>
-              <p className="mt-1 text-base font-semibold">{weakness.headline}</p>
-              <p className="mt-1 text-sm leading-6 text-ink2">{weakness.whyItMatters}</p>
+            <div className="verdict-weakness" data-testid="main-weakness">
+              <div className="verdict-weakness-head">
+                <span className="verdict-weakness-index" aria-hidden="true">01</span>
+                <div>
+                  <p className="verdict-weakness-label">
+                    {weakness.repair?.practiceOnly ? "This debate's read" : "Main weakness"}
+                  </p>
+                  <p className="verdict-weakness-headline">{weakness.headline}</p>
+                </div>
+              </div>
+              <p className="verdict-weakness-why">{weakness.whyItMatters}</p>
               {/* The evidence for the diagnosis stays visible even after the repair panel collapses. */}
               {weakness.repair?.sourceText && !weakness.repair.practiceOnly && (
-                <figure className="mt-2 border-l-2 border-[var(--speak)]/40 pl-3" data-testid="weakness-evidence">
-                  <figcaption className="text-xs text-ink3">
+                <figure className="verdict-evidence" data-testid="weakness-evidence">
+                  <figcaption>
                     {repairSourceOwner(weakness.repair, view.argGraph) === "opponent" ? "The opposing move" : "Seen in your argument"}
                     {typeof weakness.repair.sourceRound === "number" ? ` · round ${weakness.repair.sourceRound}` : ""}
                   </figcaption>
@@ -296,12 +302,12 @@ export function DebateResultCard({
                 </figure>
               )}
               {closeCallNote(weakness) && (
-                <p className="mt-2 text-xs leading-5 text-ink3" data-testid="weakness-close-call">{closeCallNote(weakness)}</p>
+                <p className="text-xs leading-5 text-ink3" data-testid="weakness-close-call">{closeCallNote(weakness)}</p>
               )}
               {snapshot?.uncertainty && snapshot.uncertainty.length > 0 && (
-                <p className="mt-1 text-xs leading-5 text-ink3" data-testid="weakness-uncertainty">Read with care: {snapshot.uncertainty[0]}</p>
+                <p className="text-xs leading-5 text-ink3" data-testid="weakness-uncertainty">Read with care: {snapshot.uncertainty[0]}</p>
               )}
-              <div className="mt-3">
+              <div className="verdict-weakness-foot">
                 {feedbackMissed ? (
                   <p role="status" className="text-xs text-ink3" data-testid="weakness-feedback-thanks">Thanks, noted. This helps check how often the feedback misses.</p>
                 ) : (
@@ -317,15 +323,15 @@ export function DebateResultCard({
                     This feedback missed
                   </button>
                 )}
+                {snapshot?.recurrence?.label && (
+                  <p className="text-xs font-medium text-[var(--speak)]" data-testid="weakness-recurrence">
+                    ↻ {snapshot.recurrence.label}
+                  </p>
+                )}
               </div>
               {recurrenceAlert && (
-                <p className="mt-2 text-xs leading-5 text-ink3" data-testid="weakness-came-back">
+                <p className="text-xs leading-5 text-ink3" data-testid="weakness-came-back">
                   {recurrenceAlertNote(recurrenceAlert)}
-                </p>
-              )}
-              {snapshot?.recurrence?.label && (
-                <p className="mt-2 text-xs font-medium text-[var(--speak)]" data-testid="weakness-recurrence">
-                  ↻ {snapshot.recurrence.label}
                 </p>
               )}
             </div>
@@ -350,12 +356,15 @@ export function DebateResultCard({
           )}
 
           {/* Performance is length-normalized; XP remains cumulative reward volume. */}
-          <div className="flex items-baseline gap-3 pt-1">
-            <span className="text-xs uppercase tracking-wide text-ink3">Performance</span>
-            <span className="tabular text-xl font-bold">{view.performanceScore}/100</span>
-            <span className="tabular text-sm text-[var(--accent)]">+{view.totalScore + (view.bonusXP ?? 0)} XP</span>
-            {view.topRewardLabel && <span className="text-xs text-ink3">· {view.topRewardLabel}</span>}
-            {view.topRewardDetail && <span className="text-xs text-ink3">({view.topRewardDetail})</span>}
+          <div className="verdict-score" data-testid="verdict-performance">
+            <span className="verdict-score-label">Performance</span>
+            <span className="verdict-score-num numeral">
+              {view.performanceScore}
+              <small>/100</small>
+            </span>
+            <span className="verdict-score-xp">+{view.totalScore + (view.bonusXP ?? 0)} XP</span>
+            {view.topRewardLabel && <span className="verdict-score-note">{view.topRewardLabel}</span>}
+            {view.topRewardDetail && <span className="verdict-score-note">({view.topRewardDetail})</span>}
           </div>
           {view.honestyNote && <p className="text-xs leading-5 text-ink3">{view.honestyNote}</p>}
           <ValidationStatusLine validation={soloValidation} testId="solo-validation-state" />
@@ -406,7 +415,7 @@ export function DebateResultCard({
             </section>
           )}
 
-          <div className="flex flex-wrap gap-3 pt-1">
+          <div className="verdict-actions flex flex-wrap gap-2 pt-1">
             <button
               type="button"
               onClick={() => {
@@ -554,7 +563,7 @@ export function DebateResultCard({
             collapsed; if success happens during this visit, keep the mounted
             panel so the user can read the feedback they just earned. */}
         {view.argGraph && weakness && !completedRepaired && (
-          <div ref={repairRef}>
+          <div ref={repairRef} className="repair-anchor">
             <ArgumentRepair
               key={debateId}
               graph={view.argGraph}

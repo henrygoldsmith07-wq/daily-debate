@@ -132,9 +132,8 @@ export default async function HistoryPage() {
   return (
     <AppShell width="narrow">
       <PageHeader
-        eyebrow="Your record"
         title="Your debates"
-        description={`Latest debates, newest first. Up to ${HISTORY_LIMIT} solo and ${HISTORY_LIMIT} PvP records are shown.`}
+        description={`Newest first · up to ${HISTORY_LIMIT} solo and ${HISTORY_LIMIT} PvP records`}
         actions={
           <>
             <span className="pill tabular">{soloDebates.length} solo shown</span>

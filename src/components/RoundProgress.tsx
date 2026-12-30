@@ -24,8 +24,12 @@ export default function RoundProgress({ answered }: { answered: number }) {
               <span className="mx-2 w-2" aria-hidden="true" />
             )}
             <span
-              className={`h-2 w-2 rounded-full transition-colors ${
-                filled ? "bg-[var(--accent)]" : current ? "border border-[var(--accent)] animate-pulse" : "bg-surface-2"
+              className={`h-1.5 rounded-full transition-all ${
+                filled
+                  ? "w-4 bg-[var(--speak)]"
+                  : current
+                    ? "w-4 bg-[var(--ink)] ring-2 ring-[var(--speak-soft)]"
+                    : "w-1.5 bg-[var(--line)]"
               }`}
             />
           </span>

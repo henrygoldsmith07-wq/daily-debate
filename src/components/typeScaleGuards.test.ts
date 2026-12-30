@@ -44,4 +44,10 @@ describe("type scale guards", () => {
     const drifted = [...new Set(values.filter((v) => !ALLOWED_SMALL_STEPS.has(v)))];
     expect(drifted).toEqual([]);
   });
+
+  it("keeps every sub-1rem font size on the shared scale in design-pass.css", () => {
+    const values = fontSizeValues("src/app/design-pass.css");
+    const drifted = [...new Set(values.filter((v) => !ALLOWED_SMALL_STEPS.has(v)))];
+    expect(drifted).toEqual([]);
+  });
 });

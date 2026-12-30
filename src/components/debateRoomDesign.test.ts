@@ -46,7 +46,9 @@ describe("debate room design guards", () => {
   });
 
   it("steps the topic heading above the body text", () => {
-    expect(panel).toContain('<h1 className="text-lg font-semibold tracking-tight text-ink">');
+    // Design pass v2 (29 Dec 2026): the room title uses the display class so
+    // the motion is the screen's heading, not a small chat header.
+    expect(panel).toContain('<h1 className="room-title">{topic.title}</h1>');
     expect(panel).not.toContain('<h1 className="text-sm font-medium text-ink2">');
   });
 
