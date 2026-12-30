@@ -8,6 +8,7 @@ import { formatEstimateLabel, formatLabelFor, SPRINT_ESTIMATE_MINUTES, type Deba
 import { OPPONENT_DIFFICULTY_LIST, OPPONENT_PERSONA_LIST, type OpponentDifficulty, type OpponentPersonaId } from "@/lib/opponentPersona";
 import type { DailyTopic } from "@/lib/types";
 import { NEUTRAL_GOAL_LINE } from "@/lib/retestDisclosure";
+import { dailyNumber } from "@/lib/shareCard";
 import SidePicker, { type SideChoice } from "./SidePicker";
 import PositionPills from "./PositionPills";
 import { challengePreviewHeadline, type ChallengePreview } from "@/lib/challengeMe";
@@ -134,7 +135,10 @@ export default function TopicCard({
   return (
     <section className="home-motion-card surface-card" aria-labelledby="today-motion">
       <div className="home-motion-heading">
-        <div>
+        {topic.topic_date ? (
+          <p className="home-motion-daynum" data-testid="home-motion-daynum">No. {dailyNumber(topic.topic_date)}</p>
+        ) : null}
+        <div className="home-motion-heading-copy">
           <p className="home-motion-kicker">Today&apos;s motion</p>
         </div>
         <div className="home-motion-head-side">

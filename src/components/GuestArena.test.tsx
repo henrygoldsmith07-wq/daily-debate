@@ -57,6 +57,12 @@ describe("GuestArena first visit", () => {
     expect(html).toContain('href="/login?mode=signup"');
   });
 
+  it("stamps the guest motion card with the day's number", () => {
+    const html = renderAtStage(null);
+    expect(html).toContain('data-testid="home-motion-daynum"');
+    expect(html).toMatch(/No\. \d+/);
+  });
+
   it("gives the guest home a public footer with the legal routes and the schools link", () => {
     const html = renderAtStage(null);
     expect(html).toContain('data-testid="public-footer"');

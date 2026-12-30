@@ -225,8 +225,9 @@ function GuestHome({
             aria-label={discloseMotion ? "Today's motion" : undefined}
           >
             <div className="home-motion-heading">
-              <div>
-                <p className="home-motion-kicker">Today&apos;s motion</p>
+              <p className="home-motion-daynum" data-testid="home-motion-daynum">No. {dailyNumber(today)}</p>
+              <div className="home-motion-heading-copy">
+                <p className="home-motion-kicker">Today&apos;s motion · {hasPractised ? "your next practice" : "your first practice"}</p>
                 <p className="home-motion-meta">
                   {hasPractised ? "Your next practice" : "Your first practice"} · {shownTopic} · {GUEST_LIVE_ROUNDS} rounds
                 </p>
