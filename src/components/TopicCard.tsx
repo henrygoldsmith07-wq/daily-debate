@@ -140,7 +140,10 @@ export default function TopicCard({
         ) : null}
         <div className="home-motion-heading-copy">
           <p className="home-motion-kicker">Today&apos;s motion</p>
-          <p className="home-motion-meta">Sprint: {SPRINT_ROUNDS} focused rounds · about {SPRINT_ESTIMATE_MINUTES} minutes · more formats below</p>
+          <p className="home-motion-meta">
+            <span>Sprint: {SPRINT_ROUNDS} focused rounds</span>
+            <span>about {SPRINT_ESTIMATE_MINUTES} minutes</span>
+          </p>
         </div>
         <span className="pill border-[var(--speak)]/30 bg-[var(--speak-soft)] text-[var(--speak)]">
           {topic.category ?? "Daily debate"}
