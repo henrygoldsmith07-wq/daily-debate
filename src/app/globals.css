@@ -1286,65 +1286,12 @@
   --shadow-plate: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 24px 48px -28px rgba(0, 0, 0, 0.85);
 }
 
-/* The motion card is the screen's one visual anchor (reference pack: KILO's
-   plate and huge numerals, Hillcrest's single hero). Big daily number, quiet
-   caption, soft-lit plate, one accent (blue) for the action and the pick. */
-.guest-onboarding .home-motion-card {
-  border-radius: var(--radius-lg);
-  border-color: var(--line);
-  box-shadow: var(--shadow-plate);
-}
-.guest-onboarding .home-motion-heading { align-items: center; gap: 0.75rem; }
-.home-motion-anchor { display: flex; align-items: center; gap: 0.75rem; min-width: 0; }
-.home-motion-anchor-copy { min-width: 0; }
-.home-motion-number {
-  margin: 0;
-  flex-shrink: 0;
-  color: var(--ink);
-  font-size: clamp(2.1rem, 9vw, 2.9rem);
-  font-weight: 800;
-  letter-spacing: -0.05em;
-  line-height: 0.82;
-  font-variant-numeric: tabular-nums;
-}
-.home-motion-number span {
-  margin-right: 0.12em;
-  color: var(--ink-3);
-  font-size: 0.3em;
-  font-weight: 700;
-  letter-spacing: 0;
-  vertical-align: 0.5em;
-}
-
-/* Big pill CTA (reference pack: pill Continue; one primary button). */
+/* Big pill CTA (reference pack: pill Continue; one primary button). The daily
+   number anchor, the soft-lit plate and the neutral repair plates landed in
+   #431; this block keeps the typeface, the dark tokens and the pill. */
 .guest-onboarding .home-start-button {
   min-height: 54px;
   border-radius: 999px;
   font-size: 0.95rem;
   font-weight: 700;
-}
-
-/* Unslop part 1 #1: no coloured left borders. The repair example becomes two
-   neutral plates; the rewrite carries the light top edge and soft shadow. */
-.guest-preview-original {
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-}
-.guest-preview-rewrite {
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--surface-2);
-  box-shadow: var(--shadow-plate);
-}
-/* Same rule on the signed-out front door (FrontDoor): neutral plates, the
-   rewrite carries the soft shadow and light top edge. */
-.login-preview-original {
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-}
-.login-preview-rewrite {
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--surface-2);
-  box-shadow: var(--shadow-plate);
 }
