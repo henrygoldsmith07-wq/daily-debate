@@ -175,7 +175,7 @@ export function DebateResultCard({
               <span className="verdict-read-label">Rounds</span>
               <span className="verdict-marks" aria-hidden="true">
                 {roundMarks.map((mark, index) => (
-                  <span key={index} className={`verdict-mark is-${mark}`} />
+                  <span key={index} className={`verdict-mark is-${mark}`}>{index + 1}</span>
                 ))}
               </span>
               <span className="verdict-read-text">

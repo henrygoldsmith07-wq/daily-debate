@@ -1938,8 +1938,13 @@ a.surface-card:hover {
   }
 }
 
-/* ---- rollout 3: the round object and the marked verdict ------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .onb-step {
+    animation: none;
+  }
+}
 
+/* ---- rollout 3: the round object and the marked verdict ------------------- */
 /* A round change is a physical turn of the count, not a text swap: the numeral
    drops in on a spring and the rail's lit segment extends. */
 @keyframes round-turn {
@@ -2019,16 +2024,213 @@ a.surface-card:hover {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .onb-step,
   .room-round-anchor,
   .room-dot.is-current,
   .verdict-mark,
   .verdict-weakness,
-  .verdict-weakness-index {
-    animation: none;
+  .verdict-weakness-index,
+  .onb-step {
+    animation: none !important;
   }
-
   .room-dot {
     transition: none;
   }
 }
+
+
+/* ---- rollout 4: the verdict is a marked paper ------------------------------ */
+/* One object reference: the verdict is a marked-up page. Re-scoping the ink and
+   line variables inside the card turns every child (motion, marks, weakness,
+   score) into the same sheet, with the pen red as the only accent. */
+.verdict-card {
+  --ink: #1c1a16;
+  --ink-2: rgba(28, 26, 22, 0.74);
+  --ink-3: rgba(28, 26, 22, 0.52);
+  --line: rgba(120, 100, 70, 0.28);
+  --surface: transparent;
+  --surface-2: rgba(120, 100, 70, 0.08);
+  --speak: #b3261e;
+  --speak-soft: rgba(179, 38, 30, 0.1);
+  --pen: #b3261e;
+  position: relative;
+  border-radius: 10px;
+  padding: 1.15rem 1.05rem 1.5rem;
+  background-color: var(--paper);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 27px,
+    rgba(80, 70, 50, 0.07) 28px
+  );
+  color: var(--paper-ink);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 18px 34px -18px rgba(0, 0, 0, 0.85);
+}
+
+.verdict-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  border: 1px solid rgba(120, 100, 70, 0.22);
+  pointer-events: none;
+}
+
+.verdict-card .verdict-title {
+  color: var(--paper-ink);
+  font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+  font-size: clamp(1.2rem, 5.4vw, 1.4rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.verdict-card .verdict-title span {
+  color: rgba(28, 26, 22, 0.5);
+  font-family: var(--font-sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.verdict-card .verdict-kicker {
+  color: var(--pen);
+}
+
+.verdict-card .verdict-motion {
+  padding: 0 0 0.7rem;
+  border: 0;
+  border-bottom: 1px solid var(--paper-line);
+  border-radius: 0;
+  background: transparent;
+}
+
+.verdict-card .verdict-motion p:first-child {
+  color: var(--paper-ink);
+  font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.verdict-card .verdict-motion p + p {
+  color: rgba(28, 26, 22, 0.68);
+  font-size: 0.82rem;
+}
+
+.verdict-card .verdict-read {
+  color: rgba(28, 26, 22, 0.68);
+}
+
+.verdict-card .verdict-read-label {
+  color: rgba(28, 26, 22, 0.5);
+}
+
+.verdict-card .verdict-mark {
+  width: 18px;
+  height: 18px;
+  border-radius: 3px;
+  border-width: 1.5px;
+}
+
+.verdict-card .verdict-note {
+  border-color: var(--line);
+  background: rgba(120, 100, 70, 0.07);
+  color: rgba(28, 26, 22, 0.78);
+}
+
+.verdict-card .verdict-label {
+  color: var(--pen);
+}
+
+.verdict-card .verdict-strength .verdict-label {
+  color: rgba(28, 26, 22, 0.55);
+}
+
+.verdict-card .verdict-strength-headline {
+  color: var(--paper-ink);
+  font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+  font-size: 1.12rem;
+  font-weight: 700;
+}
+
+.verdict-card .verdict-strength-evidence {
+  color: rgba(28, 26, 22, 0.7);
+}
+
+.verdict-card .verdict-weakness {
+  border: 1px solid rgba(179, 38, 30, 0.32);
+  background: linear-gradient(170deg, rgba(179, 38, 30, 0.09), rgba(179, 38, 30, 0.02) 70%);
+  box-shadow: none;
+}
+
+.verdict-card .verdict-weakness-index {
+  color: var(--pen);
+}
+
+.verdict-card .verdict-weakness-headline {
+  color: var(--paper-ink);
+  font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+  font-size: 1.24rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.verdict-card .verdict-weakness-why {
+  color: rgba(28, 26, 22, 0.72);
+}
+
+.verdict-card .verdict-evidence {
+  border: 1px solid var(--paper-line);
+  background: #fffdf7;
+  box-shadow: 0 10px 22px -18px rgba(0, 0, 0, 0.6);
+}
+
+.verdict-card .verdict-evidence .room-quote {
+  color: var(--paper-ink);
+  text-decoration: underline;
+  text-decoration-color: rgba(179, 38, 30, 0.85);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+
+.verdict-card .verdict-score-num {
+  color: var(--pen);
+}
+
+.verdict-card .verdict-score-label,
+.verdict-card .verdict-score-xp,
+.verdict-card .verdict-score-note {
+  color: rgba(28, 26, 22, 0.62);
+}
+
+.verdict-card .verdict-actions .btn {
+  border-color: rgba(28, 26, 22, 0.2);
+  color: rgba(28, 26, 22, 0.8);
+}
+
+.verdict-card .fix-now,
+.verdict-card .verdict-actions .btn-primary {
+  background: #1c1a16;
+  color: #f4efe4;
+  border-color: transparent;
+}
+
+
+/* numbered round boxes on the marked paper */
+.verdict-card .verdict-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-sans);
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.verdict-card .verdict-mark.is-answered {
+  color: #f4efe4;
+}
+
+.verdict-card .verdict-mark.is-dropped,
+.verdict-card .verdict-mark.is-partial {
+  color: var(--pen);
+}
+
