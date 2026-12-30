@@ -46,6 +46,13 @@ describe("dailyNumber", () => {
     expect(dailyNumber("2026-02-30")).toBe(1);
     expect(dailyNumber("2026-13-01")).toBe(1);
   });
+
+  it("accepts a Date (an RSC prop) and a missing value", () => {
+    expect(dailyNumber(new Date("2026-08-21T00:00:00Z"))).toBe(1);
+    expect(dailyNumber(new Date("2026-10-30T23:59:00Z"))).toBe(71);
+    expect(dailyNumber(undefined)).toBe(1);
+    expect(dailyNumber(null)).toBe(1);
+  });
 });
 
 describe("soloRoundMarks", () => {
