@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient, createServiceClient } from "@/lib/backend/server";
 import { checkRateLimit, checkRateLimitKey } from "@/lib/rateLimit";
-import { levelForPoints, updateStreak, POINTS_PER_LEVEL } from "@/lib/gamification";
+import { levelForPoints, streakForActivity, POINTS_PER_LEVEL } from "@/lib/gamification";
 import { isSuspiciousLength, repeatScore } from "@/lib/moderation";
 import { stampVerdict } from "@/lib/evaluationEnvelope";
 import { renderTranscriptFromRows } from "@/lib/untrustedContent";
@@ -11,7 +11,6 @@ import { clockLengthLabel, turnExpired } from "@/lib/pvpTurnClock";
 
 async function awardPoints(userId: string, points: number) {
   const service = createServiceClient();
-  const today = new Date().toISOString().slice(0, 10);
 
   // Points + level atomically (007_profile_points_atomic.sql): a concurrent
   // finish of another match must not lose this award.
@@ -29,7 +28,7 @@ async function awardPoints(userId: string, points: number) {
 
   const { data: profile } = await service
     .from("profiles")
-    .select("total_points, last_activity_date, current_streak, longest_streak")
+    .select("total_points, last_activity_date, current_streak, longest_streak, timezone")
     .eq("id", userId)
     .single();
   if (!profile) return;
@@ -42,7 +41,7 @@ async function awardPoints(userId: string, points: number) {
     update.level = levelForPoints(newTotalPoints);
   }
   // Streak fields are idempotent per day, so their read-modify-write is safe.
-  const streak = updateStreak(today, profile.last_activity_date, profile.current_streak, profile.longest_streak);
+  const streak = streakForActivity(profile);
   update.current_streak = streak.current_streak;
   update.longest_streak = streak.longest_streak;
   update.last_activity_date = streak.last_activity_date;

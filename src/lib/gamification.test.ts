@@ -1,5 +1,6 @@
 import { describe, it, expect, afterEach } from "vitest";
-import { performanceScoreForTurns, pointsForTurn, levelForPoints, updateStreak } from "./gamification";
+import { readFileSync } from "node:fs";
+import { performanceScoreForTurns, pointsForTurn, levelForPoints, updateStreak, streakForActivity } from "./gamification";
 
 describe("gamification", () => {
   it("pointsForTurn sums 5 factors", () => {
@@ -52,5 +53,51 @@ describe("updateStreak host-timezone independence", () => {
 
   it("restarts at 1 for an unparseable today instead of throwing", () => {
     expect(updateStreak("not-a-date", "2026-10-25", 3, 3).current_streak).toBe(1);
+  });
+});
+
+describe("streakForActivity counts on the learner's own day", () => {
+  // 04:00 UTC on 31 Dec is still 20:00 on 30 Dec in Los Angeles. A PvP match
+  // finished then must extend a streak that last ran on 29 Dec; stamping the
+  // UTC day would write 31 Dec and reset the streak to 1.
+  const eveningInLosAngeles = new Date("2026-12-31T04:00:00Z");
+
+  it("keeps a live streak alive for a learner west of UTC", () => {
+    const streak = streakForActivity(
+      { timezone: "America/Los_Angeles", last_activity_date: "2026-12-29", current_streak: 4, longest_streak: 4 },
+      eveningInLosAngeles,
+    );
+    expect(streak.last_activity_date).toBe("2026-12-30");
+    expect(streak.current_streak).toBe(5);
+  });
+
+  it("stamps that same instant on the learner's day east of UTC", () => {
+    const streak = streakForActivity(
+      { timezone: "Pacific/Auckland", last_activity_date: "2026-12-30", current_streak: 2, longest_streak: 2 },
+      new Date("2026-12-30T20:00:00Z"),
+    );
+    expect(streak.last_activity_date).toBe("2026-12-31");
+    expect(streak.current_streak).toBe(3);
+  });
+
+  it("falls back to UTC when the profile has no usable timezone", () => {
+    expect(
+      streakForActivity(
+        { timezone: null, last_activity_date: "2026-12-30", current_streak: 1, longest_streak: 1 },
+        eveningInLosAngeles,
+      ).last_activity_date,
+    ).toBe("2026-12-31");
+    expect(
+      streakForActivity(
+        { timezone: "Not/AZone", last_activity_date: "2026-12-30", current_streak: 1, longest_streak: 1 },
+        eveningInLosAngeles,
+      ).last_activity_date,
+    ).toBe("2026-12-31");
+  });
+
+  it("the PvP turn route no longer stamps the UTC day", () => {
+    const source = readFileSync(new URL("../app/api/pvp/[matchId]/turn/route.ts", import.meta.url), "utf8");
+    expect(source).not.toContain("toISOString().slice(0, 10)");
+    expect(source).toContain("streakForActivity(profile)");
   });
 });
