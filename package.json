@@ -27,7 +27,8 @@
     "benchmark:survey": "node scripts/judge-model-survey.mjs",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "test:e2e:ci": "playwright test --reporter=github"
+    "test:e2e:ci": "playwright test --reporter=github",
+    "check:miss-classes": "node scripts/check-miss-classes.mjs"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.1.0",
