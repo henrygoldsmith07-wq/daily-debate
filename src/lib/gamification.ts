@@ -1,4 +1,5 @@
 import type { TurnScores } from "./types";
+import { dateKeyInTimeZone } from "./timeZone";
 
 export const POINTS_PER_LEVEL = 500;
 
@@ -22,6 +23,23 @@ export interface StreakUpdate {
   current_streak: number;
   longest_streak: number;
   last_activity_date: string;
+}
+
+// The streak update for an activity that happens now, counted on the day the
+// learner is actually living in. Solo finalization does the same in SQL
+// (clock_timestamp() at time zone profile_timezone), so a PvP match must not
+// be stamped with the UTC day or an evening match abroad resets the streak.
+export function streakForActivity(
+  profile: {
+    timezone?: string | null;
+    last_activity_date: string | null;
+    current_streak: number;
+    longest_streak: number;
+  },
+  now: Date = new Date(),
+): StreakUpdate {
+  const today = dateKeyInTimeZone(profile.timezone ?? "UTC", now);
+  return updateStreak(today, profile.last_activity_date, profile.current_streak, profile.longest_streak);
 }
 
 // Called once per day the user completes at least one debate. `today` and
