@@ -12,6 +12,7 @@
     "lint": "eslint",
     "type-check": "tsc --noEmit",
     "test": "vitest run",
+    "check:ux-misses": "node scripts/check-ux-misses.mjs",
     "test:scripts": "node --test \"scripts/lib/*.test.mjs\"",
     "db:migrate": "node --env-file-if-exists=.env.local scripts/migrate.mjs",
     "db:status": "node --env-file-if-exists=.env.local scripts/migrate.mjs --status",
@@ -26,7 +27,8 @@
     "benchmark:survey": "node scripts/judge-model-survey.mjs",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "test:e2e:ci": "playwright test --reporter=github"
+    "test:e2e:ci": "playwright test --reporter=github",
+    "check:miss-classes": "node scripts/check-miss-classes.mjs"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.1.0",

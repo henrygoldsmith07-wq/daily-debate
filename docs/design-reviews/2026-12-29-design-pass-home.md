@@ -35,6 +35,8 @@ Reference pack: `docs/ui-references.md` (Captain drive, 29 Dec 2026). Rules appl
 
 Contrast on the new dark surfaces (WCAG ratio): ink on surface 15.20, ink on surface-2 13.57, ink-2 on surface 8.40, ink-3 on surface 5.07, ink-3 on surface-2 4.52, speak on speak-soft 6.01, speak on surface 6.88, success on success-soft 5.89, review on review-soft 6.61, danger on danger-soft 6.33, on-accent on accent 16.51 — all clear AA for body text.
 
+**Correction (31 Dec):** after the follow-up trim, `--shadow-plate` was removed — it was defined but never read once #431 and the trim landed, so the motion card and the rewrite plates take the base `--shadow-md` rules. `.home-motion-number` / `.home-motion-anchor` were likewise replaced by `.home-motion-daynum` in #431. `scripts/check-ux-misses.mjs` now fails the build if an orphan token or class reappears.
+
 ## Design decisions (taste log)
 
 One-way doors (hard to reverse once shipped):
