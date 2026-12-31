@@ -14,16 +14,12 @@
 :root {
   --background: var(--bg);
   --foreground: var(--ink);
-  --panel: var(--surface);
   --rule: var(--line);
-  --accent-strong: var(--ink-2);
   --accent-soft: var(--surface-2);
   --good: var(--success);
   --bad: var(--danger);
 
-  --surface-1: var(--surface);
   --surface-2: var(--surface-2);
-  --radius-standard: var(--radius);
   --transition-smooth: 150ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
@@ -112,7 +108,6 @@
   gap: 1.75rem;
 }
 
-.dna-kicker,
 .dna-overline {
   margin: 0;
   color: var(--ink-3);
@@ -325,9 +320,6 @@
 .guest-practice-path { display: flex; flex-wrap: wrap; gap: 0.65rem 1rem; list-style: none; margin: 0; padding: 0; }
 .guest-practice-path li { display: flex; align-items: center; gap: 0.4rem; color: var(--ink-2); font-size: 0.78rem; }
 .guest-practice-path li > span { display: grid; place-items: center; width: 1.4rem; height: 1.4rem; border-radius: 50%; background: var(--surface-2); font-size: 0.65rem; font-weight: 650; }
-.guest-practice-options { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-.guest-practice-options > summary { display: flex; justify-content: space-between; min-height: 44px; width: 100%; gap: 0.75rem; }
-.guest-options-action { flex-shrink: 0; color: var(--speak); }
 .guest-options-body { display: flex; flex-direction: column; gap: 0.75rem; padding: 0.25rem 0 1rem; }
 .guest-start-reassurance { margin: 0; color: var(--ink-3); font-size: 0.78rem; text-align: center; line-height: 1.5; }
 /* Skills as a ledger, not a card grid: one row per skill, hairline between
@@ -641,18 +633,6 @@
 @media (max-width: 899px) and (max-height: 600px) {
   .guest-onboarding .home-motion-card-has-disclosure .home-motion-body { gap: 0.1rem; }
 }
-.home-coaching-focus {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.65rem 0.85rem;
-  border: 1px solid color-mix(in srgb, var(--speak) 22%, var(--line));
-  border-radius: var(--radius-sm);
-  background: var(--speak-soft);
-}
-.home-coaching-label { color: var(--speak); font-size: 0.65rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
-.home-coaching-focus strong { color: var(--ink); font-size: 0.78rem; font-weight: 650; text-align: right; }
 .home-coaching-lastline { display: block; margin-top: 0.25rem; color: var(--ink-3); font-size: 0.72rem; line-height: 1.5; }
 
 /* Today's coaching line is a note in the margin of a draft: one hairline, a
@@ -688,7 +668,7 @@
 /* A long motion title is one considered line, not a ragged block. */
 .today-motion-line { text-wrap: balance; }
 .home-start-block { display: flex; flex-direction: column; gap: 0.7rem; }
-.home-side-label { color: var(--ink-2); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+.home-side-label { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.05rem 0.7rem; color: var(--ink-2); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
 /* Secondary formats: name over length, left-aligned, equal height. */
 .home-format-option { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0.1rem; min-height: 3.25rem; padding: 0.55rem 0.75rem; text-align: left; }
 .home-format-name { font-size: 0.85rem; font-weight: 600; color: var(--ink); letter-spacing: 0; }
@@ -741,13 +721,6 @@
 .home-secondary-kicker { margin: 0; color: var(--ink-3); font-size: 0.65rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
 .home-secondary-card h3 { margin: 0; color: var(--ink); font-size: 0.9rem; font-weight: 700; letter-spacing: -0.01em; }
 .home-secondary-card p { margin: 0; color: var(--ink-3); font-size: 0.78rem; line-height: 1.5; }
-.home-secondary-card .home-secondary-action { margin-top: auto; color: var(--ink-2); font-size: 0.72rem; font-weight: 700; text-decoration: none; }
-.home-secondary-card .home-secondary-action:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
-.home-secondary-meta { color: var(--ink-3); font-size: 0.72rem; }
-.home-secondary-highlight { margin: auto 0 0; padding: 0.6rem 0.7rem; border-radius: var(--radius-sm); background: var(--surface-2); color: var(--ink-2); font-size: 0.78rem; line-height: 1.45; }
-.home-secondary-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; margin-top: auto; }
-.home-secondary-links a { padding: 0.6rem 0.7rem; border: 1px solid var(--line); border-radius: var(--radius-sm); color: var(--ink-2); font-size: 0.72rem; font-weight: 700; text-align: center; text-decoration: none; }
-.home-secondary-links a:hover { border-color: var(--ink-3); color: var(--ink); }
 
 /* Signed-in Today: paths back into your own work are a ledger of hairline
    rows, not three cards of equal weight. One plate holds the real radar;
@@ -800,8 +773,6 @@
 .signed-out-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.5rem; }
 
 @media (max-width: 640px) {
-  .home-coaching-focus { align-items: flex-start; flex-direction: column; gap: 0.3rem; }
-  .home-coaching-focus strong { text-align: left; }
   .home-secondary-grid { grid-template-columns: 1fr; }
   .home-ledger-row { grid-template-columns: 1fr; align-items: start; }
   .home-ledger-action { white-space: normal; }
@@ -1261,7 +1232,6 @@
    named Inter (never loaded) and fell back to the system UI face. */
 :root {
   --font-sans: var(--font-geist-sans), "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
-  --shadow-plate: 0 1px 2px rgba(19, 19, 22, 0.06), 0 18px 40px -28px rgba(19, 19, 22, 0.25);
 }
 
 /* Dark mode rules 1, 2, 4, 5: tint the black, lift the surfaces, soften the
@@ -1283,8 +1253,6 @@
   --review-soft: #30220f;
   --danger: #d98a89;
   --danger-soft: #2f1717;
-  /* Rule 8: a thin light line on top makes the plate look lit from above. */
-  --shadow-plate: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 24px 48px -28px rgba(0, 0, 0, 0.85);
 }
 
 /* Big pill CTA (reference pack: pill Continue; one primary button). The daily

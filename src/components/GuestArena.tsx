@@ -299,7 +299,8 @@ function GuestHome({
               ) : null}
 
               <div className="home-side-label">
-                Your side: <strong>{resolveSide() === "for" ? "For" : "Against"}</strong>{isLive ? ` · ${personaLabel} opponent` : ""}
+                <span>Your side: <strong>{resolveSide() === "for" ? "For" : "Against"}</strong></span>
+                {isLive ? <span>{personaLabel} opponent</span> : null}
               </div>
               <SidePicker side={side} onChange={setSide} ariaLabel="Choose a side" />
               {side === "challenge" && <p className="home-start-note" data-testid="guest-challenge-side">Today&apos;s pick for you: <strong>{resolveSide() === "for" ? "For" : "Against"}</strong>. You can change it.</p>}
