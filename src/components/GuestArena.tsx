@@ -354,7 +354,8 @@ function GuestHome({
                     label here: a first-time visitor must be able to tell,
                     next to the action, that this rep is device-local. */}
                 <p className="guest-start-reassurance">
-                  <span>Guest mode</span> · About {SPRINT_ESTIMATE_MINUTES} minutes. No account needed. No timer — start with what you think.
+                  <span>Guest mode</span>
+                  <span>About {SPRINT_ESTIMATE_MINUTES} minutes. No account needed. No timer.</span>
                 </p>
                 {live.motion ? (
                   <button

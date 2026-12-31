@@ -7,6 +7,13 @@ function source(relative: string): string {
 }
 
 describe("UI detail guards", () => {
+  it("the guest start reassurance carries no separator dot or filler tail", () => {
+    const s = source("src/components/GuestArena.tsx");
+    expect(s).toContain("<span>Guest mode</span>");
+    expect(s).not.toContain("start with what you think");
+  });
+
+
   it("the side label separates side and opponent by layout, not a dot", () => {
     const s = source("src/components/GuestArena.tsx");
     expect(s).not.toContain(" · ${personaLabel} opponent");
