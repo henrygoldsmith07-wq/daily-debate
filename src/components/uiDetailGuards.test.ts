@@ -7,6 +7,15 @@ function source(relative: string): string {
 }
 
 describe("UI detail guards", () => {
+  it("the schools board follows the dark palette instead of a fixed cream card", () => {
+    const css = source("src/app/globals.css");
+    const dark = css.slice(css.indexOf(".dark .schools-board"));
+    expect(dark).toContain("--board-bg: #11161e");
+    expect(dark).toContain("--board-ink: #e9ebef");
+    expect(dark).toContain("--board-line: #2a3341");
+  });
+
+
   it("the side label separates side and opponent by layout, not a dot", () => {
     const s = source("src/components/GuestArena.tsx");
     expect(s).not.toContain(" · ${personaLabel} opponent");

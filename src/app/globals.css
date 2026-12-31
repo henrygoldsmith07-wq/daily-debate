@@ -1361,3 +1361,15 @@
 @media (max-width: 899px) {
   .guest-entry > .guest-intake { order: 4; }
 }
+
+/* Dark mode rules 1-2: the schools board carried a fixed cream palette, so a
+   dark reader got a bright card on a dim page. It now lifts onto the dark
+   tokens like every other plate. */
+.dark .schools-board,
+:root[data-theme="dark"] .schools-board {
+  --board-bg: #11161e;
+  --board-ink: #e9ebef;
+  --board-ink-2: #a9b1be;
+  --board-line: #2a3341;
+  --board-marker: #7f9ee8;
+}
