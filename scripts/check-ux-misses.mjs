@@ -43,9 +43,7 @@ for (const rel of ["src/app/globals.css", "src/app/today.css"]) {
   }
 }
 
-const globalsPath = path.join(root, "src/app/globals.css");
 const globals = cssOf("src/app/globals.css");
-const withoutGlobals = [...texts.entries()].filter(([f]) => f !== globalsPath);
 
 // Tailwind v4 theme namespaces (--color-*, --font-*, ...) become utilities, so
 // they are consumed by class names rather than by var(); skip those namespaces.
