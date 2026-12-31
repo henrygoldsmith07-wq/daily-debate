@@ -3,7 +3,6 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { SIGN_UP_PATH } from "@/lib/authRedirect";
 import { SPRINT_ESTIMATE_MINUTES, SPRINT_ROUNDS } from "@/lib/sprint";
 
 /**
@@ -220,7 +219,7 @@ export default function GuestOnboarding({
           <Image src="/logo.svg" alt="" width={28} height={28} aria-hidden="true" />
           <span>Daily Debate</span>
         </Link>
-        <Link href={SIGN_UP_PATH} className="onb-signin">
+        <Link href="/login" className="onb-signin">
           Sign in
         </Link>
       </header>

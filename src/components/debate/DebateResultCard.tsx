@@ -179,7 +179,7 @@ export function DebateResultCard({
                 ))}
               </span>
               <span className="verdict-read-text">
-                {roundMarks.filter((mark) => mark === "answered").length} of {roundMarks.length} opposing moves answered
+                {roundMarks.filter((mark) => mark === "answered").length} of {roundMarks.length} opposing rounds answered
               </span>
             </div>
           )}

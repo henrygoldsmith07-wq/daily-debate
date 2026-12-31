@@ -1960,8 +1960,11 @@ a.surface-card:hover {
 
 .room-dots {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   align-items: center;
   gap: 0.3rem;
+  min-width: 0;
 }
 
 .room-dot {
@@ -2052,6 +2055,10 @@ a.surface-card:hover {
   --speak: #b3261e;
   --speak-soft: rgba(179, 38, 30, 0.1);
   --pen: #b3261e;
+  --accent: #b3261e;
+  --accent-soft: rgba(179, 38, 30, 0.1);
+  --rule: rgba(120, 100, 70, 0.28);
+  --foreground: #1c1a16;
   position: relative;
   border-radius: 10px;
   padding: 1.15rem 1.05rem 1.5rem;
@@ -2112,7 +2119,7 @@ a.surface-card:hover {
 
 .verdict-card .verdict-motion p + p {
   color: rgba(28, 26, 22, 0.68);
-  font-size: 0.82rem;
+  font-size: 0.78rem;
 }
 
 .verdict-card .verdict-read {
@@ -2220,7 +2227,7 @@ a.surface-card:hover {
   align-items: center;
   justify-content: center;
   font-family: var(--font-sans);
-  font-size: 0.68rem;
+  font-size: 0.65rem;
   font-weight: 700;
   line-height: 1;
 }
