@@ -228,7 +228,8 @@ function GuestHome({
               <div className="home-motion-heading-copy">
                 <p className="home-motion-kicker">Today&apos;s motion · {hasPractised ? "your next practice" : "your first practice"}</p>
                 <p className="home-motion-meta">
-                  {shownTopic} · {GUEST_LIVE_ROUNDS} rounds
+                  <span>{shownTopic}</span>
+                  <span>{GUEST_LIVE_ROUNDS} rounds</span>
                 </p>
               </div>
               <span className="pill border-[var(--speak)]/30 bg-[var(--speak-soft)] text-[var(--speak)]" data-testid="guest-mode-pill">
