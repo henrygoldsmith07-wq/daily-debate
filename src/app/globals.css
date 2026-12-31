@@ -611,7 +611,9 @@
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
-.home-motion-meta { margin: 0; color: var(--ink-3); font-size: 0.72rem; }
+/* Unslop part 5, rule 4: facts are separated by space and type, not by
+   characters — the two spans sit on their own rails with a gap between. */
+.home-motion-meta { display: flex; flex-wrap: wrap; gap: 0.05rem 0.85rem; margin: 0; color: var(--ink-3); font-size: 0.72rem; }
 .home-motion-body { display: flex; flex-direction: column; gap: 1.1rem; padding: 1.25rem 1.1rem 1.35rem; }
 .home-motion-title {
   margin: 0;
@@ -1293,4 +1295,69 @@
   border-radius: 999px;
   font-size: 0.95rem;
   font-weight: 700;
+}
+/* Guest intake — "What's holding your case back?" (Bevel onboarding: ask what
+   is wrong before selling; every answer gets a payoff naming a real feature). */
+.guest-intake {
+  margin: 0 0 1.1rem;
+  padding: 1.15rem 1.2rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.guest-intake h2 {
+  margin: 0 0 0.85rem;
+  color: var(--ink);
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.guest-intake-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+.guest-intake-option {
+  min-height: 44px;
+  padding: 0.55rem 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: left;
+  cursor: pointer;
+}
+.guest-intake-option:hover {
+  border-color: color-mix(in srgb, var(--speak) 45%, var(--line));
+  color: var(--ink);
+}
+.guest-intake-option[aria-pressed="true"] {
+  border-color: var(--speak);
+  background: var(--speak-soft);
+  color: var(--ink);
+}
+.guest-intake-payoff {
+  margin-top: 0.85rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: var(--radius-sm);
+  background: var(--speak-soft);
+}
+.guest-intake-feature {
+  margin: 0 0 0.2rem;
+  color: var(--speak);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.guest-intake-payoff-copy { margin: 0; color: var(--ink-2); font-size: 0.85rem; line-height: 1.45; }
+.guest-intake-focus { margin: 0 0 0.9rem; color: var(--ink-2); font-size: 0.85rem; }
+.guest-intake-focus strong { color: var(--ink); font-weight: 650; }
+@media (max-width: 560px) {
+  .guest-intake-options { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 899px) {
+  .guest-entry > .guest-intake { order: 4; }
 }
