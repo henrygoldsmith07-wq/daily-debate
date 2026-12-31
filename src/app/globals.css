@@ -611,7 +611,9 @@
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
-.home-motion-meta { margin: 0; color: var(--ink-3); font-size: 0.72rem; }
+/* Unslop part 5, rule 4: facts are separated by space and type, not by
+   characters — the two spans sit on their own rails with a gap between. */
+.home-motion-meta { display: flex; flex-wrap: wrap; gap: 0.05rem 0.85rem; margin: 0; color: var(--ink-3); font-size: 0.72rem; }
 .home-motion-body { display: flex; flex-direction: column; gap: 1.1rem; padding: 1.25rem 1.1rem 1.35rem; }
 .home-motion-title {
   margin: 0;
@@ -1090,7 +1092,6 @@
   gap: 0.85rem;
   padding: 1.5rem 1.4rem 1.6rem;
   border: 1px solid var(--board-line);
-  border-left: 6px solid var(--board-marker);
   border-radius: var(--radius-lg);
   background: var(--board-bg);
   color: var(--board-ink);
@@ -1248,4 +1249,115 @@
   .schools-topbar { padding: 0.85rem 1rem; }
   .schools-board { padding: 1.15rem 1rem 1.25rem; }
   .schools-hero h1 { font-size: clamp(1.8rem, 9vw, 2.4rem); }
+}
+
+/* -------------------------------------------------------------------------
+   Design pass — 29 Dec 2026 (docs/ui-references.md, unslop parts 1–5, taste
+   and dark-mode rules). App-level overrides on top of the shared Le Studio
+   tokens: that file is generated elsewhere, so daily-debate's pass lives here.
+   ------------------------------------------------------------------------- */
+
+/* Typeface (unslop part 5 #9): layout.tsx loads Geist, but the shared stack
+   named Inter (never loaded) and fell back to the system UI face. */
+:root {
+  --font-sans: var(--font-geist-sans), "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --shadow-plate: 0 1px 2px rgba(19, 19, 22, 0.06), 0 18px 40px -28px rgba(19, 19, 22, 0.25);
+}
+
+/* Dark mode rules 1, 2, 4, 5: tint the black, lift the surfaces, soften the
+   accents and turn the white down to about 90%. */
+.dark,
+:root[data-theme="dark"] {
+  --bg: #080b10;
+  --surface: #11161e;
+  --surface-2: #1a212b;
+  --line: #2a3341;
+  --ink: #e9ebef;
+  --ink-2: #a9b1be;
+  --ink-3: #7f8896;
+  --speak: #7f9ee8;
+  --speak-soft: #182238;
+  --success: #48b583;
+  --success-soft: #122b21;
+  --review: #e29a5a;
+  --review-soft: #30220f;
+  --danger: #d98a89;
+  --danger-soft: #2f1717;
+  /* Rule 8: a thin light line on top makes the plate look lit from above. */
+  --shadow-plate: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 24px 48px -28px rgba(0, 0, 0, 0.85);
+}
+
+/* Big pill CTA (reference pack: pill Continue; one primary button). The daily
+   number anchor, the soft-lit plate and the neutral repair plates landed in
+   #431; this block keeps the typeface, the dark tokens and the pill. */
+.guest-onboarding .home-start-button {
+  min-height: 54px;
+  border-radius: 999px;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+/* Guest intake — "What's holding your case back?" (Bevel onboarding: ask what
+   is wrong before selling; every answer gets a payoff naming a real feature). */
+.guest-intake {
+  margin: 0 0 1.1rem;
+  padding: 1.15rem 1.2rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.guest-intake h2 {
+  margin: 0 0 0.85rem;
+  color: var(--ink);
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.guest-intake-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+.guest-intake-option {
+  min-height: 44px;
+  padding: 0.55rem 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: left;
+  cursor: pointer;
+}
+.guest-intake-option:hover {
+  border-color: color-mix(in srgb, var(--speak) 45%, var(--line));
+  color: var(--ink);
+}
+.guest-intake-option[aria-pressed="true"] {
+  border-color: var(--speak);
+  background: var(--speak-soft);
+  color: var(--ink);
+}
+.guest-intake-payoff {
+  margin-top: 0.85rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: var(--radius-sm);
+  background: var(--speak-soft);
+}
+.guest-intake-feature {
+  margin: 0 0 0.2rem;
+  color: var(--speak);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.guest-intake-payoff-copy { margin: 0; color: var(--ink-2); font-size: 0.85rem; line-height: 1.45; }
+.guest-intake-focus { margin: 0 0 0.9rem; color: var(--ink-2); font-size: 0.85rem; }
+.guest-intake-focus strong { color: var(--ink); font-weight: 650; }
+@media (max-width: 560px) {
+  .guest-intake-options { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 899px) {
+  .guest-entry > .guest-intake { order: 4; }
 }

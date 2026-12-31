@@ -7,6 +7,13 @@ function source(relative: string): string {
 }
 
 describe("UI detail guards", () => {
+  it("the schools board has no coloured left spine", () => {
+    const css = source("src/app/globals.css");
+    const board = css.slice(css.indexOf(".schools-board {"), css.indexOf(".schools-board-head"));
+    expect(board).toContain("border: 1px solid var(--board-line)");
+    expect(board).not.toContain("border-left");
+  });
+
   it("the review disclosure exposes its expanded state and panel", () => {
     const s = source("src/components/CorpusAdmin.tsx");
     expect(s).toContain("aria-expanded={expandedId === id}");

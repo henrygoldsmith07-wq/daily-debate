@@ -10,6 +10,7 @@ import WeekStreak from "./WeekStreak";
 import ShareResultButton from "./ShareResultButton";
 import { dailyNumber, guestRoundMark, LIVE_GUEST_MOTION_ID, sharePath, shareText as buildShareText } from "@/lib/shareCard";
 import { addGuestPracticeDay, GUEST_PRACTICE_DAYS_KEY, parseGuestPracticeDays, weekDays } from "@/lib/weekStreak";
+import { findHoldback, GUEST_HOLDBACKS, parseGuestHoldback, readGuestHoldback, subscribeGuestHoldback, writeGuestHoldback } from "@/lib/guestIntake";
 import { changedWordsInRewrite } from "@/lib/wordDiff";
 import {
   assessGuestPractice,
@@ -172,6 +173,9 @@ function GuestHome({
   const practicedDays = parseGuestPracticeDays(rawDays);
   const hasPractised = practicedDays.length > 0;
   const week = weekDays(today, practicedDays);
+  const rawHoldback = useSyncExternalStore(subscribeGuestHoldback, readGuestHoldback, () => null);
+  const holdback = parseGuestHoldback(rawHoldback);
+  const holdbackOption = holdback ? findHoldback(holdback) : null;
 
   const resolveSide = (): "for" | "against" => (side === "challenge" ? guestChallengeSide() : side);
 
@@ -198,6 +202,36 @@ function GuestHome({
             description="One short debate. One clear next move. Try the full learning loop before creating an account."
             actions={<span className="pill">Guest mode</span>}
           />}
+
+          {hasPractised && holdbackOption && (
+            <p className="guest-intake-focus" data-testid="guest-intake-focus">Your focus: <strong>{holdbackOption.feature}</strong></p>
+          )}
+
+          {!hasPractised && (
+            <section className="guest-intake" aria-labelledby="guest-intake-title" data-testid="guest-intake">
+              <h2 id="guest-intake-title">What&apos;s holding your case back?</h2>
+              <div className="guest-intake-options">
+                {GUEST_HOLDBACKS.map((option) => (
+                  <button
+                    key={option.id}
+                    type="button"
+                    className="guest-intake-option"
+                    aria-pressed={holdback === option.id}
+                    data-testid={`guest-intake-${option.id}`}
+                    onClick={() => writeGuestHoldback(option.id)}
+                  >
+                    {option.label}
+                  </button>
+                ))}
+              </div>
+              {holdbackOption && (
+                <div className="guest-intake-payoff" role="status" data-testid="guest-intake-payoff">
+                  <p className="guest-intake-feature">{holdbackOption.feature}</p>
+                  <p className="guest-intake-payoff-copy">{holdbackOption.payoff}</p>
+                </div>
+              )}
+            </section>
+          )}
 
           {!hasPractised && (
             <section className="guest-repair-preview" aria-labelledby="guest-preview-heading" data-testid="guest-repair-preview">
@@ -228,7 +262,8 @@ function GuestHome({
               <div className="home-motion-heading-copy">
                 <p className="home-motion-kicker">Today&apos;s motion · {hasPractised ? "your next practice" : "your first practice"}</p>
                 <p className="home-motion-meta">
-                  {shownTopic} · {GUEST_LIVE_ROUNDS} rounds
+                  <span>{shownTopic}</span>
+                  <span>{GUEST_LIVE_ROUNDS} rounds</span>
                 </p>
               </div>
               <span className="pill border-[var(--speak)]/30 bg-[var(--speak-soft)] text-[var(--speak)]" data-testid="guest-mode-pill">
