@@ -688,7 +688,7 @@
 /* A long motion title is one considered line, not a ragged block. */
 .today-motion-line { text-wrap: balance; }
 .home-start-block { display: flex; flex-direction: column; gap: 0.7rem; }
-.home-side-label { color: var(--ink-2); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+.home-side-label { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.05rem 0.7rem; color: var(--ink-2); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
 /* Secondary formats: name over length, left-aligned, equal height. */
 .home-format-option { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0.1rem; min-height: 3.25rem; padding: 0.55rem 0.75rem; text-align: left; }
 .home-format-name { font-size: 0.85rem; font-weight: 600; color: var(--ink); letter-spacing: 0; }
