@@ -12,6 +12,7 @@
     "lint": "eslint",
     "type-check": "tsc --noEmit",
     "test": "vitest run",
+    "check:ux-misses": "node scripts/check-ux-misses.mjs",
     "test:scripts": "node --test \"scripts/lib/*.test.mjs\"",
     "db:migrate": "node --env-file-if-exists=.env.local scripts/migrate.mjs",
     "db:status": "node --env-file-if-exists=.env.local scripts/migrate.mjs --status",
