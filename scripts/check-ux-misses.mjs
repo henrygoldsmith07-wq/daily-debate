@@ -9,6 +9,8 @@
 //                   (shipped before: --shadow-plate after a trim).
 //  3. Orphan class  a class defined in globals.css that no source or test names
 //                   (shipped before: .home-motion-number / .home-motion-anchor).
+//  4. Orphan comp.  a src/components/*.tsx no other file imports (the "renders
+//                   but is never mounted" miss class).
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 
@@ -78,9 +80,21 @@ for (const cls of classes) {
   }
 }
 
+// 4. Orphan component — a src/components/*.tsx that no other file imports
+//    (the "screens that render but are never mounted" miss class).
+const componentFiles = files.filter(
+  (f) => f.startsWith(path.join(root, "src/components/")) && f.endsWith(".tsx") && !f.endsWith(".test.tsx"),
+);
+for (const file of componentFiles) {
+  const base = path.basename(file, ".tsx");
+  const re = new RegExp(`[/"']${base}["']`);
+  const used = [...texts.entries()].some(([f, t]) => f !== file && re.test(t));
+  if (!used) problems.push(`orphan component: ${path.relative(root, file)} is never imported`);
+}
+
 if (problems.length) {
   console.error(`UX miss guard: ${problems.length} problem(s)\n`);
   for (const p of problems) console.error(`  - ${p}`);
   process.exit(1);
 }
-console.log("UX miss guard: clean (type scale, orphan tokens, orphan classes)");
+console.log("UX miss guard: clean (type scale, orphan tokens, orphan classes, orphan components)");
