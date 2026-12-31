@@ -10,7 +10,7 @@ import WeekStreak from "./WeekStreak";
 import ShareResultButton from "./ShareResultButton";
 import { dailyNumber, guestRoundMark, LIVE_GUEST_MOTION_ID, sharePath, shareText as buildShareText } from "@/lib/shareCard";
 import { addGuestPracticeDay, GUEST_PRACTICE_DAYS_KEY, parseGuestPracticeDays, weekDays } from "@/lib/weekStreak";
-import { findHoldback, GUEST_HOLDBACK_KEY, GUEST_HOLDBACKS, parseGuestHoldback, type GuestHoldback } from "@/lib/guestIntake";
+import { findHoldback, GUEST_HOLDBACKS, parseGuestHoldback, readGuestHoldback, subscribeGuestHoldback, writeGuestHoldback } from "@/lib/guestIntake";
 import { changedWordsInRewrite } from "@/lib/wordDiff";
 import {
   assessGuestPractice,
@@ -173,25 +173,8 @@ function GuestHome({
   const practicedDays = parseGuestPracticeDays(rawDays);
   const hasPractised = practicedDays.length > 0;
   const week = weekDays(today, practicedDays);
-  const [holdback, setHoldback] = useState<GuestHoldback | null>(null);
-
-  useEffect(() => {
-    try {
-      setHoldback(parseGuestHoldback(window.localStorage.getItem(GUEST_HOLDBACK_KEY)));
-    } catch {
-      setHoldback(null);
-    }
-  }, []);
-
-  const chooseHoldback = (id: GuestHoldback) => {
-    setHoldback(id);
-    try {
-      window.localStorage.setItem(GUEST_HOLDBACK_KEY, id);
-    } catch {
-      // Storage can be unavailable (private mode, quota); the choice still holds for this visit.
-    }
-  };
-
+  const rawHoldback = useSyncExternalStore(subscribeGuestHoldback, readGuestHoldback, () => null);
+  const holdback = parseGuestHoldback(rawHoldback);
   const holdbackOption = holdback ? findHoldback(holdback) : null;
 
   const resolveSide = (): "for" | "against" => (side === "challenge" ? guestChallengeSide() : side);
@@ -235,7 +218,7 @@ function GuestHome({
                     className="guest-intake-option"
                     aria-pressed={holdback === option.id}
                     data-testid={`guest-intake-${option.id}`}
-                    onClick={() => chooseHoldback(option.id)}
+                    onClick={() => writeGuestHoldback(option.id)}
                   >
                     {option.label}
                   </button>

@@ -57,3 +57,34 @@ export function parseGuestHoldback(raw: string | null | undefined): GuestHoldbac
   const hit = GUEST_HOLDBACKS.find((option) => option.id === raw.trim());
   return hit ? hit.id : null;
 }
+
+// Storage bridge for the client: one snapshot reader, one writer and one
+// subscriber, so a choice made in this tab re-renders the home the same way
+// another tab's change does (useSyncExternalStore, like the guest-days reader).
+export const GUEST_HOLDBACK_EVENT = "daily-debate:guest-holdback-change";
+
+export function readGuestHoldback(): GuestHoldback | null {
+  try {
+    return parseGuestHoldback(window.localStorage.getItem(GUEST_HOLDBACK_KEY));
+  } catch {
+    return null;
+  }
+}
+
+export function writeGuestHoldback(id: GuestHoldback): void {
+  try {
+    window.localStorage.setItem(GUEST_HOLDBACK_KEY, id);
+  } catch {
+    // Storage can be unavailable (private mode, quota); the choice still holds for this visit.
+  }
+  window.dispatchEvent(new Event(GUEST_HOLDBACK_EVENT));
+}
+
+export function subscribeGuestHoldback(onChange: () => void): () => void {
+  window.addEventListener("storage", onChange);
+  window.addEventListener(GUEST_HOLDBACK_EVENT, onChange);
+  return () => {
+    window.removeEventListener("storage", onChange);
+    window.removeEventListener(GUEST_HOLDBACK_EVENT, onChange);
+  };
+}

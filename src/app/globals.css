@@ -1311,3 +1311,7 @@
 @media (max-width: 560px) {
   .guest-intake-options { grid-template-columns: 1fr; }
 }
+
+@media (max-width: 899px) {
+  .guest-entry > .guest-intake { order: 4; }
+}
